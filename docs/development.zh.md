@@ -2,11 +2,28 @@
 
 [English](development.md) | 中文
 
-搭建教程引导新贡献者从准备前置条件开始，直到检出目录通过检查。后面的贡献者参考介绍仓库布局、日常工作流和 CI 组织方式。设计依据与实现细节属于链接的 Agent Note 和脚本。
+本地开发使用 Bun。本指南其余部分介绍与 CI 兼容的搭建流程、仓库布局和验证任务。
+
+<a id="local-work-with-bun"></a>
+
+## 使用 Bun 进行本地开发
+
+在仓库根目录使用已安装的 Bun 和现有 workspace 依赖运行以下命令：
+
+| 任务 | 命令 |
+|---|---|
+| 验证源码 CLI | `bun run dsh --version` |
+| 使用已构建的声明检查类型 | `bun --tsconfig-override tsconfig.base.json scripts/build.ts --scope check` |
+| 检查 Markdown 链接 | `bun scripts/verify-md-links.ts` |
+| 检查一对文档 | `bun scripts/verify-translation-pairing.ts docs/development.md` |
+
+本地开发不安装或调用 Node.js 或 pnpm。部分包脚本和 Make 目标会调用它们；安装 workspace 依赖也可能恢复打包所用的 pnpm 包。如果缺少前置条件，或检查没有兼容 Bun 的入口，请报告该检查未运行。仅在各自的环境中使用下述 CI 和发布命令。
 
 <a id="setup-tutorial"></a>
 
 ## 搭建教程
+
+此搭建流程用于复现 CI 工具链，不适用于只使用 Bun 的检出目录。
 
 ### 前置条件
 
@@ -186,7 +203,7 @@ keyless [CI 工作流](../.github/workflows/ci.yml) 将独立门禁分组到若�
 
 ### 日常命令
 
-根目录的[贡献者说明](../AGENTS.md#commands)概述常用命令，[`package.json`](../package.json) 与 [scripts/run-gates.ts](../scripts/run-gates.ts) 则负责当前脚本和门禁清单。请选择覆盖变更表面的最小检查集。文档变更使用 `pnpm run doc-sync`；包公开行为变更还需更新所属 README 或 JSDoc，而基于构建产物的检查需要先运行 `pnpm run build`。
+本地检查使用 [Bun 工作流](#local-work-with-bun)。[`package.json`](../package.json) 和 [scripts/run-gates.ts](../scripts/run-gates.ts) 列出 CI 命令。CI 对文档变更运行 `doc-sync`，并在依赖构建产物的检查前运行构建。包的公开行为变更还需更新所属 README 和 JSDoc。
 
 ### Profile 运行
 

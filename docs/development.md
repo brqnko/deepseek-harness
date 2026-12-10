@@ -2,9 +2,26 @@
 
 English | [中文](development.zh.md)
 
-The setup tutorial takes a new contributor from prerequisites to a checked checkout. The contributor reference that follows covers repository layout, daily workflow, and CI organization. Design rationale and implementation details belong to the linked Agent Notes and scripts.
+Use Bun for local work. The rest of this guide documents the CI-compatible setup, repository layout, and verification lanes.
+
+<a id="local-work-with-bun"></a>
+
+## Local work with Bun
+
+Run these commands at the repository root with the installed Bun and existing workspace dependencies:
+
+| Task | Command |
+|---|---|
+| Verify the source CLI | `bun run dsh --version` |
+| Check types against already-built declarations | `bun --tsconfig-override tsconfig.base.json scripts/build.ts --scope check` |
+| Check Markdown links | `bun scripts/verify-md-links.ts` |
+| Check a documentation pair | `bun scripts/verify-translation-pairing.ts docs/development.md` |
+
+Do not install or invoke Node.js or pnpm for local work. Some package scripts and Make targets invoke them, and installing workspace dependencies can restore the pnpm package used for packaging. If a prerequisite is missing or a check has no Bun-compatible entry point, report the check as not run. Use the CI and release commands below only in their own environments.
 
 ## Setup tutorial
+
+This setup reproduces the CI toolchain. It does not apply to a Bun-only checkout.
 
 ### Prerequisites
 
@@ -181,7 +198,7 @@ The credential-free dsh dependency-layout and dsh/vendor pack rehearsals use the
 
 ### Daily commands
 
-The root [contributor instructions](../AGENTS.md#commands) summarize common commands, while [`package.json`](../package.json) and [scripts/run-gates.ts](../scripts/run-gates.ts) own the current script and gate inventories. Select the smallest checks that cover the changed surface. Documentation changes use `pnpm run doc-sync`; package-public behavior changes also update the owning README or JSDoc, and built-artifact checks require `pnpm run build` first.
+Use the [Bun workflow](#local-work-with-bun) for local checks. [`package.json`](../package.json) and [scripts/run-gates.ts](../scripts/run-gates.ts) list the CI commands. CI runs `doc-sync` for documentation changes and builds before checks that consume artifacts. Changes to public package behavior also update the owning README and JSDoc.
 
 ### Profile runs
 

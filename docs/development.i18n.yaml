@@ -3,11 +3,14 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/development.md
 /development-guide:
-  en: dd46df776b6c0a69
-  zh: 1a46cfc92cca2266
+  en: 3f2160ccf18f4f62
+  zh: 51f0026226354be0
+/development-guide/local-work-with-bun:
+  en: 8c3f7bbd3c1fd37e
+  zh: 969adeae34b5194c
 /development-guide/setup-tutorial:
-  en: 5207d17725c07a27
-  zh: 258884c4300ac63a
+  en: 33f8e4c83d0f7ca3
+  zh: e85c69c839581e92
 /development-guide/setup-tutorial/prerequisites:
   en: ee1ed56a7e85bb79
   zh: 8e3e141ed8ca0224
@@ -33,8 +36,8 @@
   en: a2ec113b1a97ac73
   zh: d0117511c45ea97d
 /development-guide/contributor-reference/daily-commands:
-  en: 08aa6ec1cdabfeb7
-  zh: dcce5ae9d3c829d0
+  en: 49d9517d648fe1fe
+  zh: 07d8507a3b92502a
 /development-guide/contributor-reference/profile-runs:
   en: 7ce6264a6a06dc4a
   zh: e12b684f2bef942b

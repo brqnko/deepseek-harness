@@ -85,6 +85,8 @@ This section explains the design decisions behind the provider and points at the
 
 Each spawn selects one owner for both signalling and quiescence. Supported Linux ordinary and terminal launches use transient user-systemd scopes, while supported Windows ordinary launches use a helper-owned kill-on-close Job. macOS, unavailable user-systemd, and unavailable Windows native support use the existing detached process-group, `taskkill`, or terminal-session observations with one warning. The provider never replays a command through fallback after a native path may have started it.
 
+On macOS under Bun, [the node-pty patch](../../../patches/node-pty@1.2.0-beta.15.patch) reads the PTY master through Bun's file stream. An empty nonblocking read waits for more output instead of closing the terminal, and the stream releases the master descriptor before the exit notification.
+
 ### Source map
 
 | File | Role |

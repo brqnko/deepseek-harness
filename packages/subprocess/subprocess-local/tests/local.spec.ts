@@ -1,9 +1,10 @@
 import { PassThrough } from 'node:stream'
+import { finished } from 'node:stream/promises'
 import os from 'node:os'
 import { syncBuiltinESMExports } from 'node:module'
 import { describe, expect, it, vi } from 'vitest'
 import { basename, dirname, join, relative, resolve } from 'node:path'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { Context } from '@deepseek-ai/cordis'
 import type { IPtyForkOptions, IWindowsPtyForkOptions } from 'node-pty'
@@ -59,6 +60,35 @@ function spec(command: string, overrides: Partial<SubprocessSpawnSpec> = {}): Su
 }
 
 describe('LocalSubprocessRuntime', () => {
+  it.skipIf(process.platform !== 'darwin')('keeps macOS zsh open for input and drains its final output', async () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'dsh-zsh-pty-'))
+    const ctx = new Context()
+    try {
+      writeFileSync(join(cwd, '.zshrc'), 'PS1="DSH_ZSH_READY> "\n')
+      await ctx.plugin(LocalSubprocessRuntime)
+      const handle = await ctx.subprocess.spawnTerminal({
+        argv: ['/bin/zsh', '-i'], cwd, rows: 24, cols: 80, terminalType: 'xterm-256color',
+        env: { HOME: cwd, ZDOTDIR: cwd }, shellActivity: true, graceMs: 200,
+      })
+      let output = ''
+      handle.output.setEncoding('utf8').on('data', (text: string) => { output += text })
+      const prompt = 'DSH_ZSH_READY>'
+      await expect.poll(() => output.includes(prompt) || handle.output.readableEnded, { timeout: 4_000 }).toBe(true)
+      if (!output.includes(prompt)) throw new Error(`zsh exited before its prompt: ${JSON.stringify(await handle.done)}`)
+
+      await handle.resize(100, 30)
+      await handle.write("printf 'DSH_ZSH_%s\\n' FINAL; stty size; exit 7\r")
+      await expect(handle.done).resolves.toEqual({ exitCode: 7, signal: null })
+      await finished(handle.output)
+      expect(output).toContain('DSH_ZSH_FINAL')
+      expect(output).toContain('30 100')
+      await handle.terminate()
+    } finally {
+      await ctx.fiber.dispose()
+      rmSync(cwd, { force: true, recursive: true })
+    }
+  })
+
   it('discovers the platform shell without inventing a missing default and honors cancellation', async () => {
     let loginShell: string | null = '/account/shell'
     const userInfo = vi.spyOn(os, 'userInfo').mockImplementation(() => ({

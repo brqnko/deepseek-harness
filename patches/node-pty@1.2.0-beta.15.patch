@@ -1,5 +1,5 @@
 diff --git a/lib/unixTerminal.js b/lib/unixTerminal.js
-index af2d24c39deb60e77ad16e6b864f37a7ef58881c..2ece2590445dc1ecce167b8ba4710c3176d32a21 100644
+index af2d24c39deb60e77ad16e6b864f37a7ef58881c..414934df854867a6f79d5d292403f7e7b31bbf8a 100644
 --- a/lib/unixTerminal.js
 +++ b/lib/unixTerminal.js
 @@ -28,10 +28,23 @@ var terminal_1 = require("./terminal");
@@ -30,6 +30,22 @@ index af2d24c39deb60e77ad16e6b864f37a7ef58881c..2ece2590445dc1ecce167b8ba4710c31
  var DEFAULT_FILE = 'sh';
  var DEFAULT_NAME = 'xterm';
  var DESTROY_SOCKET_TIMEOUT_MS = 200;
+@@ -93,6 +106,14 @@ var UnixTerminal = /** @class */ (function (_super) {
+         // fork
+         var term = pty.fork(file, args, parsedEnv, cwd, _this._cols, _this._rows, uid, gid, (encoding === 'utf8'), helperPath, onexit);
+-        _this._socket = new tty.ReadStream(term.fd);
++        if (process.platform === 'darwin' && process.versions.bun) {
++            // Bun's tty.ReadStream closes a nonblocking PTY on EAGAIN.
++            _this._socket = require('stream').Readable.fromWeb(Bun.file(term.fd).stream());
++            // Bun.file borrows the descriptor; release it before reporting the terminal exit.
++            _this._socket.once('close', function () { fs.closeSync(term.fd); });
++        }
++        else {
++            _this._socket = new tty.ReadStream(term.fd);
++        }
+         if (encoding !== null) {
+             _this._socket.setEncoding(encoding);
+         }
 diff --git a/lib/windowsPtyAgent.js b/lib/windowsPtyAgent.js
 index 90ffd8fb69764052b0714cfb2b1213c073603c28..399861d7bbd0fb733fa032e923efa8b6aab8e62b 100644
 --- a/lib/windowsPtyAgent.js

@@ -19,6 +19,7 @@ let stylesheet: HTMLStyleElement | undefined
 
 afterEach(() => {
   try {
+    document.getSelection()?.removeAllRanges()
     cleanup()
   } finally {
     stylesheet?.remove()
@@ -89,6 +90,42 @@ describe('CodeBody', () => {
     expect(view.getAllByRole('button')).toHaveLength(1)
     fireEvent.pointerEnter(copy)
     expect(view.getByRole('tooltip').textContent).toBe('Copy')
+  })
+
+  it.each([['Cmd+A', { key: 'a', metaKey: true }], ['Ctrl+A', { key: 'A', ctrlKey: true }]])(
+    'selects only the loaded code on %s', (_shortcut, keys) => {
+      const first = 'const first = 1;'
+      const second = 'const second = 2;'
+      const view = render(<><p>Conversation text</p><CodeBody {...props(contents([first, second]))} /></>)
+      const source = element(view.container, 'pre.shiki')
+      source.focus()
+      expect(document.activeElement).toBe(source)
+
+      const selection = document.getSelection()!
+      if (fireEvent.keyDown(source, keys)) {
+        // jsdom does not perform the browser's default page-wide Select All.
+        selection.selectAllChildren(view.container)
+      }
+      expect(selection.toString()).toBe(`${first}\n${second}`)
+    },
+  )
+
+  it('makes unhighlighted code keyboard-selectable without intercepting shortcuts on other controls', () => {
+    const code = 'diff --git a/source.ts b/source.ts\n+const line = 1;'
+    const view = render(<><textarea defaultValue="Draft text" />
+      <CodeBody {...props(contents([code], true), { resourceAddress: sessionFileAddress(SESSION, 'source.diff') })} />
+    </>)
+    const preview = element(view.container, '[data-code-preview]')
+    preview.focus()
+    expect(document.activeElement).toBe(preview)
+    const shortcut = { key: 'a', metaKey: true }
+    expect(fireEvent.keyDown(preview, shortcut)).toBe(false)
+    expect(document.getSelection()?.toString()).toBe(code)
+
+    for (const control of [view.getByRole('button', { name: 'Copy' }), view.getByRole('textbox')]) {
+      control.focus()
+      expect(fireEvent.keyDown(control, shortcut)).toBe(true)
+    }
   })
 
   it('carries multiline grammar state across pages and preserves completed lines through settlement', () => {

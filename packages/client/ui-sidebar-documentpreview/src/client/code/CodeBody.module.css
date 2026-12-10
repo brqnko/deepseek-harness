@@ -10,6 +10,10 @@
   white-space: normal;
 }
 
+.renderer:focus-visible {
+  outline-offset: calc(-1 * var(--dsw-focus-ring-width));
+}
+
 .renderer .code {
   --dsl-code-block-border-radius: 0px;
   --dsl-code-block-line-white-space: pre;

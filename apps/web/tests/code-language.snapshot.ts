@@ -80,6 +80,14 @@ it('replays highlighted Python stubs, PowerShell and CSV reads with their docume
       await expect.poll(() => preview.locator('[data-code-preview] .shiki span[style*="color:"]').count()).toBeGreaterThan(0)
       expect(await preview.getByText(file.previewLang, { exact: true }).count()).toBe(1)
       snapshots.push(`## Preview ${file.name}\n\n${await captureStableAria(page, '[data-code-preview]', scaffold.workspaceCwd)}`)
+      await preview.locator('[data-code-preview] pre').click()
+      await page.keyboard.press('ControlOrMeta+a')
+      expect(await page.evaluate(() => {
+        const selection = document.getSelection()
+        if (selection?.rangeCount !== 1) return null
+        // Read the selected source without layout-inserted line breaks.
+        return selection.getRangeAt(0).cloneContents().textContent
+      })).toBe(file.text.replace(/\n$/u, ''))
       await read.locator('[data-disclosure-row]').click()
     }
     if (MODE !== 'record') await compareOrRefreshGolden(join(DIR, 'ui.expected.md'), snapshots.join('\n\n'), MODE)

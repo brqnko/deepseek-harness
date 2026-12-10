@@ -1,16 +1,9 @@
 /** Plain source display for files without a more specific document renderer. */
-import type { KeyboardEvent, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import type { DocumentPreviewProps } from '../document/contract.ts'
+import { selectAllPreviewText } from '../select-all.ts'
 import { linesOf } from './lines.ts'
 import css from '../TextPreview.module.css'
-
-function selectPreviewText(event: KeyboardEvent<HTMLDivElement>): void {
-  if (event.defaultPrevented || event.nativeEvent.isComposing || event.altKey || event.shiftKey
-    || event.metaKey === event.ctrlKey || event.key.toLowerCase() !== 'a') return
-  const preview = event.currentTarget
-  preview.ownerDocument.getSelection()?.selectAllChildren(preview)
-  event.preventDefault()
-}
 
 /**
  * Show loaded source lines with navigation targets. Select All stays within the focused preview.
@@ -23,7 +16,8 @@ export function TextBody({ content, useTabInfo }: DocumentPreviewProps): ReactNo
   const target = params !== undefined && 'line' in params ? params.line : undefined
   if (content.kind !== 'text') return null
   return (
-    <div className={css.textDocument} data-textpreview-plain tabIndex={0} onKeyDown={selectPreviewText}>
+    <div className={css.textDocument} data-textpreview-plain tabIndex={0}
+      onKeyDown={(event) => { selectAllPreviewText(event, event.currentTarget) }}>
       {content.pages.map(page => (
         <pre key={page.offset} className={css.page} data-textpreview-page={page.offset}>
           {linesOf(page).map((text, index) => {

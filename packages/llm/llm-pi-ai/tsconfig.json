@@ -52,6 +52,12 @@
     },
     {
       "path": "../../boot/app-boot"
+    },
+    {
+      "path": "../../sdk/protocol"
+    },
+    {
+      "path": "../../subprocess/subprocess"
     }
   ]
 }

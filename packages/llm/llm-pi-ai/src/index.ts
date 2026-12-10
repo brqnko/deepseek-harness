@@ -92,6 +92,7 @@ import { deepEqualJson } from '@deepseek-ai/dsh-util-values'
 import { PiAiAdapter } from './adapter.ts'
 import { authContextFrom, credentialStoreFrom, refreshRejectedOAuth } from './auth.ts'
 import { catalogProvider, catalogProviderIds } from './catalog.ts'
+import { createCodexCliTokenReader } from './codex-cli-auth.ts'
 import { assertServiceable, Config, resolveProfiles } from './config.ts'
 import type { ResolvedPiAiProviderProfile } from './config.ts'
 import { discoverModels } from './discovery.ts'
@@ -312,6 +313,7 @@ export function apply(ctx: Context, config: Config): void {
   const adapter = new PiAiAdapter({
     profiles,
     resolveApiKey,
+    readCodexCliToken: createCodexCliTokenReader(ctx),
     auth,
     // A catalog route's revoked sign-in is exchanged here: the provider text
     // naming an invalidated token is the only signal pi-ai's expiry-based

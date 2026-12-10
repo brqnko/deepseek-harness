@@ -139,6 +139,22 @@ pi-ai 提供登录的提供方可以通过 harness 授权 seam 登录：流程�
 
 `openai` 是唯一在登录时标识应用安装实例而非路由的提供方。[OpenAI 的指南](https://developers.openai.com/siwc/token-sharing-open-source)面向开源与本地托管的 app 描述该流程：客户端动态注册、请用户授权 ChatGPT 计划用量，并为运行它的主机发送稳定的 `ext_agent_host_id`。本适配器在首次登录前将主机 ID 保存在 `$DSH_HOME/agent-host-id`，并以 `urn:uuid:<uuid>` 形式发送；该 ID 不是凭据，也不会随复制到另一台主机的凭据一同迁移。Codex 流程开头会提供免头显（headless）的设备代码登录与浏览器登录二选一；本适配器以浏览器登录回答该问题，因为本界面通过浏览器或其重定向 URL 完成，与在另一页面输入代码无关。harness 以 `deepseek-harness` 名义介绍自己，并自行命名这两个账号登录：`openai` 流程沿用 OpenAI 公布的「Continue with ChatGPT」，`openai-codex` 流程显示为「OpenAI (ChatGPT plan)」——pi-ai 自己的名称只数了它编写时的两档套餐，而 OpenAI 帮助中心为计划用量列出 Go、Plus、Pro 与 Business 订阅者。只有部署设置 `chatGptSignIn: true` 时才提供该流程，因为开启它意味着请用户在这里使用自己的 ChatGPT 计划；否则该路由改用 API key 登录。资格由 OpenAI 判定：[其帮助中心](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites)为计划用量列出 Go、Plus、Pro 与 Business 订阅者，授权流程要么授予、要么拒绝，被拒的用户、工作区或策略由请求路径以 `subscription_sharing_user_not_eligible` 回答。Business 工作区还有本适配器不读取的第二道门：Standard 与 Premium 席位在工作区自身控制下使用所含额度，按量计费席位仅在获准后使用工作区额度，因此同一次登录可能在一个工作区可推理、在另一个不行。同意页面、计划额度、用量设置，以及该集成所遵循的[「使用 ChatGPT 登录」条款](https://openai.com/policies/sign-in-with-chatgpt-terms/)均属 OpenAI，因此本适配器只陈述这些事实，不作额外声明。这些条款同时界定了集成 app 可做的事：请求来自用户自己的运行时，计划只服务签约的用户与其连接的 app，且登录本身不得向用户收费——这正是本适配器把凭据存放在运行它的主机上、绝不跨人共享计划的原因。付费或远程托管服务需先完成 OpenAI 的[Sign in with ChatGPT 流程](https://openai.com/form/sign-in-with-chatgpt-interest/)，且一个人的计划不得供多人使用。
 
+### 复用 Codex CLI 登录
+
+在单用户 DSH 主机上，向 `cordis.patch.yml` 中现有的 `providers.openai-codex` profile 添加 `codexCliAuth: true`，并保留该条目的其他字段。DSH 启动时的 `PATH` 必须包含支持 app-server `getAuthStatus` 方法的 `codex`（Windows 上为 `codex.exe`）。若该 CLI 尚无可用的 ChatGPT 登录，请在主机上登录。
+
+```yaml
+- id: llm-pi-ai
+  config:
+    providers:
+      openai-codex:
+        codexCliAuth: true
+```
+
+适配器通过本机专用的 `codex app-server --stdio` 进程获取访问令牌。凭据存储和刷新由 Codex 负责，包括使用启动环境中的 `CODEX_HOME`。DSH 不保存 CLI 令牌；启用此模式时也不会回退到 DSH 已保存的登录。将 `codexCliAuth` 设为 `false` 或删除此字段后，可继续使用未改动的 DSH 登录。Models 页的登录控件仍管理 DSH 记录，而非 CLI 登录。
+
+此模式要求使用主机本地的文件系统和子进程提供方。请求使用主机上受信任的 TLS 与代理配置，通过 SSE 发往 Codex 官方端点，不跟随重定向。此模式不能与 `apiKeyEnv`、自定义协议或端点、WebSocket 传输同时使用。输出开始前收到 HTTP 401 的请求，可使用同一 ChatGPT 用户和账户的另一令牌重试一次。通过 `codexCliAuth: { timeoutMs: 15000 }` 设置 app-server 超时，默认 15 秒，最长 60 秒。列出模型时不会启动 Codex 或检查其登录。
+
 ### 解析模型目录
 
 profile 的 `models` 列表会替换而非扩展路由的已安装目录；每个条目从同 id 已安装模型取未设置字段的默认值，因此把路由收窄到两个模型、修正一个容量或添加比已安装目录更新的模型都是一行编辑。`modelOverrides` 无需该代价即可重塑个别已安装目录模型——修正一个模型，保留其余三十七个——当它与 `models` 列表并存、位于手工声明路由上、或点名目录未描述的模型时会被拒绝，因为静默不变的模型会成为别人日后寻找的拼写错误。

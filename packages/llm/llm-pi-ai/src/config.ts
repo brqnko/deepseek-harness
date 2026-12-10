@@ -21,9 +21,10 @@ import z from '@deepseek-ai/schemastery'
 import { credentialRef } from '@deepseek-ai/dsh-credentials'
 import type { CredentialRef } from '@deepseek-ai/dsh-credentials'
 import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
-import { resolveRetryPolicy, RetryPolicySchema } from '@deepseek-ai/dsh-llm'
+import { LlmError, resolveRetryPolicy, RetryPolicySchema } from '@deepseek-ai/dsh-llm'
 import type { ResolvedRetryPolicy, RetryPolicyConfig } from '@deepseek-ai/dsh-llm'
 import { deepEqualJson } from '@deepseek-ai/dsh-util-values'
+import { CODEX_CLI_BASE_URL } from './codex-cli-auth.ts'
 import {
   CACHE_CONTROL_FORMATS,
   catalogProvider,
@@ -52,6 +53,9 @@ import type { PiAiPeakProvider, PiAiPeakWindow } from './peak.ts'
 
 /** Default maximum idle interval while an adapter stream read is outstanding. */
 export const DEFAULT_STREAM_IDLE_TIMEOUT_MS = 300_000
+
+const DEFAULT_CODEX_CLI_AUTH_TIMEOUT_MS = 15_000
+const MAX_CODEX_CLI_AUTH_TIMEOUT_MS = 60_000
 
 /**
  * Default cap on aggregate base64 image payload, excluding text, tools, and
@@ -112,6 +116,14 @@ export type { PiAiPeakDay, PiAiPeakProvider, PiAiPeakWindow } from './peak.ts'
 export interface PiAiProviderProfile {
   /** Credential reference (environment-variable name) resolved per request through `ctx.credentials`. */
   apiKeyEnv?: string
+  /**
+   * Use the host's Codex CLI ChatGPT login for `openai-codex` without reading or changing the DSH sign-in.
+   * Omission or `false` keeps DSH authentication.
+   */
+  codexCliAuth?: boolean | {
+    /** App-server exchange deadline in milliseconds, from 1 to 60,000; defaults to 15,000. */
+    timeoutMs?: number
+  }
   /** Name shown by configuration surfaces; defaults to the route key. */
   displayName?: string
   /**
@@ -221,13 +233,15 @@ export interface PiAiProviderProfile {
 
 /** Validated profile with its route stamped and every adapter-owned default resolved. */
 export interface ResolvedPiAiProviderProfile
-  extends Omit<PiAiProviderProfile, 'apiKeyEnv' | 'retryPolicy' | 'models' | 'displayName' | 'requestImageMaxBytes'> {
+  extends Omit<PiAiProviderProfile, 'apiKeyEnv' | 'codexCliAuth' | 'retryPolicy' | 'models' | 'displayName' | 'requestImageMaxBytes'> {
   /** Harness route key and the `Models` collection key (the configuration dict key). */
   provider: string
   /** Resolved display name for selectors and configuration surfaces. */
   displayName: string
   /** Validated credential reference, when one is configured. */
   apiKeyEnv?: CredentialRef
+  /** Resolved CLI authentication settings when the profile explicitly opts in. */
+  codexCliAuth?: Readonly<{ timeoutMs: number }>
   /** Positive finite provider-idle interval after defaulting. */
   streamIdleTimeoutMs: number
   /** Positive request-level base64 image payload bound after defaulting. */
@@ -406,6 +420,7 @@ const modelOverride: z<PiAiModelOverride> = z.object(modelFields)
 
 const profile = z.object({
   apiKeyEnv: z.string().role('credential-ref'),
+  codexCliAuth: z.union([z.boolean(), z.object({ timeoutMs: z.number().step(1).min(1).max(MAX_CODEX_CLI_AUTH_TIMEOUT_MS) })]),
   displayName: z.string(),
   api: z.union(supportedProtocols()),
   baseURL: z.string(),
@@ -535,6 +550,29 @@ function assertValidHeaders(provider: string, headers: Readonly<Record<string, s
   }
 }
 
+/** Resolve an opt-in at the configuration boundary before any account can be used. */
+function resolveCodexCliAuth(provider: string, profile: PiAiProviderProfile): ResolvedPiAiProviderProfile['codexCliAuth'] {
+  const option = profile.codexCliAuth
+  if (option === undefined || option === null || option === false) return undefined
+  if (provider !== 'openai-codex' || profile.apiKeyEnv !== undefined || profile.api !== undefined
+    || (profile.baseURL !== undefined && profile.baseURL.replace(/\/+$/, '') !== CODEX_CLI_BASE_URL)
+    || (profile.transport !== undefined && profile.transport !== 'sse')) {
+    throw new LlmError('llm-pi-ai: codexCliAuth requires the openai-codex route with its official endpoint, SSE, and no apiKeyEnv or api override', 'INVALID_CONFIG')
+  }
+  let timeoutMs = DEFAULT_CODEX_CLI_AUTH_TIMEOUT_MS
+  if (typeof option === 'object') {
+    // Schemastery preserves undeclared settings; don't enable authentication for a misspelled field.
+    if (Object.keys(option).some(key => key !== 'timeoutMs')) {
+      throw new LlmError('llm-pi-ai: codexCliAuth only accepts timeoutMs in the options object', 'INVALID_CONFIG')
+    }
+    timeoutMs = option.timeoutMs ?? DEFAULT_CODEX_CLI_AUTH_TIMEOUT_MS
+  }
+  if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > MAX_CODEX_CLI_AUTH_TIMEOUT_MS) {
+    throw new LlmError(`llm-pi-ai: codexCliAuth.timeoutMs must be an integer from 1 to ${MAX_CODEX_CLI_AUTH_TIMEOUT_MS}`, 'INVALID_CONFIG')
+  }
+  return { timeoutMs }
+}
+
 /**
  * Resolve scalar defaults and materialize each route's serviceable models.
  * Deferred catalog validation retains diagnostics without deleting configured
@@ -568,6 +606,7 @@ export function resolveProfiles(
       throw new Error(`llm-pi-ai: provider "${provider}" has an empty displayName`)
     }
     assertValidHeaders(provider, source.headers)
+    const codexCliAuth = resolveCodexCliAuth(provider, source)
     const streamIdleTimeoutMs = source.streamIdleTimeoutMs ?? DEFAULT_STREAM_IDLE_TIMEOUT_MS
     if (!Number.isFinite(streamIdleTimeoutMs)
       || streamIdleTimeoutMs <= 0
@@ -626,7 +665,8 @@ export function resolveProfiles(
     // field wins: repointing a bundled route at a proxy is exactly what that
     // field is for, and the bundled models follow the endpoint they resolve to.
     const api = source.api ?? bundled?.api
-    const baseURL = source.baseURL ?? bundled?.baseURL
+    const configuredBaseURL = source.baseURL ?? bundled?.baseURL
+    const baseURL = codexCliAuth === undefined ? configuredBaseURL : CODEX_CLI_BASE_URL
     let catalog: RouteCatalog | undefined
     let piProvider: Provider | undefined
     let catalogError: string | undefined
@@ -642,6 +682,9 @@ export function resolveProfiles(
         defaultContextWindow: source.defaultContextWindow ?? DEFAULT_CONTEXT_WINDOW,
         defaultMaxTokens: source.defaultMaxTokens ?? DEFAULT_MAX_TOKENS,
       }, validation)
+      if (codexCliAuth !== undefined && catalog.models.some(model => model.api !== 'openai-codex-responses')) {
+        throw new LlmError('llm-pi-ai: codexCliAuth requires the Codex Responses protocol', 'INVALID_CONFIG')
+      }
       catalogError = catalog.modelErrors.values().next().value
       piProvider = buildProvider({
         provider,
@@ -649,13 +692,20 @@ export function resolveProfiles(
         ...api === undefined ? {} : { api },
         ...baseURL === undefined ? {} : { baseURL },
         models: catalog.models,
-        namesCredential: source.apiKeyEnv !== undefined,
+        namesCredential: source.apiKeyEnv !== undefined || codexCliAuth !== undefined,
       })
+      if (codexCliAuth !== undefined) {
+        // The CLI inference provider must not refresh or fall back to the saved DSH login.
+        const { oauth: _oauth, ...auth } = piProvider.auth
+        piProvider = { ...piProvider, auth }
+      }
     } catch (error) {
       if (validation === 'strict' || !(error instanceof PiAiCatalogError)) throw error
       catalogError ??= error.message
     }
-    const { apiKeyEnv, retryPolicy, models: _models, displayName: _displayName, requestImageMaxBytes, ...rest } = source
+    const {
+      apiKeyEnv, codexCliAuth: _codexCliAuth, retryPolicy, models: _models, displayName: _displayName, requestImageMaxBytes, ...rest
+    } = source
     resolved.set(provider, {
       ...rest,
       ...requestImageMaxBytes === undefined ? {} : { maxImageBytes: requestImageMaxBytes },
@@ -664,6 +714,7 @@ export function resolveProfiles(
       ...api === undefined ? {} : { api },
       ...baseURL === undefined ? {} : { baseURL },
       ...apiKeyEnv === undefined ? {} : { apiKeyEnv: credentialRef(apiKeyEnv) },
+      ...codexCliAuth === undefined ? {} : { codexCliAuth },
       streamIdleTimeoutMs,
       maxRequestImageBytes,
       maxRequestImages,

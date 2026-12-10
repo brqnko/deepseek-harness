@@ -9652,6 +9652,7 @@
       "version": "0.2.3-alpha.4",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
+        "@deepseek-ai/dsh-sdk-protocol": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
         "@earendil-works/pi-ai": "^1.8.0",
@@ -9677,6 +9678,7 @@
         "@deepseek-ai/dsh-llm-retry": "workspace:*",
         "@deepseek-ai/dsh-session": "workspace:*",
         "@deepseek-ai/dsh-settings": "workspace:*",
+        "@deepseek-ai/dsh-subprocess": "workspace:*",
         "@deepseek-ai/dsh-timeout": "workspace:*",
         "@deepseek-ai/dsh-tool-testkit": "workspace:*",
         "@deepseek-ai/dsh-tools": "workspace:*",
@@ -9692,6 +9694,7 @@
         "@deepseek-ai/dsh-home-paths": "workspace:*",
         "@deepseek-ai/dsh-launch-environment": "workspace:*",
         "@deepseek-ai/dsh-llm": "workspace:*",
+        "@deepseek-ai/dsh-subprocess": "workspace:*",
         "@deepseek-ai/dsh-timeout": "workspace:*",
       },
       "optionalPeers": [

@@ -65,6 +65,7 @@ import { credentialRef } from '@deepseek-ai/dsh-credentials'
 import type { CredentialRef } from '@deepseek-ai/dsh-credentials'
 import type { OAuthRefreshOutcome } from './auth.ts'
 import { catalogModels, catalogProvider } from './catalog.ts'
+import { codexCliAccountId, fetchWithCodexCliAuth } from './codex-cli-auth.ts'
 import { catalogAlternateProfile } from './config.ts'
 import type { ResolvedPiAiProviderProfile } from './config.ts'
 import { requestImageTarget, toPiContext } from './context.ts'
@@ -146,6 +147,15 @@ export interface PiAiAdapterOptions {
    * `MISSING_CREDENTIAL` rather than falling back.
    */
   resolveApiKey: (provider: string, apiKeyEnv: CredentialRef | undefined) => Promise<string | undefined>
+  /**
+   * Read a transient bearer for an opted-in call; required for such calls, unused otherwise.
+   * The reader owns the CLI exchange and must not fall back to DSH credentials.
+   * @param timeoutMs - limit on one app-server exchange.
+   * @param signal - request cancellation; the reader joins any started CLI exchange before returning.
+   * @param rejectedToken - when present, allow only a different token for the same ChatGPT user and account.
+   * @returns the access token for this inference attempt; failures must not carry credential material.
+   */
+  readCodexCliToken?: (timeoutMs: number, signal: AbortSignal, rejectedToken?: string) => Promise<string>
   /** Clock the peak windows read; defaults to `Date.now`. */
   now?: () => number
   /**
@@ -160,7 +170,7 @@ export interface PiAiAdapterOptions {
   /**
    * Exchange the refresh token of a sign-in the provider rejected, so the
    * adapter can retry the request on the fresh grant. Called at most once per
-   * stream, only when the route resolved no `apiKeyEnv` credential.
+   * stream, only when the route uses neither a named credential nor the Codex CLI login.
    * @param provider - route the call named.
    * @returns whether a fresh grant is stored, the exchange failed, or this route has no OAuth sign-in.
    */
@@ -242,6 +252,84 @@ function profileOptions(
     ...profile.websocketConnectTimeoutMs === undefined ? {} : { websocketConnectTimeoutMs: profile.websocketConnectTimeoutMs },
     // The agent recovery layer owns visible attempts; one adapter call is one SDK attempt.
     maxRetries: 0,
+  }
+}
+
+/** Read or replace one inference attempt's CLI credential under the configured exchange deadline. */
+function codexCliReader(
+  settings: ResolvedPiAiProviderProfile['codexCliAuth'],
+  reader: PiAiAdapterOptions['readCodexCliToken'],
+): ((signal: AbortSignal, rejectedToken?: string) => Promise<string>) | undefined {
+  if (settings === undefined) return undefined
+  if (reader === undefined) {
+    throw new LlmError('llm-pi-ai: codexCliAuth requires a Host Codex CLI token reader', 'INVALID_CONFIG')
+  }
+  return (signal, rejectedToken) => reader(settings.timeoutMs, signal, rejectedToken)
+}
+
+/** Keep the CLI bearer out of pi-ai's auth, headers, and transport selection. */
+function codexCliStreamOptions(bearer: string): Pick<SimpleStreamOptions, 'apiKey' | 'fetch' | 'transport'> {
+  const accountId = codexCliAccountId(bearer)
+  // pi-ai decodes this SDK-only hint with atob(); it is not an authentication token.
+  const accountHint = Buffer.from(JSON.stringify({ 'https://api.openai.com/auth': { chatgpt_account_id: accountId } })).toString('base64')
+  return {
+    apiKey: `e30.${accountHint}.not-a-credential`,
+    // Codex WebSockets can be reused by account and session across logins.
+    transport: 'sse',
+    async fetch(input, init) {
+      const headers = new Headers(init?.headers)
+      headers.delete('host')
+      headers.delete('proxy-authorization')
+      headers.set('authorization', `Bearer ${bearer}`)
+      headers.set('chatgpt-account-id', accountId)
+      const response = await fetchWithCodexCliAuth(input, { ...init, headers })
+      const { status } = response
+      if (status !== 401 && status !== 403) return response
+      try {
+        await response.body?.cancel()
+      } catch (_unusedAuthErrorBody) {
+        // The body is discarded; its text and any cancellation error are not diagnostics.
+      }
+      return new Response(String(status), { status })
+    },
+  }
+}
+
+/** Sanitize any failure from the bearer-authenticated stream before it is recorded. */
+function codexCliFinish(
+  chunk: Extract<StreamChunk, { type: 'finish' }>,
+  lastResponse: ProviderResponse | undefined,
+  secrets: readonly string[],
+): StreamChunk {
+  const reason = chunk.reason
+  if (reason.kind === 'aborted') {
+    return { type: 'finish', reason: { kind: 'aborted', failure: { code: 'ABORTED', message: 'pi-ai request aborted' } } }
+  }
+  if (reason.kind !== 'error') return chunk
+  const status = lastResponse?.status
+  if (status === 403) {
+    return {
+      type: 'finish', reason: { kind: 'error', failure: {
+        code: 'AUTH', status, message: 'llm-pi-ai: Codex denied access; check whether the CLI ChatGPT account can use this model',
+      } },
+    }
+  }
+  if (status === 401 || reason.failure.code === 'AUTH') {
+    return {
+      type: 'finish', reason: { kind: 'error', failure: {
+        code: 'AUTH',
+        ...status === 401 ? { status } : {},
+        message: 'llm-pi-ai: Codex rejected the CLI sign-in; run `codex login` on the DSH host and retry',
+      } },
+    }
+  }
+  const { requestId, message, ...facts } = reason.failure
+  const redact = (text: string): string => secrets.reduce((safe, secret) => safe.replaceAll(secret, '[redacted]'), text)
+  return {
+    type: 'finish', reason: { kind: 'error', failure: {
+      ...facts, message: redact(message),
+      ...requestId === undefined || secrets.some(secret => requestId.includes(secret)) ? {} : { requestId },
+    } },
   }
 }
 
@@ -481,6 +569,9 @@ export class PiAiAdapter extends LlmAdapter {
       const profile = configured
         // oxlint-disable-next-line typescript/no-non-null-assertion -- an unconfigured candidate has a synthetic profile
         ?? snapshot.alternates.get(candidate.provider)!
+      if (profile.codexCliAuth !== undefined && candidate.apiKeyEnv !== undefined) {
+        throw new LlmError(`llm-pi-ai: remove apiKeyEnv from peak destination "${candidate.provider}" to use its Codex CLI login`, 'INVALID_CONFIG')
+      }
       // The window switches the endpoint, not how the route it names
       // authenticates: that route's own reference applies unless the window
       // names one, which is what keeps a candidate that is a configured route
@@ -520,11 +611,13 @@ export class PiAiAdapter extends LlmAdapter {
     return Promise.resolve().then(async () => {
       const snapshot = this.current()
       const profile = this.profileOf(snapshot, provider)
-      try { await this.config.resolveApiKey(provider, profile.apiKeyEnv) }
-      catch (error) {
-        // A route whose named key does not resolve cannot serve a request, so it offers no models until the key is stored.
-        if (error instanceof LlmError && error.code === 'MISSING_CREDENTIAL') return []
-        throw error
+      if (profile.codexCliAuth === undefined) {
+        try { await this.config.resolveApiKey(provider, profile.apiKeyEnv) }
+        catch (error) {
+          // A route whose named key does not resolve cannot serve a request, so it offers no models until the key is stored.
+          if (error instanceof LlmError && error.code === 'MISSING_CREDENTIAL') return []
+          throw error
+        }
       }
       return snapshot.models.getModels(provider).map((model) => {
         const routing = routingOf(profile, model.id)
@@ -677,7 +770,11 @@ export class PiAiAdapter extends LlmAdapter {
       model,
       options.reasoningEffort ?? profile.reasoning,
     )
-    const apiKey = await this.config.resolveApiKey(effective.provider, effective.apiKeyEnv)
+    const readCliToken = codexCliReader(profile.codexCliAuth, this.config.readCodexCliToken)
+    let apiKey: string | undefined
+    if (readCliToken === undefined) {
+      apiKey = await this.config.resolveApiKey(effective.provider, effective.apiKeyEnv)
+    }
 
     const consumer = new AbortController()
     const upstream = options.signal === undefined
@@ -714,17 +811,19 @@ export class PiAiAdapter extends LlmAdapter {
       const { context, digest } = bindThinkingToPrefix(converted, model.api, prefixDigests, manualThinking, (count) => {
         this.config.onThinkingOmitted?.({ provider: options.provider, model: options.model, count })
       })
-      // The last response decides: pi-ai reports each one, and a call it
-      // resends ends on the response to the request it sent last.
-      let lastResponse: ProviderResponse | undefined
-      const streamOptions: SimpleStreamOptions = {
+      const headers = requestHeaders(profile.headers, options, model.baseUrl, this.config.prepareHeaders)
+      let cli: { bearer: string; initialBearer: string; read: NonNullable<typeof readCliToken> } | undefined
+      if (readCliToken !== undefined) {
+        const bearer = await readCliToken(watchdog.signal)
+        cli = { bearer, initialBearer: bearer, read: readCliToken }
+      }
+      const commonOptions: SimpleStreamOptions = {
         ...profileOptions(profile, reasoning, apiKey),
-        onResponse: (response) => { lastResponse = response },
         ...options.temperature === undefined ? {} : { temperature: options.temperature },
         ...options.maxTokens === undefined ? {} : { maxTokens: options.maxTokens },
         ...options.sessionId === undefined ? {} : { sessionId: String(options.sessionId) },
         signal: watchdog.signal,
-        headers: requestHeaders(profile.headers, options, model.baseUrl, this.config.prepareHeaders),
+        headers,
       }
       // Chunks before the first content stay buffered so a sign-in the provider
       // rejected can be exchanged and the request retried without replaying
@@ -733,11 +832,15 @@ export class PiAiAdapter extends LlmAdapter {
       let streaming = false
       let retried = false
       for (;;) {
-        // Each attempt reports its own response: the one a sign-in exchange
-        // replaced must not classify the retry.
-        lastResponse = undefined
+        // pi-ai reports the response to each send; the latest response belongs to this attempt only.
+        const attempt: { response?: ProviderResponse } = {}
+        const streamOptions: SimpleStreamOptions = {
+          ...commonOptions,
+          onResponse: (response) => { attempt.response = response },
+        }
+        if (cli !== undefined) Object.assign(streamOptions, codexCliStreamOptions(cli.bearer))
         const events = snapshot.models.streamSimple(model, context, streamOptions)
-        const chunks = toStreamChunks(events, model.contextWindow, options.signal, model.id, digest, () => lastResponse)
+        const chunks = toStreamChunks(events, model.contextWindow, options.signal, model.id, digest, () => attempt.response)
         const iterator = chunks[Symbol.asyncIterator]()
         let exhausted = false
         let retry = false
@@ -749,14 +852,21 @@ export class PiAiAdapter extends LlmAdapter {
               return
             }
             const chunk = result.value
-            if (streaming) {
-              yield chunk
-              continue
-            }
             if (chunk.type === 'finish') {
               let final: StreamChunk = chunk
               const failure = chunk.reason.kind === 'error' ? chunk.reason.failure : undefined
-              if (!retried && failure !== undefined && effective.apiKeyEnv === undefined
+              if (cli !== undefined) {
+                if (!streaming && !retried && failure !== undefined && attempt.response?.status === 401) {
+                  await iterator.return(undefined)
+                  exhausted = true
+                  watchdog.signal.throwIfAborted()
+                  retried = true
+                  cli.bearer = await cli.read(watchdog.signal, cli.bearer)
+                  buffered = []
+                  break
+                }
+                final = codexCliFinish(chunk, attempt.response, [cli.bearer, cli.initialBearer])
+              } else if (!streaming && !retried && failure !== undefined && effective.apiKeyEnv === undefined
                 && INVALIDATED_OAUTH_TOKEN.test(failure.message)) {
                 retried = true
                 const outcome: OAuthRefreshOutcome = this.config.refreshOAuth === undefined
@@ -780,6 +890,10 @@ export class PiAiAdapter extends LlmAdapter {
               for (const held of buffered) yield held
               buffered = []
               yield final
+              continue
+            }
+            if (streaming) {
+              yield chunk
               continue
             }
             buffered.push(chunk)

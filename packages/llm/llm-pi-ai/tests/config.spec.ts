@@ -58,6 +58,64 @@ describe('reasoning schema boundary', () => {
   })
 })
 
+describe('Codex CLI authentication', () => {
+  it.each([
+    [undefined, undefined],
+    [null, undefined],
+    [false, undefined],
+    [true, 15_000],
+    [{}, 15_000],
+    [{ timeoutMs: 1 }, 1],
+    [{ timeoutMs: 60_000 }, 60_000],
+  ] as const)('resolves the opt-in and its deadline for %j', (codexCliAuth, timeoutMs) => {
+    const configured = codexCliAuth === undefined ? {} : { codexCliAuth }
+    const config = Config({ providers: { 'openai-codex': configured } })
+    const profiles = resolveProfiles(config.providers.get() as Record<string, PiAiProviderProfile>)
+    const profile = profiles.get('openai-codex')
+    expect(profile?.codexCliAuth?.timeoutMs).toBe(timeoutMs)
+    if (timeoutMs === undefined) {
+      expect(profile?.piProvider?.auth.oauth).toBeDefined()
+    } else {
+      expect(profile?.piProvider?.auth.oauth).toBeUndefined()
+      expect(profile?.piProvider?.getModels()).not.toHaveLength(0)
+      for (const model of profile?.piProvider?.getModels() ?? []) {
+        expect(model).toMatchObject({ api: 'openai-codex-responses', baseUrl: 'https://chatgpt.com/backend-api' })
+      }
+    }
+  })
+
+  it.each([
+    ['openai', {}],
+    ['openai-codex', { apiKeyEnv: 'CODEX_API_KEY' }],
+    ['openai-codex', { baseURL: 'https://gateway.example/v1' }],
+    ['openai-codex', { baseURL: 'http://chatgpt.com/backend-api' }],
+    ['openai-codex', { api: 'openai-responses' }],
+    ['openai-codex', { transport: 'websocket' }],
+    ['openai-codex', { transport: 'auto' }],
+  ] as const)('rejects unsafe CLI authentication for %s (%j)', (provider, fields) => {
+    expect(() => resolveProfiles({ [provider]: { codexCliAuth: true, ...fields } })).toThrow(/requires the openai-codex route/)
+  })
+
+  it.each([
+    ['true'], [1], [[]], [{ timeoutMs: '1000' }], [{ timeoutMs: 0 }], [{ timeoutMs: 1.5 }], [{ timeoutMs: 60_001 }],
+  ] as const)(
+    'rejects invalid CLI authentication settings at the schema: %j', (codexCliAuth) => {
+      expect(routeWith({ codexCliAuth })).toThrow(/codexCliAuth/)
+    },
+  )
+
+  it.each([0, 1.5, Infinity, 60_001])('rejects the deadline %s at service resolution', (timeoutMs) => {
+    expect(() => resolveProfiles({ 'openai-codex': { codexCliAuth: { timeoutMs } } }))
+      .toThrow(/codexCliAuth.timeoutMs/)
+  })
+
+  it('rejects unrecognized CLI authentication fields surviving the schema', () => {
+    const config = Config({ providers: { 'openai-codex': { codexCliAuth: { timeout: 1000 } } } })
+    expect(() => resolveProfiles(config.providers.get() as Record<string, PiAiProviderProfile>))
+      .toThrow(/codexCliAuth only accepts timeoutMs/)
+  })
+})
+
 describe('modality schema boundary', () => {
   it('rejects a modality pi-ai does not know, at either level', () => {
     expect(configWith({ input: ['audio'] })).toThrow(/expected/)

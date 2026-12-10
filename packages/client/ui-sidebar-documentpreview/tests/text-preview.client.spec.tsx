@@ -73,6 +73,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  document.getSelection()?.removeAllRanges()
   cleanup()
   vi.unstubAllGlobals()
 })
@@ -208,6 +209,49 @@ describe('TextPreview — pages', () => {
     expect(lines(view.container)).toEqual(['a\n', 'b\n', 'c\n', 'd\n', 'e\n'])
     expect(view.container.querySelectorAll('[data-textpreview-page]').length).toBe(2)
     expect(view.container.querySelector('[data-textpreview-more]')).toBeNull()
+  })
+
+  it.each([['Cmd+A', { key: 'a', metaKey: true }], ['Ctrl+A', { key: 'A', ctrlKey: true }]])(
+    'selects only the loaded plain text instead of the whole page on %s',
+    async (_shortcut, keys) => {
+      const h = harness({ 1: page(1, ['first'], false), 2: page(2, ['second'], false) })
+      const view = render(<><p>Conversation text</p><TextPreview {...h.props()} /></>)
+      await settle()
+      click(view.container, '[data-textpreview-more]')
+      await settle()
+
+      const preview = view.container.querySelector<HTMLElement>('[data-textpreview-plain]')!
+      preview.focus()
+      expect(document.activeElement).toBe(preview)
+      const selection = document.getSelection()!
+      if (fireEvent.keyDown(preview, keys)) {
+        // jsdom does not perform the browser's default page-wide Select All.
+        selection.selectAllChildren(view.container)
+      }
+      expect(selection.toString()).toBe('first\nsecond\n')
+      expect(h.read).toHaveBeenCalledTimes(2)
+    },
+  )
+
+  it('leaves selection shortcuts in other controls and unrelated keys in the preview alone', async () => {
+    const h = harness({ 1: page(1, ['source text'], true) })
+    const view = render(<><textarea defaultValue="Draft text" /><TextPreview {...h.props()} /></>)
+    await settle()
+
+    const draft = view.getByRole('textbox')
+    draft.focus()
+    expect(fireEvent.keyDown(draft, { key: 'a', metaKey: true })).toBe(true)
+
+    const preview = view.container.querySelector<HTMLElement>('[data-textpreview-plain]')!
+    preview.focus()
+    for (const keys of [
+      { key: 'a' }, { key: 'c', metaKey: true }, { key: 'a', metaKey: true, altKey: true },
+      { key: 'A', metaKey: true, shiftKey: true }, { key: 'a', metaKey: true, ctrlKey: true },
+      { key: 'a', metaKey: true, isComposing: true },
+    ]) {
+      expect(fireEvent.keyDown(preview, keys)).toBe(true)
+    }
+    expect(document.getSelection()?.toString()).toBe('')
   })
 
   it('keeps loaded lines visible while the next page shows the shared loading indicator', async () => {

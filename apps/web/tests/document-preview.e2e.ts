@@ -1467,6 +1467,14 @@ else process.exit(1);
     expect(await viewer.count()).toBe(0)
     const fallback = (await plainLines.allTextContents()).map(line => line.trim())
     expect(fallback).toEqual(['UNKNOWN_SUFFIX', 'Plain fallback.'])
+    await plainLines.first().click()
+    await page.keyboard.press('ControlOrMeta+A')
+    const selectedSource = await page.evaluate(() => {
+      const selection = window.getSelection()
+      if (selection?.rangeCount !== 1) return ''
+      return selection.getRangeAt(0).toString()
+    })
+    expect(selectedSource).toBe('UNKNOWN_SUFFIX\nPlain fallback.\n')
     sections.push(['## Unknown suffix', '', `- Viewer menu hidden: ${String(await viewer.count() === 0)}`, `- Text: ${fallback.join(' | ')}`].join('\n'))
 
     await filesTab.click()

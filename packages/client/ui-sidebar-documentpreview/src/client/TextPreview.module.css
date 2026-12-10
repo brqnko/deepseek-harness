@@ -159,6 +159,10 @@
   padding: 8px;
 }
 
+.textDocument:focus-visible {
+  outline-offset: calc(-1 * var(--dsw-focus-ring-width));
+}
+
 /* One page of lines; pages abut so the file reads as one. */
 .page {
   margin: 0;

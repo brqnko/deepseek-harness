@@ -1,4 +1,5 @@
-import { createRequire, type LoadHookContext } from 'node:module'
+import { createRequire, isBuiltin, type LoadHookContext } from 'node:module'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import type { Dict } from '@deepseek-ai/cosmokit'
 
 /** Node internal module format names handled by loader hooks. */
@@ -128,8 +129,75 @@ export namespace ModuleLoader {
    * than guessed, so consumers take their documented no-internals path.
    * @returns the classified loader, or `undefined` when none is reachable or its shape is unknown.
    */
+  interface BunRuntime {
+    resolveSync(specifier: string, parent: string): string
+  }
+
+  function resolveWithBun(bun: BunRuntime, specifier: string, parentURL: string): ResolveResult {
+    if (isBuiltin(specifier)) {
+      return { format: 'builtin', url: specifier.startsWith('node:') ? specifier : `node:${specifier}` }
+    }
+    const parentPath = parentURL.startsWith('file:') ? fileURLToPath(parentURL) : parentURL
+    const resolved = bun.resolveSync(specifier, parentPath)
+    const format: ModuleFormat = resolved.endsWith('.json')
+      ? 'json'
+      : resolved.endsWith('.cjs')
+        ? 'commonjs'
+        : 'module'
+    return { format, url: pathToFileURL(resolved).href }
+  }
+
+  function createBunLoader(bun: BunRuntime): ModuleLoaderV2 {
+    const cache = new Map<string, Dict<LoadCacheData>>()
+    const loadCache: LoadCache = {
+      get size() { return cache.size },
+      clear() { cache.clear() },
+      delete(key: string) { return cache.delete(key) },
+      entries() { return cache.entries() },
+      forEach(cb, thisArg) { cache.forEach(cb, thisArg) },
+      keys() { return cache.keys() },
+      values() { return cache.values() },
+      [Symbol.iterator]() { return cache[Symbol.iterator]() },
+      [Symbol.toStringTag]: 'Map',
+      get(url: string, type = 'default') { return cache.get(url)?.[type] },
+      set(url: string, type = 'default', job?: LoadCacheData) {
+        if (job === undefined) return this
+        const slot = cache.get(url) ?? Object.create(null)
+        slot[type] = job
+        cache.set(url, slot)
+        return this
+      },
+      has(url: string, type = 'default') { return cache.get(url)?.[type] !== undefined },
+    }
+    const loader: ModuleLoaderV2 = {
+      version: 'v2',
+      loadCache,
+      resolveSync(parentURL: string, request: ModuleRequest): ResolveResult {
+        return resolveWithBun(bun, request.specifier, parentURL)
+      },
+      async import(specifier: string, parentURL: string, attributes: ImportAttributes): Promise<any> {
+        const { url } = this.resolveSync(parentURL, { specifier, attributes })
+        return await import(url)
+      },
+      register(): void {},
+      async getOrCreateModuleJob(): Promise<ModuleJob> {
+        throw new Error('ModuleLoader.getOrCreateModuleJob is unavailable under Bun')
+      },
+      async load(): Promise<LoadResult> {
+        throw new Error('ModuleLoader.load is unavailable under Bun')
+      },
+    }
+    return loader
+  }
+
   export function fromInternal(): ModuleLoader | undefined {
     if (_cachedLoader) return _cachedLoader
+    if ('bun' in process.versions) {
+      const bun = Reflect.get(globalThis, 'Bun') as BunRuntime | undefined
+      if (bun !== undefined && typeof bun.resolveSync === 'function') {
+        return _cachedLoader = createBunLoader(bun)
+      }
+    }
     const [major] = process.versions.node.split('.').map(Number)
     if (major < 22) return
 

@@ -1,5 +1,5 @@
 /** Select program syntax and own temporary or retained Node processes. */
-import { stripTypeScriptTypes } from 'node:module'
+import * as nodeModule from 'node:module'
 import { isAbsolute } from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
 import { PtcRuntimeError, type PtcProgramFormat, type PtcRunRequest, type PtcRunResult, type PtcRunSpec } from '@deepseek-ai/dsh-ptc-runtime'
@@ -136,7 +136,13 @@ class NodeExecution {
 
 /** Erase TypeScript syntax without printing Node's warning for the experimental stripping API, which the host itself uses. */
 function stripTypeScript(source: string): string {
-  return quietRuntimeCall(() => stripTypeScriptTypes(source))
+  const strip = Reflect.get(nodeModule, 'stripTypeScriptTypes') as ((code: string) => string) | undefined
+  if (typeof strip === 'function') return quietRuntimeCall(() => strip(source))
+  const bun = Reflect.get(globalThis, 'Bun') as {
+    Transpiler?: new (options: { loader: string }) => { transformSync(code: string): string }
+  } | undefined
+  if (bun?.Transpiler !== undefined) return new bun.Transpiler({ loader: 'ts' }).transformSync(source)
+  throw new Error('ptc-runtime-node: TypeScript type stripping is unavailable in this runtime')
 }
 
 const STRIP_PREFIX = 'async function __dsh_program__() {\n'

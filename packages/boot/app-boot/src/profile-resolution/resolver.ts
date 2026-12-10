@@ -5,7 +5,7 @@ import { createRequire, isBuiltin } from 'node:module'
 import { basename, dirname, isAbsolute, join, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { getEnvironmentData, setEnvironmentData } from 'node:worker_threads'
-import type { ModuleLoaderV1, ModuleLoaderV2, ResolveResult } from '@deepseek-ai/cordis-plugin-loader'
+import { ModuleLoader, type ModuleFormat, type ModuleLoaderV1, type ModuleLoaderV2, type ResolveResult } from '@deepseek-ai/cordis-plugin-loader'
 import { imports as resolvePackageImports, type Package as ResolvePackageManifest } from 'resolve.exports'
 import type { RuntimeResolutionEntry, RuntimeResolution } from '../profile.ts'
 
@@ -761,6 +761,36 @@ class ResolutionRouter {
 
 function internalModules(): InternalModules {
   const require = createRequire(import.meta.url)
+  if ('bun' in process.versions) {
+    const esm = ModuleLoader.fromInternal()
+    const bun = Reflect.get(globalThis, 'Bun') as { resolveSync?(specifier: string, parent: string): string } | undefined
+    const cjsModule = require('node:module') as { Module: CommonJsModule }
+    if (esm === undefined || bun?.resolveSync === undefined || typeof cjsModule.Module._resolveFilename !== 'function') {
+      throw new Error('profile resolution: unsupported Bun module loader')
+    }
+    const resolveSync = bun.resolveSync.bind(bun)
+    return {
+      esm,
+      esmDefaultResolve: (specifier, context) => {
+        if (isBuiltin(specifier)) {
+          return { format: 'builtin', url: specifier.startsWith('node:') ? specifier : `node:${specifier}` }
+        }
+        const parent = context.parentURL ?? pathToFileURL(process.cwd()).href
+        const parentPath = parent.startsWith('file:') ? fileURLToPath(parent) : parent
+        const resolved = resolveSync(specifier, parentPath)
+        const format: ModuleFormat = resolved.endsWith('.json')
+          ? 'json'
+          : resolved.endsWith('.cjs')
+            ? 'commonjs'
+            : 'module'
+        return { format, url: pathToFileURL(resolved).href }
+      },
+      esmConditions: ['node', 'import', 'default'],
+      cjs: cjsModule.Module,
+      cjsConditions: new Set(['node', 'require', 'default']),
+      modern: true,
+    }
+  }
   const addon = require('node-addon-require-builtin') as { requireBuiltin(moduleId: string): unknown }
   const esmModule = addon.requireBuiltin('internal/modules/esm/loader') as {
     getOrInitializeCascadedLoader(): ModuleLoaderV1 | ModuleLoaderV2

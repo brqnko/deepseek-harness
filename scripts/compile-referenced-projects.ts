@@ -146,7 +146,17 @@ function compilerStep(
 // rejects build outputs), so it needs no compiled package. It runs under tsx's
 // ESM hook rather than through `pnpm exec`, whose startup would lengthen the
 // critical path before package compilation.
-function typertStep(): LibraryStep {
+function typertStep(root: string): LibraryStep {
+  if ('bun' in process.versions) {
+    return {
+      id: 'host-typert',
+      label: 'Host Typert',
+      displayCommand: 'bun scripts/generate-typert.ts',
+      command: process.execPath,
+      args: ['--tsconfig-override', resolve(root, 'tsconfig.base.json'), fileURLToPath(new URL('generate-typert.ts', import.meta.url))],
+      needs: [],
+    }
+  }
   return {
     id: 'host-typert',
     label: 'Host Typert',
@@ -160,6 +170,34 @@ function typertStep(): LibraryStep {
 function pnpmStep(id: LibraryStepId, label: string, args: readonly string[], needs: readonly LibraryStepId[]): LibraryStep {
   const [command, ...prefix] = pnpmCommand()
   return { id, label, displayCommand: `pnpm ${args.join(' ')}`, command, args: [...prefix, ...args], needs }
+}
+
+function bunTsdownStep(
+  root: string,
+  id: LibraryStepId,
+  label: string,
+  extraArgs: readonly string[],
+  needs: readonly LibraryStepId[],
+  cwd?: string,
+): LibraryStep {
+  const tsconfig = resolve(root, 'tsconfig.base.json')
+  const tsdown = resolve(root, 'node_modules/.bin/tsdown')
+  return {
+    id,
+    label,
+    displayCommand: `bun tsdown ${extraArgs.join(' ')}`,
+    command: process.execPath,
+    args: [
+      ...(cwd === undefined ? [] : ['--cwd', cwd]),
+      '--tsconfig-override',
+      tsconfig,
+      tsdown,
+      '--config-loader',
+      'native',
+      ...extraArgs,
+    ],
+    needs,
+  }
 }
 
 /**
@@ -180,17 +218,24 @@ export function libraryBuildSteps(
   faces: 'host' | 'all',
   mode: CompilationMode = 'checked',
 ): LibraryStep[] {
+  const useBun = 'bun' in process.versions
   const host: LibraryStep[] = [
-    typertStep(),
+    typertStep(root),
     compilerStep(root, compiler, 'host', mode, ['host-typert']),
-    pnpmStep('host-bundle', 'Host bundle', ['exec', 'tsdown', '--config-loader', 'native', '--env.DSH_BUILD_FACE', 'host'], ['host-src']),
+    useBun
+      ? bunTsdownStep(root, 'host-bundle', 'Host bundle', ['--env.DSH_BUILD_FACE', 'host'], ['host-src'])
+      : pnpmStep('host-bundle', 'Host bundle', ['exec', 'tsdown', '--config-loader', 'native', '--env.DSH_BUILD_FACE', 'host'], ['host-src']),
   ]
   if (faces === 'host') return host
   return [
     ...host,
-    pnpmStep('desktop-bundle', 'Desktop bundle', ['--filter', '@deepseek-ai/dsh-desktop', 'run', 'bundle'], ['host-bundle']),
+    useBun
+      ? bunTsdownStep(root, 'desktop-bundle', 'Desktop bundle', [], ['host-bundle'], resolve(root, 'apps/desktop'))
+      : pnpmStep('desktop-bundle', 'Desktop bundle', ['--filter', '@deepseek-ai/dsh-desktop', 'run', 'bundle'], ['host-bundle']),
     compilerStep(root, compiler, 'client', mode, ['desktop-bundle']),
-    pnpmStep('client-bundle', 'Client bundle', ['exec', 'tsdown', '--config-loader', 'native', '--env.DSH_BUILD_FACE', 'client'], ['client-src']),
+    useBun
+      ? bunTsdownStep(root, 'client-bundle', 'Client bundle', ['--env.DSH_BUILD_FACE', 'client'], ['client-src'])
+      : pnpmStep('client-bundle', 'Client bundle', ['exec', 'tsdown', '--config-loader', 'native', '--env.DSH_BUILD_FACE', 'client'], ['client-src']),
   ]
 }
 
@@ -205,7 +250,7 @@ export function libraryBuildSteps(
  * @throws If an aggregate configuration is invalid.
  */
 export function contractSteps(root: string, compiler: TypeScriptCompiler, faces: 'host' | 'all'): LibraryStep[] {
-  const host = [typertStep(), compilerStep(root, compiler, 'host', 'checked', ['host-typert'])]
+  const host = [typertStep(root), compilerStep(root, compiler, 'host', 'checked', ['host-typert'])]
   if (faces === 'host') return host
   return [...host, compilerStep(root, compiler, 'client', 'checked', ['host-src'])]
 }

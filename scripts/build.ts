@@ -139,11 +139,32 @@ export function buildGates(
   const env = { ...environment }
   const gates: Gate[] = []
   if (scope === 'complete' || scope === 'artifacts') {
-    gates.push(pnpmGate('native', 'native addon', ['run', 'build:native-system'], [], env))
+    const useBun = 'bun' in process.versions
+    gates.push(useBun
+      ? {
+        id: 'native',
+        label: 'native addon',
+        displayCommand: 'bun native/system/scripts/build.ts --host-addon-only',
+        command: process.execPath,
+        args: [resolve(root, 'native/system/scripts/build.ts'), '--host-addon-only'],
+        needs: [],
+        env,
+      }
+      : pnpmGate('native', 'native addon', ['run', 'build:native-system'], [], env))
     for (const step of libraryBuildSteps(root, compiler, 'all')) {
       gates.push(libraryGate(step, step.id === 'host-src' ? ['native', ...step.needs] : step.needs, env))
     }
-    gates.push(pnpmGate('web', 'Web build', ['run', 'build:web'], ['client-bundle'], env))
+    gates.push(useBun
+      ? {
+        id: 'web',
+        label: 'Web build',
+        displayCommand: 'bun vite build',
+        command: process.execPath,
+        args: ['--cwd', resolve(root, 'apps/web'), '--tsconfig-override', resolve(root, 'tsconfig.base.json'), resolve(root, 'apps/web/node_modules/.bin/vite'), 'build'],
+        needs: ['client-bundle'],
+        env,
+      }
+      : pnpmGate('web', 'Web build', ['run', 'build:web'], ['client-bundle'], env))
   }
   if (scope === 'typecheck') {
     for (const step of contractSteps(root, compiler, 'all')) gates.push(libraryGate(step, step.needs, env))

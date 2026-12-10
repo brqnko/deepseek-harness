@@ -4,7 +4,8 @@ import { readFile } from 'node:fs/promises'
 import { dirname, extname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { types } from 'node:util'
-import { registerHooks, type ImportAttributes, type ResolveFnOutput } from 'node:module'
+import * as nodeModule from 'node:module'
+import type { ImportAttributes, ResolveFnOutput } from 'node:module'
 import type { ProgramImportHandler } from '../evaluators/types.ts'
 import { ImportEvaluationEndedError } from './evaluation-ended.ts'
 
@@ -210,6 +211,10 @@ export class VmModuleImportLoader {
 
 /** Resolve with the native loader's conditions and flags while retaining the importing filename. */
 function resolveImport(specifier: string, parentURL: string): ResolveFnOutput {
+  const registerHooks = Reflect.get(nodeModule, 'registerHooks') as typeof nodeModule.registerHooks | undefined
+  if (typeof registerHooks !== 'function') {
+    throw new Error('ptc-runtime-node: node:module.registerHooks is unavailable in this runtime')
+  }
   const marker = 'dsh-ptc:resolve'
   let format: ResolveFnOutput['format']
   const hooks = registerHooks({

@@ -33,6 +33,14 @@ export function spawnRunnerInvocation(): RunnerInvocation {
   if (extname(fileURLToPath(import.meta.url)) !== '.ts') {
     return [process.execPath, fileURLToPath(import.meta.resolve('@deepseek-ai/dsh-subprocess-local/runner'))]
   }
+  if ('bun' in process.versions) {
+    return [
+      process.execPath,
+      '--tsconfig-override',
+      SOURCE_TSCONFIG_PATH,
+      fileURLToPath(new URL('./bin.ts', import.meta.url)),
+    ]
+  }
   return [
     process.execPath,
     '--import',

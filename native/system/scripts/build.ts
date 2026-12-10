@@ -4,7 +4,7 @@
  * Node headers come from the Node installation running this script.
  */
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync } from 'node:fs'
+import { existsSync, globSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 
@@ -32,7 +32,21 @@ const host = `${process.platform}-${process.arch}`
 const libc = process.platform === 'linux'
   ? ((process.report.getReport() as { header: { glibcVersionRuntime?: string } }).header.glibcVersionRuntime ? 'glibc' : 'musl')
   : undefined
-const headers = resolve(dirname(process.execPath), '../include/node')
+function resolveNodeIncludeDir(): string {
+  const candidates = [
+    process.env.DSH_NODE_INCLUDE,
+    resolve(dirname(process.execPath), '../include/node'),
+    ...globSync('node_modules/.bun/node-api-headers*/node_modules/node-api-headers/include', { cwd: resolve(root, '../..') }).map(
+      match => resolve(root, '../..', match),
+    ),
+  ]
+  for (const candidate of candidates) {
+    if (candidate !== undefined && existsSync(join(candidate, 'node_api.h'))) return candidate
+  }
+  return resolve(dirname(process.execPath), '../include/node')
+}
+
+const headers = resolveNodeIncludeDir()
 let built = 0
 
 for (const name of readdirSync(join(root, 'packages')).sort()) {
@@ -77,7 +91,14 @@ for (const name of readdirSync(join(root, 'packages')).sort()) {
     const temporary = mkdtempSync(join(root, '.release', 'native-build-'))
     try {
       const pending = join(temporary, basename(output))
-      const result = spawnSync(compiler, [...flags, '-o', pending, join(root, source)], { stdio: 'inherit' })
+      const fallbackSdk = '/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk'
+      let result = spawnSync(compiler, [...flags, '-o', pending, join(root, source)], { stdio: 'inherit' })
+      if (result.status !== 0 && process.platform === 'darwin' && process.env.SDKROOT === undefined && existsSync(fallbackSdk)) {
+        result = spawnSync(compiler, [...flags, '-o', pending, join(root, source)], {
+          stdio: 'inherit',
+          env: { ...process.env, SDKROOT: fallbackSdk },
+        })
+      }
       if (result.error) throw result.error
       if (result.status !== 0) throw new Error(`build: ${compiler} failed for ${binary.path}`)
       // Readers never see a truncated addon when source checks build concurrently.

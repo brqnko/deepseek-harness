@@ -233,20 +233,22 @@ export default defineConfig({
     // static library's own CSS arrives as module metadata for the renderer;
     // only the third-party stylesheets it imports, such as KaTeX's, ride Vite's
     // pipeline. Plugin packages never enter this graph; they arrive as
-    // runtime bundles through the client module system. The node:module alias
-    // supports Loader initialization; its filesystem resolver's other Node
-    // imports must stay default imports for Vite's browser-external stubs.
-    // Browser boot supplies loader.internal before importing plugin entries,
-    // so the filesystem resolver is never invoked in the browser.
+    // runtime bundles through the client module system. The node:module and
+    // node:url aliases support Loader initialization; its filesystem resolver's
+    // other Node imports must stay default imports for Vite's browser-external
+    // stubs. Browser boot supplies loader.internal before importing plugin
+    // entries, so the filesystem resolver is never invoked in the browser.
     alias: [
       { find: /^node:module$/, replacement: src('./src/node-module-stub.ts') },
+      { find: /^node:url$/, replacement: src('./src/node-url-stub.ts') },
     ],
   },
   define: {
     ...clientBuildEnvironmentDefines(process.env),
-    // vendored loader internal.ts: fromInternal() probes the Node major —
-    // "0.0.0" takes neither branch, returning undefined (exactly the empty
-    // internal slot the shell boot fills with the client module loader).
+    // vendored loader internal.ts: fromInternal() probes `'bun' in process.versions`
+    // and the Node major — "0.0.0" takes neither branch, returning undefined
+    // (exactly the empty internal slot the shell boot fills with the client module loader).
+    'process.versions': '{"node":"0.0.0"}',
     'process.versions.node': '"0.0.0"',
     'process.execArgv': '[]',
     // vendored loader tree.ts: import() converts drive-letter names only on win32.

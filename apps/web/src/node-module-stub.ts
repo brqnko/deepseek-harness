@@ -1,12 +1,17 @@
 /**
- * Browser stand-in for `node:module`. `createRequire` is unreachable in the
- * configured loader path and fails loud if that assumption changes.
+ * Browser stand-in for `node:module`. Runtime exports are unreachable in the
+ * configured loader path and fail loud if that assumption changes.
  */
 
-/** Fail if browser boot reaches Node's module loader. */
-export const createRequire = (): never => {
+function unavailable(): never {
   throw new Error('node:module is not available in the browser')
 }
+
+/** Fail if browser boot reaches Node's module loader. */
+export const createRequire = (): never => unavailable()
+
+/** Fail if browser boot reaches Node/Bun's builtin module check. */
+export const isBuiltin = (): never => unavailable()
 
 /** Type-only peer for the vendored loader. */
 export type LoadHookContext = never

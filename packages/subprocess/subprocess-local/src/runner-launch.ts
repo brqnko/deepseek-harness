@@ -117,6 +117,19 @@ export function parseRunnerTargetArgv(argv: readonly string[]): string[] {
 }
 
 /**
+ * Prefix target argv with the private `--` delimiter expected by `parseRunnerTargetArgv`.
+ * Bun strips the first `--` after a source script from `process.argv`, so source-mode Bun
+ * invocations emit two delimiters so one reaches `bin.ts`.
+ * @param targetArgv - validated target command argv.
+ * @returns argument list ready to append after a runner invocation.
+ */
+export function runnerTargetArgs(targetArgv: readonly string[]): string[] {
+  /* v8 ignore next -- Bun branch: vitest unit lane runs under Node */
+  const needsBunDelimiter = 'bun' in process.versions && extname(fileURLToPath(import.meta.url)) === '.ts' && !('pkg' in process)
+  return needsBunDelimiter ? ['--', '--', ...targetArgv] : ['--', ...targetArgv]
+}
+
+/**
  * Build direct Linux target stdio, or isolated Windows runner stdio with IPC
  * on fd 3 and target carriers on fd 4 through fd 6; optional control uses fd 7.
  * @param spec - ordinary subprocess request whose stdio modes are preserved.

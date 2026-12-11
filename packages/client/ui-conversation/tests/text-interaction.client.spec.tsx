@@ -2,9 +2,9 @@
 import { createRef, useCallback, useMemo, useRef } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, renderHook } from '@testing-library/react'
-import { useTextInteraction } from '../src/client/chat/text-interaction.ts'
+import { useTextInteraction } from '../src/client/text-interaction/interaction.ts'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { TextInteractionBinding } from '../src/client/chat/text-interaction.ts'
+import type { TextInteractionBinding } from '../src/client/text-interaction/interaction.ts'
 import type { TextInteractionGesture, TextInteractionRequest } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import { brandString } from '@deepseek-ai/dsh-brand'
 
@@ -51,12 +51,12 @@ function Area({ id = 'action', admit, onBinding, enabled = true, composer = fals
   const dispatch = useCallback((gesture: TextInteractionGesture): string | null => {
     if (!enabled) return null
     let opened = false
-    const request: TextInteractionRequest = { ...gesture, sessionId: brandString<SessionId>(id), open: () => { opened = true } }
+    const request: TextInteractionRequest = { ...gesture, area: 'chat', sessionId: brandString<SessionId>(id), open: () => { opened = true } }
     if (admit === undefined) { if (request.trigger === 'selection') request.open() }
     else admit(request)
     return opened ? id : null
   }, [id, admit, enabled])
-  const interaction = useTextInteraction(root, surface, dispatch, ids)
+  const interaction = useTextInteraction(root, surface, dispatch, ids, 'chat')
   onBinding?.(interaction)
   return <div data-viewport="" data-conversation-scroll="" style={{ overflowX: 'auto', overflowY: 'auto' }}>
     <div ref={root} data-area={id} style={{ position: 'relative' }}>
@@ -285,7 +285,7 @@ describe('text interaction lifecycle', () => {
   it('supports an unmounted area', () => {
     const root = createRef<HTMLDivElement>()
     const surface = createRef<HTMLDivElement>()
-    const hook = renderHook(() => useTextInteraction(root, surface, () => null, []))
+    const hook = renderHook(() => useTextInteraction(root, surface, () => null, [], 'chat'))
     expect(hook.result.current.readText()).toBeNull()
     act(() => { hook.result.current.dismiss(); hook.result.current.clearSelection() })
   })

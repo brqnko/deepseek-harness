@@ -30,6 +30,7 @@ import {
 import { pathPartsOf } from '@deepseek-ai/dsh-util-workspace-path'
 // The `files` page type's parameters travel with an open of that kind.
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar-files/client'
+import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { TextInjected } from './face.ts'
 import { revealableDirectory } from './directory-handoff.ts'
 import { emptyFailureRecourse, failureLine, namesDirectory } from './failure-line.ts'
@@ -415,6 +416,7 @@ export function TextPreview({
         ref={bindBody}
         className={clsx(css.body, state.wrap && css.wrap)}
         data-textpreview-body
+        data-text-interaction-area=""
         data-textpreview-wrap={state.wrap ? '' : undefined}
         onScrollCapture={(event) => {
           const body = scrollportRef.current
@@ -489,6 +491,7 @@ export function TextPreview({
             {current.loading ? <LoadingIndicator inline label={t('loading')} /> : t('loadMore')}
           </button>
         )}
+        {tab.visible && content?.kind === 'text' && renderFactorySlot('conversation.text-interaction', { area: 'document' })}
       </div>
     </PreviewFrame>
   )

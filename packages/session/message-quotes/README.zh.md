@@ -25,7 +25,7 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-Web bundle 挂载此插件。Client 入口向 `ctx.uiConversation.interactions` 注册选区操作，并通过 UserText 规则渲染引用。插件卸载时会移除这些注册。选区按钮使用共享浮层描边与阴影。
+在 Chat 或[文本文件预览](../../client/ui-sidebar-documentpreview/README.zh.md)中选中文本，然后点击**引用文本**。操作仅将选中文字作为引用插入该会话的可编辑草稿，不会发送消息。按 Escape 可关闭操作并保留选区。Web bundle 挂载此插件；它向 `ctx.uiConversation.interactions` 注册选区操作，并通过 UserText 规则渲染已发送的引用。
 
 -----
 

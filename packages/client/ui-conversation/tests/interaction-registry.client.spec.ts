@@ -30,6 +30,22 @@ describe('Conversation interaction registrations', () => {
     expect(request.preventDefault).not.toHaveBeenCalled()
   })
 
+  it('offers a document gesture only to opted-in handlers in the owning Session', () => {
+    const registry = fixture()
+    const chat = vi.fn((request: TextInteractionRequest) => { request.open() })
+    const document = vi.fn((request: TextInteractionRequest) => { request.open() })
+    registry.register({ id: 'chat', onInteraction: chat })
+    registry.register({ id: 'document', areas: ['document'], onInteraction: document })
+    const previewSessionId = brandString<SessionId>('preview')
+
+    expect(registry.dispatch(previewSessionId, gesture(), 'document')).toBe('document')
+    expect(chat).not.toHaveBeenCalled()
+    expect(document).toHaveBeenCalledWith(expect.objectContaining({ sessionId: previewSessionId, area: 'document' }))
+    expect(registry.dispatch(sessionId, gesture())).toBe('chat')
+    expect(chat).toHaveBeenCalledWith(expect.objectContaining({ sessionId, area: 'chat' }))
+    expect(document).toHaveBeenCalledOnce()
+  })
+
   it('allows cancellation without opening and ignores retained gesture methods', () => {
     const registry = fixture()
     let retained: TextInteractionRequest | undefined

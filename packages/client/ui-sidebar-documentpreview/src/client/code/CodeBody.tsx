@@ -32,7 +32,7 @@ export function CodeBody({ resourceAddress, content, wrap, scrollportRef, t }: C
   if (file === undefined) throw new Error(`ui-sidebar-documentpreview: not a file address "${resourceAddress}"`)
   const language = languageForPath(file.path)
   return (
-    <div className={css.renderer} data-code-preview data-wrap={wrap} tabIndex={0} onKeyDown={selectCodeText}>
+    <div className={css.renderer} data-code-preview data-text-interaction-source="" data-wrap={wrap} tabIndex={0} onKeyDown={selectCodeText}>
       <CodeBlock
         className={css.code}
         contentRef={scrollportRef}

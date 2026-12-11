@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
-import { MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { readTextSelection, selectedText } from '../src/client/chat/text-selection.ts'
+import { CodeBlock, MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { readTextSelection, selectedText } from '../src/client/text-interaction/text-selection.ts'
 
 function readSelection(root: HTMLElement, selection: Selection | null) {
   const result = readTextSelection(root, selection)
@@ -160,6 +160,26 @@ describe('quote selection', () => {
     selection.removeAllRanges()
     selection.addRange(range)
     expect(readSelection(root, selection)).toMatchObject({ text: 'const x = 1\nreturn x' })
+  })
+
+  it('quotes numbered code without the toolbar or gutter', () => {
+    const code = 'first line\n  indented line'
+    const view = render(
+      <div data-text-interaction-source="">
+        <CodeBlock code={code} lineNumbers copyLabel="Copy" copiedLabel="Copied"
+          toolbarLabels={{ codeLabel: 'Plain text', wrapLabel: 'Wrap', unwrapLabel: 'Unwrap' }} />
+      </div>,
+    )
+    const source = view.container.querySelector('[data-text-interaction-source]')!
+    // jsdom does not inherit the CodeBlock stylesheet into computed text styles.
+    for (const line of source.querySelectorAll<HTMLElement>('code, .line')) line.style.whiteSpace = 'pre'
+    const selection = window.getSelection()!
+    const range = document.createRange()
+    range.selectNodeContents(source)
+    selection.removeAllRanges()
+    selection.addRange(range)
+    expect(readSelection(view.container, selection)).toMatchObject({ text: code })
+    expect(view.getByRole('button', { name: 'Copy' })).toBeTruthy()
   })
 
   it('uses one synthetic newline when a hard break has no text-node newline', () => {

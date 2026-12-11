@@ -1,4 +1,4 @@
-/** Quote action rendered through the Chat text-interaction Slot. */
+/** Quote action shared by Chat and document preview selections. */
 import { useEffect } from 'react'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import css from './QuoteSelection.module.css'

@@ -213,7 +213,7 @@ Factory: conversation.content [ConversationContent]
 ├─ conversation.session [ConversationSession / DefaultConversationViews]
 │  └─ conversation.view
 │     ├─ id=chat [ChatView]
-│     │  ├─ conversation.chat.text-interaction [list]
+│     │  ├─ calls Factory: conversation.text-interaction
 │     │  ├─ conversation.chat.markdown.fence [hoc, keyed by fence language]
 │     │  ├─ conversation.chat.aside [SessionPanel]
 │     │  │  ├─ conversation.session.panel.section [list]
@@ -273,6 +273,9 @@ Factory: conversation.content [ConversationContent]
 Factory: conversation.chat.user.content [UserContent]
 ├─ conversation.chat.user.images [MessageImages]
 └─ calls Factory: conversation.user.text
+
+Factory: conversation.text-interaction [InteractionSurface, called by Chat and document previews]
+└─ conversation.chat.text-interaction [keyed]
 
 Factory: conversation.user.text [UserText]
 └─ conversation.user.text.node [keyed, inline]

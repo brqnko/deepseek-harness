@@ -5,8 +5,8 @@ import { readTextSelection, selectedText } from './text-selection.ts'
 import type { TextSelection } from './text-selection.ts'
 
 import type {
-  TextInteractionGesture, TextInteractionSurface, TextInteractionTrigger,
-} from '@deepseek-ai/dsh-client-ui-conversation/client'
+  TextInteractionArea, TextInteractionGesture, TextInteractionSurface, TextInteractionTrigger,
+} from '../contract/text-interaction.ts'
 
 /** Current area-owned surface and its actions. */
 export interface TextInteractionBinding extends Omit<TextInteractionSurface, 'trigger'> {
@@ -49,11 +49,11 @@ function available(root: HTMLElement, target: Target): boolean {
     && target.source.contains(target.selection.range.endContainer) && selectedText(target.selection) === target.text)
 }
 
-function composerSeat(root: HTMLElement): HTMLElement | null {
-  return root.closest('[data-conversation-scroll]')?.querySelector<HTMLElement>('[data-composer-seat]') ?? null
+function composerSeat(root: HTMLElement, area: TextInteractionArea): HTMLElement | null {
+  return area === 'chat' ? root.closest('[data-conversation-scroll]')?.querySelector<HTMLElement>('[data-composer-seat]') ?? null : null
 }
 
-function visibleBounds(root: HTMLElement, source: HTMLElement, view: Window): Bounds {
+function visibleBounds(root: HTMLElement, source: HTMLElement, view: Window, area: TextInteractionArea): Bounds {
   const rootRect = rectBounds(root.getBoundingClientRect())
   const bounds: Bounds = {
     left: Math.max(0, rootRect.left), right: Math.min(view.innerWidth, rootRect.right), top: 0, bottom: view.innerHeight,
@@ -70,7 +70,7 @@ function visibleBounds(root: HTMLElement, source: HTMLElement, view: Window): Bo
       bounds.bottom = Math.min(bounds.bottom, rect.bottom)
     }
   }
-  const composer = composerSeat(root)?.getBoundingClientRect()
+  const composer = composerSeat(root, area)?.getBoundingClientRect()
   if (composer !== undefined && composer.height > 0
     && composer.right > bounds.left && composer.left < bounds.right) {
     bounds.bottom = Math.min(bounds.bottom, composer.top)
@@ -84,12 +84,14 @@ function visibleBounds(root: HTMLElement, source: HTMLElement, view: Window): Bo
  * @param surfaceRef - absolute surface inside that element; only the selected Slot consumer is mounted.
  * @param dispatchInteraction - framework-injected plugin gesture dispatch.
  * @param registeredIds - live registered owners used to dismiss removed plugins.
+ * @param area - Chat excludes the composer dock from the visible region.
  * @returns current owner and area-local selection actions.
  */
 export function useTextInteraction(
   rootRef: RefObject<HTMLElement | null>, surfaceRef: RefObject<HTMLElement | null>,
   dispatchInteraction: (gesture: TextInteractionGesture) => string | null,
   registeredIds: readonly string[],
+  area: TextInteractionArea,
 ): TextInteractionBinding {
   const target = useRef<Target | null>(null)
   const [active, setActive] = useState<TextInteractionBinding['active']>(null)
@@ -105,7 +107,12 @@ export function useTextInteraction(
     if (root === null || current === null || !available(root, current)) return null
     return current.selection === null ? null : selectedText(current.selection)
   }, [rootRef])
-  const clearSelection = useCallback(() => { rootRef.current?.ownerDocument.getSelection()?.removeAllRanges() }, [rootRef])
+  const clearSelection = useCallback(() => {
+    const root = rootRef.current
+    if (root === null) return
+    const selection = root.ownerDocument.getSelection()
+    if (readTextSelection(root, selection) !== null) selection?.removeAllRanges()
+  }, [rootRef])
 
   const place = useCallback(() => {
     const root = rootRef.current
@@ -116,7 +123,7 @@ export function useTextInteraction(
     const view = root.ownerDocument.defaultView
     /* v8 ignore if -- Mounted browser content always has an owner window. */
     if (view === null) return
-    const visible = visibleBounds(root, current.source, view)
+    const visible = visibleBounds(root, current.source, view, area)
     const selectionRects = current.selection === null ? [] : [...current.selection.range.getClientRects()]
     const fallback = current.selection?.range.getBoundingClientRect() ?? current.source.getBoundingClientRect()
     const rects = selectionRects.length === 0 ? [fallback] : selectionRects
@@ -148,7 +155,7 @@ export function useTextInteraction(
     surface.style.left = `${(left - rootRect.left) / scaleX - root.clientLeft + root.scrollLeft}px`
     surface.style.top = `${(top - rootRect.top) / scaleY - root.clientTop + root.scrollTop}px`
     surface.style.visibility = 'visible'
-  }, [dismiss, rootRef, surfaceRef])
+  }, [area, dismiss, rootRef, surfaceRef])
 
   // The surface's measured dimensions are needed after its Slot owner renders, before paint.
   useLayoutEffect(place, [active, place])
@@ -281,7 +288,7 @@ export function useTextInteraction(
     const resize = new ResizeObserver(schedule)
     resize.observe(root)
     resize.observe(surface)
-    const composer = composerSeat(root)
+    const composer = composerSeat(root, area)
     if (composer !== null) resize.observe(composer)
     const mutations = new MutationObserver((records) => {
       if (records.some(record => !surface.contains(record.target))) schedule()
@@ -292,6 +299,6 @@ export function useTextInteraction(
       mutations.disconnect()
       if (frame !== undefined) view.cancelAnimationFrame(frame)
     }
-  }, [active, place, rootRef, surfaceRef])
+  }, [active, area, place, rootRef, surfaceRef])
   return { active, dismiss, readText, clearSelection }
 }

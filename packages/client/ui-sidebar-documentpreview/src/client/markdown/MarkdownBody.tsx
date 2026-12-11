@@ -49,7 +49,7 @@ export function MarkdownBody({ content, resourceAddress, useResource, t }: Markd
   const split = useMemo(() => splitFrontmatter(text), [text])
   if (content.kind !== 'text') return null
   return (
-    <div className={css.document} data-document-markdown>
+    <div className={css.document} data-document-markdown data-text-interaction-source="">
       {split === undefined ? null : <FrontmatterBox source={split.source} />}
       <MarkdownText text={split?.body ?? text} streaming={!content.eof} labels={labels} pathImages={pathImages} />
     </div>

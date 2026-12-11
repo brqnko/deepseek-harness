@@ -12,7 +12,7 @@ import { formatSessionReferenceMention } from '@deepseek-ai/dsh-session-referenc
 import { formatQuoteText } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import {
   assertFixtureInventory, captureStableAria, compareOrRefreshGolden, launchWebScaffold,
-  parseSeedFixture, renderSeedFixture, seedSession, selectedSessionFixture, watchConsole, webSnapshotMode,
+  parseSeedFixture, readPersistedEvents, renderSeedFixture, seedSession, selectedSessionFixture, watchConsole, webSnapshotMode,
   type WebScaffold,
 } from './scaffold.ts'
 import { newEnglishPage, pinBrowserClock, pinHostClock, saveFailureShot } from './support.ts'
@@ -39,6 +39,9 @@ const DIRECT_SYNTAX_TEXT = [
 const SELECTED_SYNTAX_TEXT = DIRECT_SYNTAX_TEXT.replaceAll('\n', ' ')
 const SENT_SYNTAX_TEXT = SELECTED_SYNTAX_TEXT.replace(SESSION_MENTION, '@Quote source')
 const REPLY = 'Quote received.'
+const PREVIEW_FILE = 'quote-source.txt'
+const PREVIEW_EXCERPT = 'preview excerpt'
+const PREVIEW_LINE = `A ${PREVIEW_EXCERPT} stays in context.`
 
 async function quoteAppearance(quote: Locator): Promise<Record<string, string>> {
   return quote.evaluate((element) => {
@@ -298,9 +301,11 @@ describe.skipIf(MODE === 'record')('web e2e: rich-text quotes', () => {
     const replayOverride = join(replayDir, 'replay.override.json')
     await writeFile(replayOverride, JSON.stringify(REPLAY))
     scaffold = await launchWebScaffold({
+      extraOverlayPath: fileURLToPath(new URL('./pin-browse-picker.overlay.yml', import.meta.url)),
       replayFixture: join(replayDir, 'override-only.jsonl'),
       replayOverride,
     })
+    await writeFile(join(scaffold.workspaceCwd, PREVIEW_FILE), `Line before\n${PREVIEW_LINE}\nLine after\n`)
     const skillDir = join(scaffold.workspaceCwd, '.agents', 'skills', 'quoted-demo')
     await mkdir(skillDir, { recursive: true })
     await writeFile(join(skillDir, 'SKILL.md'), [
@@ -610,7 +615,7 @@ describe.skipIf(MODE === 'record')('web e2e: rich-text quotes', () => {
     expect(await page.locator('[data-slot-error]').count()).toBe(0)
     expect(tripwire.pageErrors).toEqual([])
     expect(tripwire.warnings).toEqual([])
-    await assertFixtureInventory(SNAPSHOT_DIR, ['ui.expected.md'])
+    await assertFixtureInventory(SNAPSHOT_DIR, ['ui.expected.md', 'file-preview.expected.md'])
   }, 120_000)
 
   it('keeps the typed line layout and exclusive hover gaps of adjacent quote previews', async () => {
@@ -670,4 +675,66 @@ describe.skipIf(MODE === 'record')('web e2e: rich-text quotes', () => {
     }
   })
 
+  it('quotes only the selected file preview text without sending a message', async () => {
+    onTestFailed(() => saveFailureShot(page, 'web-e2e-file-preview-quote'))
+    const input = page.locator('[data-composer-input]').first()
+    await input.click()
+    await input.press('ControlOrMeta+A')
+    await input.press('Backspace')
+    await expect.poll(() => input.textContent()).toBe('')
+
+    const column = page.locator('[data-rightbar-col]')
+    await page.getByRole('button', { name: 'Open right sidebar', exact: true }).click()
+    await column.locator('[data-sidebar-right-guide-entry="files"]').click()
+    await column.locator('[data-files-entry="file"]').getByRole('button', { name: PREVIEW_FILE, exact: true }).click()
+    const line = column.locator(`[data-textpreview-url$="/${PREVIEW_FILE}"]`).getByText(PREVIEW_LINE, { exact: true })
+    await line.scrollIntoViewIfNeeded()
+    const { start, end } = await line.evaluate(async (element, excerpt) => {
+      await document.fonts.ready
+      const text = element.firstChild
+      if (!(text instanceof Text)) throw new Error('Preview line did not render as text')
+      const offset = text.data.indexOf(excerpt)
+      if (offset === -1) throw new Error('Preview line does not contain the excerpt')
+      const range = document.createRange()
+      const point = (position: number) => {
+        range.setStart(text, position)
+        range.collapse(true)
+        const rect = range.getBoundingClientRect()
+        return { x: rect.left, y: rect.top + rect.height / 2 }
+      }
+      return { start: point(offset), end: point(offset + excerpt.length) }
+    }, PREVIEW_EXCERPT)
+    const action = column.getByRole('button', { name: 'Quote text', exact: true })
+    const dragExcerpt = async (): Promise<void> => {
+      await page.mouse.move(start.x, start.y)
+      await page.mouse.down()
+      await page.mouse.move(end.x, end.y, { steps: 6 })
+      await page.mouse.up()
+      await expect.poll(() => page.evaluate(() => window.getSelection()?.toString())).toBe(PREVIEW_EXCERPT)
+      await action.waitFor()
+    }
+
+    const sessionId = brandString<SessionId>(SESSION_ID)
+    const submitted = async () => (await readPersistedEvents(scaffold, sessionId))
+      .filter(event => event.type === 'user/message' || event.type === 'turn/start')
+    const before = await submitted()
+    const draftQuote = input.locator('[data-composer-quote]')
+    await dragExcerpt()
+    await page.keyboard.press('Escape')
+    await action.waitFor({ state: 'hidden' })
+    expect(await draftQuote.count()).toBe(0)
+    await page.mouse.click(start.x, start.y)
+    await expect.poll(() => page.evaluate(() => window.getSelection()?.isCollapsed)).toBe(true)
+    await dragExcerpt()
+    const actionAria = await action.ariaSnapshot()
+    await action.click()
+    await action.waitFor({ state: 'hidden' })
+    await expect.poll(() => draftQuote.locator('[data-quote-preview-text]').textContent()).toBe(PREVIEW_EXCERPT)
+    await expect.poll(() => page.getByRole('button', { name: 'Send message' }).isEnabled()).toBe(true)
+    const composerAria = await captureStableAria(page, '[data-composer-input]', scaffold.workspaceCwd)
+    await compareOrRefreshGolden(join(SNAPSHOT_DIR, 'file-preview.expected.md'),
+      `## File preview action\n\n${actionAria}\n\n## Composer draft\n\n${composerAria}`, MODE)
+    expect(await submitted()).toEqual(before)
+    expect(tripwire.pageErrors).toEqual([])
+  })
 })

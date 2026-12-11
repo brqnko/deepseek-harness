@@ -1084,7 +1084,8 @@ describe('TextPreview — workspace navigator Factories', () => {
     expect(h.instance.getSnapshot().byTab[TAB_ID]?.scrollTop).toBe(40)
     // The preview read its metadata again, so it re-rendered.
     expect(h.useResource).toHaveBeenCalled()
-    expect(renderFactorySlot).not.toHaveBeenCalled()
+    expect(renderFactorySlot.mock.calls.map(([name]) => name)).not.toContain('sidebar.files.navigator')
+    expect(renderFactorySlot.mock.calls.map(([name]) => name)).not.toContain('sidebar.files.navigator.toggle')
   })
 
 })

@@ -509,6 +509,7 @@ function makeHarness(
     return <HarnessUserOrigin useRenderer={useOriginRenderer} owner={owner as UserBeforeOwnerProps} options={opts} />
   }
   const renderFactorySlot: PropsRenderFactories['renderFactorySlot'] = (name, owner) => {
+    if (name === 'conversation.text-interaction') return null
     if (name !== 'conversation.chat.user.content') throw new Error(`Unexpected Chat Factory: ${name}`)
     return renderUserContent(owner as UserContentInput, renderImages, props.t)
   }
@@ -519,7 +520,6 @@ function makeHarness(
     owner: ChatFlowOwnerProps | MarkdownDelegateFenceInfo,
     opts: Parameters<FlowRenderer>[2] & { entryKey?: string; children?: React.ReactNode },
   ) => {
-    if (key === 'conversation.chat.text-interaction') return null
     if (key === 'conversation.chat.aside') {
       asideRenders.count += 1
       return <span data-chat-aside-probe="" />
@@ -582,8 +582,6 @@ function makeHarness(
     },
     useStore: bindSnapshotSelector(chat),
     actions: chat.actions,
-    useInteractionIds: bindSnapshotSelector(createSnapshotStore<readonly string[]>([])),
-    dispatchInteraction: () => null,
     usePresentation: bindSnapshotSelector(derivePresentationPolicy(transcriptView, collapseTiming, foldedReplies)),
     useClockTimeZone: bindSnapshotSelector(clockTimeZone),
     // The fixture implements the concrete flow dispatch behind the generic slot signature.

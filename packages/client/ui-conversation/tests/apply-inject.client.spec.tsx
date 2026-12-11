@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { syncedConfig } from '@deepseek-ai/dsh-client-test-runtime'
 import { apply as applyMenus, inject as injectMenus } from '@deepseek-ai/dsh-client-ui-context-menu/client'
-import { render, cleanup } from '@testing-library/react'
+import { fireEvent, render, cleanup } from '@testing-library/react'
 import { $getRoot, $isTextNode, PASTE_COMMAND } from 'lexical'
 import { createUserTextFixture } from './user-text-component-fixture.client.tsx'
 import { registerComposerKeymap } from '../src/client/input/editor/keymap.ts'
@@ -52,7 +52,7 @@ function sessionFakeFor() {
   } satisfies SessionBehaviorOverrides
 }
 
-async function bench(renderQuote = false) {
+async function bench(quoteView: 'none' | 'transcript' | 'document' = 'none') {
   const runtime = await SlotTestRuntime.create()
   const rootUpload = vi.fn(() => Promise.resolve({
     ok: true as const,
@@ -115,15 +115,20 @@ async function bench(renderQuote = false) {
   await runtime.root.declare({
     'main': { kind: 'keyed', scope: 'root' },
     'quote-probe': { kind: 'single', scope: 'session' },
-  }, ({ renderFactorySlot, SessionProvider }) => renderQuote ? (
+  }, ({ renderFactorySlot, SessionProvider }) => quoteView !== 'none' ? (
     <SessionProvider session={rootReference}>
-      {renderFactorySlot('conversation.user.text', { text: '> @literal /review', facts: {} })}
+      {quoteView === 'transcript' ? renderFactorySlot('conversation.user.text', { text: '> @literal /review', facts: {} }) : (
+        <div data-text-interaction-area="" style={{ position: 'relative' }}>
+          <p data-text-interaction-source="">before preview excerpt after</p>
+          {renderFactorySlot('conversation.text-interaction', { area: 'document' })}
+        </div>
+      )}
     </SessionProvider>
   ) : null)
 
   const feature = await runtime.mount({ inject: [...inject], apply }, syncedConfig({ busyEnter: 'queue', maxConcurrentFileUploads: 2 }))
-  if (renderQuote) await runtime.mount(messageQuotes)
-  runtime.renderRoot()
+  if (quoteView !== 'none') await runtime.mount(messageQuotes)
+  const view = runtime.renderRoot()
   const entryOf = (key: 'main.conversation' | 'conversation.session' | 'conversation.session.header' | 'conversation.composer.bar') =>
     runtime.slots.entries(key)[0]!
   const conversationApi = (id: SessionId) => {
@@ -167,11 +172,48 @@ async function bench(renderQuote = false) {
     conversationApi(id).injected.hooks.conversationViews
   return {
     runtime, feature, slots: runtime.slots, entryOf, conversationApi, headerApi, residentApi, composerApi, selectWorkspace,
-    inputApi, viewSource, sessionFake, connectWorkspace, rootUpload, uploads, rootReference, references, opened,
+    inputApi, viewSource, sessionFake, connectWorkspace, rootUpload, uploads, rootReference, references, opened, view,
   }
 }
 
 describe('Conversation inject API', () => {
+  it('renders the shared action for a document selection and quotes it into its Session draft', async () => {
+    const bounds = new DOMRect(10, 10, 200, 100)
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(bounds)
+    const rangeRect = Object.getOwnPropertyDescriptor(Range.prototype, 'getBoundingClientRect')
+    const rangeRects = Object.getOwnPropertyDescriptor(Range.prototype, 'getClientRects')
+    Object.defineProperty(Range.prototype, 'getBoundingClientRect', { configurable: true, value: () => bounds })
+    Object.defineProperty(Range.prototype, 'getClientRects', { configurable: true, value: () => [bounds] })
+    const selection = window.getSelection()!
+    try {
+      const b = await bench('document')
+      try {
+        const { view } = b
+        const source = view.getByText('before preview excerpt after')
+        const range = document.createRange()
+        range.setStart(source.firstChild!, 'before '.length)
+        range.setEnd(source.firstChild!, 'before preview excerpt'.length)
+        selection.removeAllRanges()
+        selection.addRange(range)
+        fireEvent(document, new Event('selectionchange'))
+        const quote = await view.findByRole('button', { name: '引用文本' })
+        fireEvent.click(quote)
+        const shell = b.inputApi(ROOT).actions as SessionInputShell
+        expect(shell.draftSnapshot.quotes?.[0]?.text).toBe('preview excerpt')
+        expect(b.sessionFake.prompt).not.toHaveBeenCalled()
+      } finally {
+        cleanup()
+        await b.runtime.dispose()
+      }
+    } finally {
+      selection.removeAllRanges()
+      rect.mockRestore()
+      if (rangeRect === undefined) Reflect.deleteProperty(Range.prototype, 'getBoundingClientRect')
+      else Object.defineProperty(Range.prototype, 'getBoundingClientRect', rangeRect)
+      if (rangeRects === undefined) Reflect.deleteProperty(Range.prototype, 'getClientRects')
+      else Object.defineProperty(Range.prototype, 'getClientRects', rangeRects)
+    }
+  })
   it.each(['zh', 'en'])('submits empty continuation input in the %s locale', async (locale) => {
     const b = await bench()
     onTestFinished(() => b.runtime.dispose())
@@ -292,7 +334,7 @@ describe('Conversation inject API', () => {
   })
 
   it('renders literal quote text through the actual Factory and keyed node registration', async () => {
-    const b = await bench(true)
+    const b = await bench('transcript')
     onTestFinished(() => b.runtime.dispose())
     const errors = vi.fn()
     const unsubscribe = b.slots.onEntryError(errors)

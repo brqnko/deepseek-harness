@@ -281,7 +281,7 @@ export class SessionInputShell implements SessionInput {
   }
 
   /**
-   * @param text - selected transcript text.
+   * @param text - selected text to quote.
    * @param summary - readable composer display of the quote.
    * @returns whether the editable draft accepted the quote.
    */

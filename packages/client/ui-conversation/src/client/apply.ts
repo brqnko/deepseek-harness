@@ -18,6 +18,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import type { ShortcutCommandId, ShortcutFixedCommand } from '@deepseek-ai/dsh-client-shortcuts/client'
 import { UiConversation } from './conversation/assembly.ts'
 import { UserText, PlainUserText, SessionReference } from './user-text/UserText.tsx'
+import { InteractionSurface } from './text-interaction/InteractionSurface.tsx'
 import { sessionReferenceRule } from './user-text/session-reference-rule.ts'
 import { collapseWhitespaceRule, trimWhitespaceRule } from './user-text/whitespace-rules.ts'
 import type { ConversationFocus, ConversationFocusKind, ViewTab } from './contract/views.ts'
@@ -160,6 +161,15 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
   const fileUploadLimit = config.maxConcurrentFileUploads
   const workspaceNavigation = ctx.get('uiWorkspace') as WorkspaceNavigation
   const uiConversation = new UiConversation(ctx, sessions)
+  ctx.effect(() => slots.registerFactory({
+    name: 'conversation.text-interaction',
+    scope: 'session',
+    children: { 'conversation.chat.text-interaction': { kind: 'keyed', scope: 'session' } },
+    inject: sessionId => ({
+      hooks: { interactionIds: uiConversation.interactions },
+      dispatchInteraction: (gesture, area) => uiConversation.interactions.dispatch(sessionId, gesture, area),
+    }),
+  }, InteractionSurface), 'ui-conversation: text interaction surface')
   uiConversation.userText.register(sessionReferenceRule)
   uiConversation.userText.register(collapseWhitespaceRule)
   uiConversation.userText.register(trimWhitespaceRule)

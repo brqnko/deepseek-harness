@@ -1,4 +1,4 @@
-/** DOM selection validation and visible-text projection, independent of business actions. */
+/** DOM selection validation and visible-text projection for text action areas. */
 
 const PROJECTED_BLOCK_TAGS = new Set([
   'ADDRESS', 'ARTICLE', 'ASIDE', 'BLOCKQUOTE', 'DD', 'DIV', 'DL', 'DT', 'FIGCAPTION',

@@ -1,0 +1,8 @@
+/* The content area positions this surface; it stays below sticky composer chrome. */
+.surface {
+  position: absolute;
+  z-index: 6;
+  visibility: hidden;
+  margin: 0;
+  width: max-content;
+}

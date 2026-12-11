@@ -23,6 +23,7 @@ import type { createConversationStore } from '../stores.ts'
 import type { BusyEnterBehavior } from './composer-submission.ts'
 import type { ConversationSnapshot } from './snapshot.ts'
 import type { ConversationFocus, ConversationViewRequest, ViewTab } from './views.ts'
+import type { TextInteractionArea, TextInteractionInjected, TextInteractionSurface } from './text-interaction.ts'
 import type { UserTextDocumentInput, UserTextEvaluator, UserTextId, UserTextNode } from './user-text.ts'
 
 declare module '@deepseek-ai/dsh-client-ui-context-menu/client' {
@@ -198,6 +199,13 @@ export type UseConversationViews = SnapshotSelectorHook<readonly ViewTab[]>
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface SlotFactoryMap {
+    /** Text-action surface mounted inside a positioned element marked `data-text-interaction-area`. */
+    'conversation.text-interaction': {
+      scope: 'session'
+      props: { readonly area: TextInteractionArea }
+      inject: TextInteractionInjected
+      children: { 'conversation.chat.text-interaction': { kind: 'keyed'; scope: 'session' } }
+    }
     /** Parse one original text and render its business nodes through the owned keyed Slot. */
     'conversation.user.text': {
       scope: 'session'
@@ -217,6 +225,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   }
 
   interface SlotMap {
+    /** Area-local actions for Chat and document selections. Each handler registers its own admission. */
+    'conversation.chat.text-interaction': { kind: 'keyed'; scope: 'session'; owner: TextInteractionSurface }
     /** One business-owned inline renderer for a pure JSON text node. */
     'conversation.user.text.node': {
       kind: 'keyed'

@@ -1,9 +1,9 @@
 /** Plugin-owned text gesture handlers, scoped by the dispatching conversation. */
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { TextInteractionDefinition, TextInteractionGesture } from '../contract/text-interaction.ts'
+import type { TextInteractionArea, TextInteractionDefinition, TextInteractionGesture } from '../contract/text-interaction.ts'
 import { ConversationDefinitionRegistry } from './definition-registry.ts'
 
-/** Effect-owned registrations; active surfaces belong to individual Chat views. */
+/** Effect-owned registrations; each text area owns its active surface. */
 export class ConversationInteractionRegistry extends ConversationDefinitionRegistry<TextInteractionDefinition> {
   private ids: readonly string[] = []
 
@@ -22,15 +22,17 @@ export class ConversationInteractionRegistry extends ConversationDefinitionRegis
    * Offer a gesture until one handler opens its surface; opening never prevents browser defaults.
    * @param sessionId - conversation where the gesture occurred.
    * @param gesture - synchronous access to the browser event and DOM text.
+   * @param area - source area; defaults to Chat for existing callers.
    * @returns selected renderer ID, or null when no plugin opens a surface.
    */
-  dispatch(sessionId: SessionId, gesture: TextInteractionGesture): string | null {
+  dispatch(sessionId: SessionId, gesture: TextInteractionGesture, area: TextInteractionArea = 'chat'): string | null {
     for (const definition of this.entries()) {
+      if (definition.areas === undefined ? area !== 'chat' : !definition.areas.includes(area)) continue
       const state = { opened: false }
       let dispatching = true
       try {
         definition.onInteraction({
-          ...gesture, sessionId,
+          ...gesture, sessionId, area,
           open: () => { if (dispatching) state.opened = true },
           preventDefault: () => { if (dispatching) gesture.preventDefault() },
         })
@@ -41,7 +43,7 @@ export class ConversationInteractionRegistry extends ConversationDefinitionRegis
   }
 
   /**
-   * Observe registration changes so Chat views can dismiss stale surfaces.
+   * Observe registration changes so text areas can dismiss stale surfaces.
    * @returns stable IDs until the registry changes.
    */
   getSnapshot(): readonly string[] {

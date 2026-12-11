@@ -281,7 +281,6 @@ export function apply(ctx: Context): void {
       locale: NS,
       children: {
         'conversation.chat.flow': { kind: 'single', scope: 'session', inject: CHAT_FLOW_INJECT },
-        'conversation.chat.text-interaction': { kind: 'keyed', scope: 'session' },
         'conversation.chat.markdown.fence': { kind: 'hoc', scope: 'session' },
         'conversation.chat.aside': { kind: 'single', scope: 'session' },
       },
@@ -294,8 +293,7 @@ export function apply(ctx: Context): void {
         return {
           ...nodeSources(binding),
           fileDrag: ctx.fileDrag.actions,
-          hooks: { presentation, clockTimeZone, interactionIds: ctx.uiConversation.interactions },
-          dispatchInteraction: gesture => ctx.uiConversation.interactions.dispatch(sessionId, gesture),
+          hooks: { presentation, clockTimeZone },
           // Files open in the right Sidebar, not in a desktop application: the
           // content stays in the product, beside the conversation that produced
           // it. An absolute path names its file wherever the Session works. A

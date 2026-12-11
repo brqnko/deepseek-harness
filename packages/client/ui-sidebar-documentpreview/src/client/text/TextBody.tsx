@@ -16,7 +16,7 @@ export function TextBody({ content, useTabInfo }: DocumentPreviewProps): ReactNo
   const target = params !== undefined && 'line' in params ? params.line : undefined
   if (content.kind !== 'text') return null
   return (
-    <div className={css.textDocument} data-textpreview-plain tabIndex={0}
+    <div className={css.textDocument} data-textpreview-plain data-text-interaction-source="" tabIndex={0}
       onKeyDown={(event) => { selectAllPreviewText(event, event.currentTarget) }}>
       {content.pages.map(page => (
         <pre key={page.offset} className={css.page} data-textpreview-page={page.offset}>

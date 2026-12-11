@@ -118,7 +118,7 @@ function CodeBanner({ lang, copied, copyLabel, copiedLabel, onCopy }: {
 }) {
   return (
     <div className={css.banner} data-code-block-banner>
-      <div className={css.infostring} data-text-interaction-exclude="">{lang ?? ''}</div>
+      <div className={css.infostring}>{lang ?? ''}</div>
       <div className={css.action}>
         <button type="button" className={css.copyButton} onClick={onCopy}>
           {copied ? copiedLabel : copyLabel}
@@ -271,7 +271,7 @@ export function CodeBlock({
         '--dsl-code-block-line-number-width': `${Math.max(2, String(sourceLines.length).length)}ch`,
       } as CSSProperties}>
       {/* These paired attributes are stable semantic hooks for owner styling and DOM tests. */}
-      {showHeader && <div className={css.bannerWrap}>
+      {showHeader && <div className={css.bannerWrap} data-text-interaction-exclude="">
         {toolbarLabels !== undefined ? <CodeToolbar
           lang={lang} labels={toolbarLabels} copyLabel={copyLabel} copiedLabel={copiedLabel}
           copied={copied} wrapped={wrapped} onCopy={onCopy}

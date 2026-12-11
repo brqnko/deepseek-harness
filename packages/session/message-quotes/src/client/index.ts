@@ -2,7 +2,6 @@
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-api-session-controller/client'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
-import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import { QuoteSelectionAction } from './QuoteSelection.tsx'
@@ -34,6 +33,7 @@ export function apply(ctx: Context): void {
   ctx.effect(() => ctx.uiConversation.userText.register(quoteRule), 'message-quotes: UserText rule')
   ctx.effect(() => ctx.uiConversation.interactions.register({
     id: 'quote',
+    areas: ['chat', 'document'],
     onInteraction(request) {
       if (request.trigger !== 'selection' || request.readText() === null) return
       const binding = ctx.sessions.binding(request.sessionId)

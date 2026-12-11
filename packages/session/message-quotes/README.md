@@ -25,7 +25,7 @@ English | [中文](README.zh.md)
 <a id="use-this-package"></a>
 ## Use this package
 
-The Web bundle mounts this plugin. Its Client entry registers the selection action with `ctx.uiConversation.interactions` and renders quotes through UserText rules. Registrations are removed when the plugin unloads. The selection button uses the shared floating-surface stroke and shadow.
+Select text in Chat or a [text-based file preview](../../client/ui-sidebar-documentpreview/README.md), then click **Quote text**. It inserts the selected text as a quote in that Session’s writable draft, without sending it. Escape closes the action without clearing the selection. The Web bundle mounts this plugin, which registers the action with `ctx.uiConversation.interactions` and renders sent quotes through UserText rules.
 
 -----
 

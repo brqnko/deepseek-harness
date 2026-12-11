@@ -48,6 +48,7 @@ describe('Quote browser plugin', () => {
     const { conversation, sessions, sessionId } = await fixture()
     const gesture = selection()
     expect(conversation.interactions.dispatch(sessionId, gesture)).toBe('quote')
+    expect(conversation.interactions.dispatch(sessionId, gesture, 'document')).toBe('quote')
     expect(conversation.interactions.dispatch(sessionId, { ...gesture, trigger: 'contextmenu' })).toBeNull()
     expect(conversation.interactions.dispatch(sessionId, { ...gesture, readText: () => null })).toBeNull()
     expect(conversation.interactions.dispatch(brandString<SessionId>('absent'), gesture)).toBeNull()
@@ -55,6 +56,7 @@ describe('Quote browser plugin', () => {
 
     await sessions.updateSessionSnapshot(sessionId, (draft) => { draft.removed = true })
     expect(conversation.interactions.dispatch(sessionId, gesture)).toBeNull()
+    expect(conversation.interactions.dispatch(sessionId, gesture, 'document')).toBeNull()
     await sessions.updateSessionSnapshot(sessionId, (draft) => { draft.removed = false })
     const child: NonNullable<SessionSnapshot['subagent']> = {
       address: { parentSessionId: brandString<SessionId>('parent'), childSessionId: sessionId, mode: 'continuable' },

@@ -27,7 +27,7 @@ import {
   assertFixtureInventory, captureStableAria, compareOrRefreshGolden,
   launchWebScaffold, watchConsole, webSnapshotMode, type WebScaffold,
 } from './scaffold.ts'
-import { openSettings, ZH_BROWSER_LOCALE, saveFailureShot } from './support.ts'
+import { catalogProviderTrigger, openSettings, pickCatalogProvider, ZH_BROWSER_LOCALE, saveFailureShot } from './support.ts'
 
 const SNAPSHOT_DIR = fileURLToPath(new URL('./expected/models-settings', import.meta.url))
 const EMPTY_EXPECTED = join(SNAPSHOT_DIR, 'empty.expected.md')
@@ -101,7 +101,7 @@ describe('web e2e: Models settings page configures a dormant provider', () => {
     }
   })
 
-  it('opens the add card over the dormant directory vocabulary', async () => {
+  it('searches the dormant provider catalog without changing the draft until selection', async () => {
     onTestFailed(() => saveFailureShot(page, 'web-e2e-models-empty'))
     await openSettings(page, 'zh')
     const dialog = page.getByRole('dialog', { name: '设置' })
@@ -115,24 +115,70 @@ describe('web e2e: Models settings page configures a dormant provider', () => {
     // The button enables once the dormant catalog lands in the join.
     await expect.poll(async () => add.isEnabled(), { timeout: 10_000 }).toBe(true)
     await add.click()
-    // The card opens on the third-party mode, whose panel carries the select.
     const modes = dialog.getByRole('tablist', { name: '添加方式' })
     await modes.waitFor({ timeout: 10_000 })
     expect(await modes.getByRole('tab', { name: '第三方模型提供商' }).getAttribute('aria-selected')).toBe('true')
-    const pick = dialog.getByLabel('提供商', { exact: true })
+    const pick = catalogProviderTrigger(dialog)
     await pick.waitFor({ timeout: 10_000 })
-    await expect.poll(async () => pick.locator('option').count(), { timeout: 10_000 }).toBeGreaterThan(30)
-    const options = await pick.locator('option').allTextContents()
+    expect(await pick.getAttribute('aria-haspopup')).toBe('menu')
+    expect(await pick.getAttribute('aria-expanded')).toBe('false')
+    await pick.click()
+    const search = page.getByRole('searchbox', { name: '搜索提供商', exact: true })
+    const rows = page.getByRole('menu').getByRole('menuitem')
+    await expect.poll(() => rows.count(), { timeout: 10_000 }).toBeGreaterThan(30)
+    expect(await pick.getAttribute('aria-expanded')).toBe('true')
+    const options = await rows.allTextContents()
     expect(options).toContain('anthropic')
     expect(options).toContain('minimax-cn')
-    await pick.selectOption('openai-codex')
+    await search.fill('minimax-cn')
+    await page.getByRole('menuitem', { name: 'minimax-cn', exact: true }).click()
+    await search.waitFor({ state: 'detached' })
+    const key = dialog.getByRole('textbox', { name: 'API 密钥', exact: true })
+    await key.fill('sk-search-draft')
+
+    await pick.press('Enter')
+    const searchFocused = () => search.evaluate(input => input === input.ownerDocument.activeElement)
+    await expect.poll(searchFocused).toBe(true)
+    await search.fill(' OPENAI-CODEX ')
+    await expect.poll(() => rows.allTextContents()).toEqual(['openai-codex'])
+    await dialog.getByRole('button', { name: '提供商 minimax-cn', exact: true }).waitFor()
+    expect(await key.inputValue()).toBe('sk-search-draft')
+
+    await page.getByRole('button', { name: '清除搜索', exact: true }).click()
+    await expect.poll(() => rows.allTextContents()).toEqual(options)
+    expect(await search.inputValue()).toBe('')
+    await search.fill('a-provider-not-in-this-directory')
+    await page.getByRole('status').filter({ hasText: '没有匹配的提供商' }).waitFor()
+    expect(await rows.count()).toBe(0)
+    await search.press('Enter')
+    expect(await pick.getAttribute('aria-expanded')).toBe('true')
+    await search.press('Escape')
+    await search.waitFor({ state: 'detached' })
+    expect(await pick.getAttribute('aria-expanded')).toBe('false')
+    expect(await pick.evaluate(button => button === button.ownerDocument.activeElement)).toBe(true)
+    expect(await key.inputValue()).toBe('sk-search-draft')
+
+    await pick.click()
+    expect(await search.inputValue()).toBe('')
+    await search.fill('openai-codex')
+    await dialog.getByRole('heading', { name: '模型', exact: true }).click()
+    await search.waitFor({ state: 'detached' })
+    expect(await key.inputValue()).toBe('sk-search-draft')
+
+    await pick.click()
+    await search.fill('openai-codex')
+    await search.press('Enter')
+    await search.waitFor({ state: 'detached' })
+    await dialog.getByRole('button', { name: '提供商 openai-codex', exact: true }).waitFor()
+    await dialog.getByRole('button', { name: 'OpenAI (ChatGPT plan)', exact: true }).waitFor()
     await expect.poll(async () => dialog.getByRole('textbox', { name: 'API 密钥', exact: true }).count(), { timeout: 10_000 }).toBe(0)
     expect(await dialog.getByRole('button', { name: '认证说明', exact: true }).count()).toBe(0)
     expect(await dialog.textContent()).not.toMatch(/oauth/i)
     const nativeSnapshot = await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd)
     await compareOrRefreshGolden(NATIVE_KEYLESS_EXPECTED, nativeSnapshot, MODE)
-    await pick.selectOption('minimax-cn')
-    await dialog.getByRole('textbox', { name: 'API 密钥', exact: true }).waitFor({ timeout: 10_000 })
+    await pickCatalogProvider(dialog, 'minimax-cn')
+    await key.waitFor({ timeout: 10_000 })
+    expect(await key.inputValue()).toBe('')
     const snapshot = await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd)
     await compareOrRefreshGolden(EMPTY_EXPECTED, snapshot, MODE)
   }, 60_000)

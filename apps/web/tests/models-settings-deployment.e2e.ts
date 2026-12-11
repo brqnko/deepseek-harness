@@ -12,7 +12,7 @@ import { join } from 'node:path'
 import { chromium, type Browser, type Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it, onTestFailed, vi } from 'vitest'
 import { launchWebScaffold, watchConsole, type WebScaffold } from './scaffold.ts'
-import { openSettings, saveFailureShot, ZH_BROWSER_LOCALE } from './support.ts'
+import { catalogProviderTrigger, openSettings, saveFailureShot, ZH_BROWSER_LOCALE } from './support.ts'
 
 // minimax-cn stands for a catalog provider that both files name, so that a developer's own OPENAI or ANTHROPIC
 // environment key cannot change what the page shows.
@@ -151,8 +151,12 @@ describe('web e2e: Models settings page beside a deployment\'s provider rows', (
     const dialog = page.getByRole('dialog', { name: '设置' })
     await dialog.getByRole('button', { name: '添加模型提供商', exact: true }).click()
     // The catalog mode offers no provider that is already configured, by either file.
-    const offered = await dialog.getByLabel('提供商', { exact: true }).locator('option').evaluateAll(nodes => nodes.map(node => (node as HTMLOptionElement).value))
-    expect(offered).not.toContain('minimax-cn')
+    await catalogProviderTrigger(dialog).click()
+    const search = page.getByRole('searchbox', { name: '搜索提供商', exact: true })
+    await search.fill('minimax-cn')
+    await page.getByRole('status').filter({ hasText: '没有匹配的提供商' }).waitFor()
+    await search.press('Escape')
+    await search.waitFor({ state: 'detached' })
     await dialog.getByRole('tab', { name: '自定义模型 API' }).click()
     await dialog.getByRole('textbox', { name: 'Provider ID', exact: true }).fill('team-gateway')
     await dialog.getByText('已有提供商使用了这个 ID。', { exact: true }).waitFor()

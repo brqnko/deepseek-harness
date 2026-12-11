@@ -11,7 +11,7 @@ import type { Browser, Page } from 'playwright'
 import { chromium } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { launchWebScaffold, watchConsole, type WebScaffold } from './scaffold.ts'
-import { openSettings, ZH_BROWSER_LOCALE } from './support.ts'
+import { openSettings, pickCatalogProvider, ZH_BROWSER_LOCALE } from './support.ts'
 
 describe('web e2e: a provider card signs in through its own flow', () => {
   let scaffold: WebScaffold
@@ -42,7 +42,7 @@ describe('web e2e: a provider card signs in through its own flow', () => {
     await add.waitFor({ timeout: 10_000 })
     await expect.poll(async () => add.isEnabled(), { timeout: 10_000 }).toBe(true)
     await add.click()
-    await dialog.getByLabel('提供商', { exact: true }).selectOption('openai-codex')
+    await pickCatalogProvider(dialog, 'openai-codex')
 
     const start = dialog.getByRole('button', { name: 'OpenAI (ChatGPT plan)', exact: true })
     await start.waitFor({ timeout: 10_000 })

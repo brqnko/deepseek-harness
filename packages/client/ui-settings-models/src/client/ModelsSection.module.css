@@ -1141,6 +1141,39 @@ select.input {
   cursor: default;
 }
 
+.providerMenu {
+  max-width: 240px;
+}
+
+.providerTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.providerTrigger[aria-expanded='true'] {
+  border-color: var(--dsw-alias-state-business-primary);
+}
+
+.providerTrigger > svg {
+  flex: none;
+}
+
+.providerValue {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.providerChoiceId {
+  margin-inline-start: 4px;
+  color: var(--dsw-alias-label-secondary);
+}
+
 .keyInput {
   position: relative;
 }

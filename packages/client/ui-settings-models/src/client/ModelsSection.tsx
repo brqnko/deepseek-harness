@@ -10,7 +10,7 @@
  * the first-run posture — no provider on the page can serve requests yet — and
  * only until the user closes that card. The add flow is one card behind one
  * button: a mode switch chooses between adopting a dormant directory provider
- * (the catalog select over the provider editor) and declaring a custom model
+ * (the searchable catalog picker over the provider editor) and declaring a custom model
  * API (the create form). A panel mounts the first time its mode is shown and
  * stays mounted, hidden, while the card is open and its mode stays offered,
  * so switching modes discards neither draft and an unvisited mode costs
@@ -23,11 +23,12 @@
  * post-apply reload.
  */
 
-import { useCallback, useId, useState } from 'react'
+import { useCallback, useId, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button, IconPlusOutlineRegular, Modal, SegmentedControl } from '@deepseek-ai/dsh-client-ui-primitives/client'
+import { Button, IconChevronDownOutlineRegular, IconPlusOutlineRegular, Menu, Modal, SegmentedControl } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { LlmNativeAuth, SettingsNamespaceView } from '@deepseek-ai/dsh-api-remotes/client'
+import { TextSearchIndex } from '@deepseek-ai/dsh-util-text-search'
 // Type-only: pulls this package's SlotMap merge (the two Models child slots).
 import type {} from './slot-contract.ts'
 import { CustomProviderCard } from './CustomProviderCard.tsx'
@@ -106,6 +107,69 @@ interface EditorTarget extends ProviderIdentity {
 interface AddableRow {
   row: ProviderRow
   namespace: SettingsNamespaceView
+}
+
+/** Search the addable providers without changing the editor until a result is selected. */
+function CatalogProviderPicker({ addable, current, disabled, onPick, t }: {
+  addable: readonly AddableRow[]
+  current: ProviderIdentity
+  disabled: boolean
+  onPick: (target: EditorTarget) => void
+  t: ModelsSectionInjected['t']
+}) {
+  const id = useId()
+  const [query, setQuery] = useState<string | null>(null)
+  const close = useCallback(() => { setQuery(null) }, [])
+  const selectProvider = useCallback((provider: string) => {
+    close()
+    if (provider === current.provider) return
+    const choice = addable.find(({ row }) => row.entry.provider === provider)
+    /* v8 ignore next -- menu results only reference addable rows */
+    if (choice !== undefined) onPick(targetOf(choice.row))
+  }, [addable, close, current.provider, onPick])
+  if (disabled && query !== null) setQuery(null)
+  const open = !disabled && query !== null
+  const index = useMemo(() => {
+    if (!open) return undefined
+    return new TextSearchIndex(addable, ({ row: { entry } }) => ({ fuzzy: [entry.displayName, entry.provider] }))
+  }, [addable, open])
+  const items = index?.search(query ?? '').map(({ row: { entry: { provider, displayName } } }) => ({
+    id: provider,
+    label: <>{displayName}{provider !== displayName && <>{' '}<span className={styles['providerChoiceId']}>{provider}</span></>}</>,
+  })) ?? []
+
+  return (
+    <div className={styles['field']}>
+      <span id={`${id}-label`} className={styles['fieldLabel']}>{t('provider')}</span>
+      <Menu
+        className={styles['providerMenu']}
+        open={open}
+        portal
+        minWidthFromAnchor
+        maxVisibleRows={6}
+        anchor={(
+          <button type="button" className={`${styles['input']} ${styles['providerTrigger']}`}
+            aria-labelledby={`${id}-label ${id}-value`} aria-haspopup="menu" aria-expanded={open} disabled={disabled}
+            onClick={() => { setQuery(previous => previous === null ? '' : null) }}>
+            <span id={`${id}-value`} className={styles['providerValue']}>{current.displayName}</span>
+            <IconChevronDownOutlineRegular size={12} />
+          </button>
+        )}
+        items={items}
+        search={{
+          label: t('providerSearch'),
+          clearLabel: t('providerSearchClear'),
+          emptyMessage: t('providerSearchEmpty'),
+          value: query ?? '',
+          onChange: setQuery,
+          skipAutoFocusOnTouch: true,
+        }}
+        selectedId={current.provider}
+        onClose={close}
+        onSelect={selectProvider}
+      />
+    </div>
+  )
 }
 
 /** The catalog draft the add card shows: its editor target and the namespace that takes the write. */
@@ -694,25 +758,13 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
                     hidden={mode !== 'catalog'}
                     className={styles['addPanel']}
                   >
-                    <div className={styles['field']}>
-                      <span className={styles['fieldLabel']}>{t('provider')}</span>
-                      <select
-                        className={`${styles['input']} ${styles['selectInput']}`}
-                        value={draft.target.provider}
-                        aria-label={t('provider')}
-                        disabled={catalogBusy}
-                        onChange={(event) => {
-                          const picked = addable.find(candidate => candidate.row.entry.provider === event.target.value)
-                          /* v8 ignore next -- the select only lists addable rows */
-                          if (picked === undefined) return
-                          setEditing(targetOf(picked.row))
-                        }}
-                      >
-                        {addable.map(({ row }) => (
-                          <option key={row.entry.provider} value={row.entry.provider}>{row.entry.displayName}</option>
-                        ))}
-                      </select>
-                    </div>
+                    <CatalogProviderPicker
+                      addable={addable}
+                      current={draft.target}
+                      disabled={mode !== 'catalog' || catalogBusy || !catalogEnabled}
+                      onPick={setEditing}
+                      t={t}
+                    />
                     {addRow === undefined
                       ? null
                       : renderSlot(

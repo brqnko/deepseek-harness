@@ -527,6 +527,29 @@ export async function openSettings(page: Page, locale: 'en' | 'zh' | 'ja'): Prom
   await page.getByRole('menuitem', { name: labels[locale][1], exact: true }).click()
 }
 
+/**
+ * Locate the Chinese add-card provider button regardless of its selected value.
+ * @param settings - Models settings dialog.
+ * @returns The provider picker trigger inside the dialog.
+ */
+export function catalogProviderTrigger(settings: Locator): Locator {
+  return settings.getByRole('button', { name: /^提供商 /u })
+}
+
+/**
+ * Choose a provider from the Chinese add card's body-portaled menu.
+ * @param settings - Models settings dialog with the third-party add card open.
+ * @param name - Menu item name, including the provider ID after the display name when they differ.
+ */
+export async function pickCatalogProvider(settings: Locator, name: string): Promise<void> {
+  const page = settings.page()
+  await catalogProviderTrigger(settings).click()
+  const search = page.getByRole('searchbox', { name: '搜索提供商', exact: true })
+  await search.fill(name)
+  await page.getByRole('menuitem', { name, exact: true }).click()
+  await search.waitFor({ state: 'detached' })
+}
+
 /** localStorage key of the Session panel's docking preference, which the header toggle flips. */
 export const SESSION_PANEL_DOCKING_KEY = 'dsh.sessionPanel.pinned'
 

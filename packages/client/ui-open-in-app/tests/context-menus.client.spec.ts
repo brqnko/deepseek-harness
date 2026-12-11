@@ -50,7 +50,8 @@ it('offers image actions on file targets, copies absolute paths, and keeps save 
     await copying.ready
     expect(copying.source.getSnapshot().map(action => action.id)).toEqual([
       'open-in-app.file/sidebar', 'open-in-app.file/float', 'open-in-app.file/reveal', 'open-in-app.file/open',
-      'open-in-app.file/copyPath', 'file-actions.file/copyImage', 'file-actions.file/download', 'file-actions.file/saveAs',
+      'open-in-app.file/copyPath', 'open-in-app.file/copyRelativePath', 'open-in-app.file/copyName',
+      'file-actions.file/copyImage', 'file-actions.file/download', 'file-actions.file/saveAs',
     ])
     copying.select('open-in-app.file/copyPath')
     expect(writeText).toHaveBeenCalledWith('/workspace/original.svg')

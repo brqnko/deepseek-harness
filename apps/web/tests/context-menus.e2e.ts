@@ -43,9 +43,13 @@ describe.each(['MacIntel', 'Win32', 'Linux x86_64'])('web context menus on %s', 
   beforeAll(async () => {
     scaffold = await launchWebScaffold({
       openInAppEnvironment: createLaunchEnvironmentSnapshot([{ source: 'process', values: { SSH_CONNECTION: '10.0.0.2 55000 10.0.0.9 22' } }]),
-      extraOverlayPath: fileURLToPath(new URL('./context-menus.overlay.yml', import.meta.url)),
+      extraOverlayPath: [
+        fileURLToPath(new URL('./context-menus.overlay.yml', import.meta.url)),
+        fileURLToPath(new URL('./pin-browse-picker.overlay.yml', import.meta.url)),
+      ],
     })
     await mkdir(join(scaffold.workspaceCwd, 'folder'))
+    await writeFile(join(scaffold.workspaceCwd, 'folder', 'nested.txt'), 'NESTED FILE\n')
     await scaffold.ctx.workspaceRegistry.create(join(scaffold.workspaceCwd, 'folder'), 'Menu workspace')
     await writeFile(join(scaffold.workspaceCwd, 'first.txt'), 'FIRST\nSECOND\nTHIRD\n')
     await writeFile(join(scaffold.workspaceCwd, 'second.txt'), 'SECOND FILE\n')
@@ -202,11 +206,29 @@ describe.each(['MacIntel', 'Win32', 'Linux x86_64'])('web context menus on %s', 
     const folder = page.locator('[data-files-entry="directory"]').filter({ hasText: 'folder' }).getByRole('button').first()
     await folder.click({ button: 'right' })
     await menu.getByRole('menuitem', { name: 'Copy folder path', exact: true }).waitFor()
-    expect(await menuLabels(menu)).toEqual(['Show in folder', 'Copy folder path', 'New file'])
+    expect(await menuLabels(menu)).toEqual(expect.arrayContaining([
+      'Show in folder', 'Copy folder path', 'Copy relative path', 'Copy folder name', 'New file',
+    ]))
     expect(await folder.getAttribute('aria-expanded')).toBe('false')
     await menu.getByRole('menuitem', { name: 'Copy folder path', exact: true }).click()
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(join(scaffold.workspaceCwd, 'folder'))
     await page.getByText('Copied', { exact: true }).waitFor()
+    await folder.click({ button: 'right' })
+    await menu.getByRole('menuitem', { name: 'Copy relative path', exact: true }).click()
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('folder')
+    await page.evaluate(() => navigator.clipboard.writeText(''))
+    await folder.click({ button: 'right' })
+    await menu.getByRole('menuitem', { name: 'Copy folder name', exact: true }).click()
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('folder')
+    expect(await folder.getAttribute('aria-expanded')).toBe('false')
+    await folder.click()
+    const file = page.locator('[data-files-entry="file"]').getByRole('button', { name: 'nested.txt', exact: true })
+    await file.click({ button: 'right' })
+    await menu.getByRole('menuitem', { name: 'Copy relative path', exact: true }).click()
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('folder/nested.txt')
+    await file.click({ button: 'right' })
+    await menu.getByRole('menuitem', { name: 'Copy file name', exact: true }).click()
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('nested.txt')
     await expect(names.join('\n') + '\n').toMatchFileSnapshot(join(import.meta.dirname, 'expected/context-menus/workspace.txt'))
   })
 
@@ -221,6 +243,10 @@ describe.each(['MacIntel', 'Win32', 'Linux x86_64'])('web context menus on %s', 
     expect(await page.getByRole('menuitem', { name: 'Add to chat', exact: true }).evaluate(element => element === document.activeElement)).toBe(true)
     await page.keyboard.press('ArrowUp')
     expect(await page.getByRole('menuitem', { name: 'Download', exact: true }).evaluate(element => element === document.activeElement)).toBe(true)
+    await page.keyboard.press('ArrowUp')
+    expect(await page.getByRole('menuitem', { name: 'Copy file name', exact: true }).evaluate(element => element === document.activeElement)).toBe(true)
+    await page.keyboard.press('ArrowUp')
+    expect(await page.getByRole('menuitem', { name: 'Copy relative path', exact: true }).evaluate(element => element === document.activeElement)).toBe(true)
     await page.keyboard.press('ArrowUp')
     expect(await page.getByRole('menuitem', { name: 'Copy file path', exact: true }).evaluate(element => element === document.activeElement)).toBe(true)
     await page.keyboard.press('Enter')

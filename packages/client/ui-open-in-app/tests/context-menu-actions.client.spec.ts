@@ -97,6 +97,8 @@ it('routes file actions through an explicit host, the line, native association a
     ['open-in-app.file/reveal', 'menu.reveal', 'open-in-app.reveal'],
     ['open-in-app.file/open', 'open.title', 'open-in-app.application'],
     ['open-in-app.file/copyPath', 'menu.copyPath', 'open-in-app.copy'],
+    ['open-in-app.file/copyRelativePath', 'menu.copyRelativePath', 'open-in-app.copy'],
+    ['open-in-app.file/copyName', 'menu.copyFileName', 'open-in-app.copy'],
   ])
   first.dispose()
   await h.choose(file, 'open-in-app.file/sidebar')
@@ -197,7 +199,7 @@ it('opens file menus after the first-answer wait and changes only the applicatio
   await vi.waitFor(() => { expect(application()).toMatchObject({ label: 'open.title', icon: { src: 'data:image/png;base64,c3Vi' } }) })
   stop()
   expect(published.length).toBeGreaterThan(0)
-  expect(published.every(count => count === 5)).toBe(true)
+  expect(published.every(count => count === 7)).toBe(true)
   menu.select('open-in-app.file/open')
   await vi.waitFor(() => {
     expect(h.remote.desktopFiles.open).toHaveBeenLastCalledWith({ path: '/workspace/notes.txt', application: '/Applications/Sublime Text.app' })
@@ -422,24 +424,59 @@ it.each(['darwin', 'win32'])('captures each completed destination in its %s toas
   expect(actions[1]!.failureLabel).toBe('path.revealError')
 })
 
-it('offers only folder reveal and path copy, retaining the captured directory', async () => {
+it('reveals the captured directory and copies its path or name without native access', async () => {
   const h = await boot()
-  const target = { kind: 'directory', value: { sessionId, path: 'src' } } as const
+  const target = { kind: 'directory', value: { sessionId, path: 'src/components' } } as const
   const menu = await h.resolve(target)
-  expect(menu.source.getSnapshot().map(item => item.id)).toEqual(['open-in-app.directory/reveal', 'open-in-app.directory/copyPath'])
+  expect(menu.source.getSnapshot().map(item => item.id)).toEqual([
+    'open-in-app.directory/reveal', 'open-in-app.directory/copyPath',
+    'open-in-app.directory/copyRelativePath', 'open-in-app.directory/copyName',
+  ])
   expect(h.remote.workspaceFiles.stat).not.toHaveBeenCalled()
   h.sessions.set({ byId: { [sessionId]: { cwd: '/changed' } }, projectionsBySession: {} })
   menu.select('open-in-app.directory/reveal')
-  await vi.waitFor(() => { expect(h.remote.desktopFiles.open).toHaveBeenCalledWith({ path: '/workspace/src', action: 'reveal' }) })
+  await vi.waitFor(() => { expect(h.remote.desktopFiles.open).toHaveBeenCalledWith({ path: '/workspace/src/components', action: 'reveal' }) })
   h.sessions.set({ byId: { [sessionId]: { cwd: '/workspace' } }, projectionsBySession: {} })
   await h.choose(target, 'open-in-app.directory/copyPath')
-  expect(h.writeText).toHaveBeenLastCalledWith('/workspace/src')
+  expect(h.writeText).toHaveBeenLastCalledWith('/workspace/src/components')
   h.paths.desktop.set(false)
   const unavailable = await h.resolve(target)
   expect(unavailable.source.getSnapshot()[0]?.disabled).toBe(true)
   expect(unavailable.source.getSnapshot()[1]?.disabled).not.toBe(true)
+  unavailable.dispose()
+  await h.choose(target, 'open-in-app.directory/copyRelativePath')
+  expect(h.writeText).toHaveBeenLastCalledWith('src/components')
+  const name = await h.choose(target, 'open-in-app.directory/copyName')
+  expect(name?.label).toBe('menu.copyDirectoryName')
+  expect(h.writeText).toHaveBeenLastCalledWith('components')
   await h.choose({ kind: 'directory', value: { sessionId: brandString<SessionId>('absent'), path: '/absolute' } }, 'open-in-app.directory/copyPath')
   expect(h.writeText).toHaveBeenLastCalledWith('/absolute')
+})
+
+it('copies the displayed file path and name without a preview line or native metadata', async () => {
+  const h = await boot()
+  const target = { kind: 'file', value: { sessionId, path: '/workspace/src/my notes.md', line: 17 } } as const
+  h.remote.workspaceFiles.stat.mockRejectedValue(new Error('offline'))
+  await h.choose(target, 'open-in-app.file/copyRelativePath')
+  expect(h.writeText).toHaveBeenLastCalledWith('src/my notes.md')
+  const name = await h.choose(target, 'open-in-app.file/copyName')
+  expect(name?.label).toBe('menu.copyFileName')
+  expect(h.writeText).toHaveBeenLastCalledWith('my notes.md')
+})
+
+it('copies the working directory as dot and does not offer relative copy outside it', async () => {
+  const h = await boot()
+  await h.choose({ kind: 'directory', value: { sessionId, path: '/workspace' } }, 'open-in-app.directory/copyRelativePath')
+  expect(h.writeText).toHaveBeenLastCalledWith('.')
+  const outside = await h.resolve({ kind: 'directory', value: { sessionId, path: '/workspace-other/src' } })
+  expect(outside.source.getSnapshot().some(item => item.id.endsWith('/copyRelativePath'))).toBe(false)
+  outside.dispose()
+  h.sessions.set({ byId: { [sessionId]: { cwd: 'C:\\Workspace' } }, projectionsBySession: {} })
+  await h.choose({ kind: 'directory', value: { sessionId, path: 'c:\\workspace\\src' } }, 'open-in-app.directory/copyRelativePath')
+  expect(h.writeText).toHaveBeenLastCalledWith('src')
+  h.sessions.set({ byId: { [sessionId]: { cwd: '/' } }, projectionsBySession: {} })
+  await h.choose({ kind: 'directory', value: { sessionId, path: '/' } }, 'open-in-app.directory/copyRelativePath')
+  expect(h.writeText).toHaveBeenLastCalledWith('.')
 })
 
 it('opens the captured Workspace through the directory app catalog and reports launch failure', async () => {

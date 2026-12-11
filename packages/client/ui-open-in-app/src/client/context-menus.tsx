@@ -12,7 +12,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { NativeFileApplication } from '@deepseek-ai/dsh-api-remotes/client'
 import type { OpenInAppController } from './controller.ts'
 import { selectSessionDirectory } from '@deepseek-ai/dsh-api-session-controller/client/directories'
-import { fileAddressFor, resolveWorkspacePath } from '@deepseek-ai/dsh-util-workspace-path'
+import { fileAddressFor, isAbsoluteWorkspacePath, relativePathUnder, resolveWorkspacePath, workspaceTitleOf } from '@deepseek-ai/dsh-util-workspace-path'
 import type { OpenInAppPathController } from './open-path.ts'
 import type { OpenInAppKey } from './locales.ts'
 import type { OpenInAppToastSource } from './open-toast.tsx'
@@ -42,8 +42,17 @@ function settleWithin(pending: Promise<void>, ms: number, signal: AbortSignal): 
   })
 }
 
+function relativeCopyPath(path: string, cwd: string | undefined): string | undefined {
+  if (!isAbsoluteWorkspacePath(path)) return path
+  if (!cwd) return undefined
+  const normalized = path.startsWith('/') ? path : path.replace(/\\/g, '/')
+  const relative = relativePathUnder(cwd, normalized)
+  if (relative !== undefined) return relative || '.'
+  return relativePathUnder(cwd, `${normalized}/`) === '' ? '.' : undefined
+}
+
 /**
- * Register native opening, original-path reveal, and URL actions.
+ * Register native opening, original-path reveal, path copying, and URL actions.
  * @param ctx - declared plugin dependencies.
  * @param paths - existing native file actions.
  * @param t - localized action labels.
@@ -64,6 +73,17 @@ export function registerContextMenus(
   const copy = async (text: string): Promise<void> => {
     const copied = await writeClipboard(text)
     ctx.contextMenus.notify(t(copied ? 'menu.copied' : 'menu.copyFailed'), copied)
+  }
+  const pathCopies = (kind: 'file' | 'directory', path: string, cwd: string | undefined, absolute: () => string): MenuAction[] => {
+    const item = (id: string, label: OpenInAppKey, text: () => string): MenuAction => ({
+      id, label: t(label), icon: { key: 'open-in-app.copy' }, run: () => copy(text()),
+    })
+    const relative = relativeCopyPath(path, cwd)
+    const name = workspaceTitleOf(path)
+    const actions = [item('copyPath', kind === 'file' ? 'menu.copyPath' : 'menu.copyDirectoryPath', absolute)]
+    if (relative !== undefined) actions.push(item('copyRelativePath', 'menu.copyRelativePath', () => relative))
+    if (name !== '') actions.push(item('copyName', kind === 'file' ? 'menu.copyFileName' : 'menu.copyDirectoryName', () => name))
+    return actions
   }
   const resolvePath = async (sessionId: SessionId, path: string, signal: AbortSignal): Promise<string | undefined> => {
     try {
@@ -100,12 +120,13 @@ export function registerContextMenus(
       return [
         { id: 'reveal', icon: { key: 'open-in-app.reveal' }, label: fileManager(), disabled: paths.desktop.getSnapshot() !== true,
           run: () => open(absolutePath, 'reveal') },
-        { id: 'copyPath', icon: { key: 'open-in-app.copy' }, label: t('menu.copyDirectoryPath'), run: () => copy(absolutePath) },
+        ...pathCopies('directory', path, cwd, () => absolutePath),
       ]
     },
   }), 'open-in-app: directory context menu')
   const fileMenu = (target: ContextMenuTargetMap['file'], absolutePath: string | undefined): MenuAction[] => {
     const { sessionId, path, line } = target
+    const cwd = selectSessionDirectory(ctx.sessions.list.getSnapshot(), sessionId)
     const available = absolutePath !== undefined
     const desktop = paths.desktop.getSnapshot() === true && available
     // Undefined until the Host first answers for this file type; the row then opens through the association.
@@ -129,8 +150,8 @@ export function registerContextMenus(
       { id: 'open', label: application ? t('open.title', { app: application.name }) : t('menu.defaultApp'),
         icon: { key: 'open-in-app.application', ...application?.icon ? { src: application.icon } : {} },
         disabled: openApplication === undefined, ...openApplication === undefined ? {} : { run: openApplication } },
-      { id: 'copyPath', icon: { key: 'open-in-app.copy' }, label: t('menu.copyPath'),
-        run: () => copy(absolutePath ?? resolveWorkspacePath(selectSessionDirectory(ctx.sessions.list.getSnapshot(), sessionId), path)) },
+      ...pathCopies('file', path, cwd,
+        () => absolutePath ?? resolveWorkspacePath(selectSessionDirectory(ctx.sessions.list.getSnapshot(), sessionId), path)),
     ]
   }
   // The Host path from each file target's latest successful stat and the answer its menu showed, shared by menus open

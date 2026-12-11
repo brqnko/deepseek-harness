@@ -1,12 +1,18 @@
-/** File deletion confirmation, independent of the navigator drawing. */
+/** Workspace entry deletion confirmation, independent of the navigator drawing. */
 import type { ClientRemote } from '@deepseek-ai/dsh-api-remotes/client'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import type { ContextMenuTargetMap } from '@deepseek-ai/dsh-client-ui-context-menu/client'
+import type { SessionId } from '@deepseek-ai/dsh-session/types'
 
-/** A captured file row and the tree to refresh after a confirmed deletion. */
-export type FileDeleteTarget = ContextMenuTargetMap['file'] & { readonly workspaceRoot: string }
+/** A captured row and the tree to refresh after a confirmed deletion. */
+export interface FileDeleteTarget {
+  readonly kind: 'file' | 'directory'
+  readonly sessionId: SessionId
+  readonly path: string
+  readonly workspaceRoot: string
+}
 
 type FailureKey = 'delete.unavailable' | 'delete.notFile' | 'delete.outside' | 'delete.denied' | 'delete.changed' | 'delete.unknown'
+  | 'deleteFolder.notDirectory' | 'deleteFolder.outside' | 'deleteFolder.unsupported' | 'deleteFolder.unknown'
 
 /** State rendered by the app-wide file confirmation dialog. */
 export type FileDeleteState = { readonly target: FileDeleteTarget } & (
@@ -23,10 +29,12 @@ interface FileDeletion {
   readonly dispose: () => Promise<void>
 }
 
-function failureKey(code: string, fallback: FailureKey): FailureKey {
+function failureKey(code: string, kind: FileDeleteTarget['kind'], fallback: FailureKey): FailureKey {
   switch (code) {
-    case 'workspace-file/outside-workspace': return 'delete.outside'
+    case 'workspace-file/outside-workspace': return kind === 'directory' ? 'deleteFolder.outside' : 'delete.outside'
     case 'workspace-file/not-regular-file': return 'delete.notFile'
+    case 'workspace-file/not-directory': return 'deleteFolder.notDirectory'
+    case 'workspace-file/delete-unsupported': return 'deleteFolder.unsupported'
     case 'workspace-file/delete-denied':
     case 'remote-access/denied': return 'delete.denied'
     case 'workspace-file/stale-version':
@@ -43,7 +51,7 @@ function failureKey(code: string, fallback: FailureKey): FailureKey {
  * @returns view source, user actions, and a disposer that cancels and drains requests.
  */
 export function createFileDeletion(
-  remote: Pick<ClientRemote['workspaceFiles'], 'stat' | 'deleteFile'>,
+  remote: Pick<ClientRemote['workspaceFiles'], 'stat' | 'deleteFile' | 'inspectDirectoryForDeletion' | 'deleteDirectory'>,
   deleted: (target: FileDeleteTarget) => void,
 ): FileDeletion {
   const deletion = createSnapshotStore<FileDeleteState | null>(null)
@@ -60,29 +68,36 @@ export function createFileDeletion(
   }
   const check = async (target: FileDeleteTarget, signal: AbortSignal): Promise<void> => {
     try {
-      const result = await remote.stat(target.sessionId, target.path, signal)
+      const { kind, sessionId, path } = target
+      const result = kind === 'directory'
+        ? await remote.inspectDirectoryForDeletion(sessionId, path, signal)
+        : await remote.stat(sessionId, path, signal)
       if (signal.aborted) return
       if (result.ok) deletion.set({ kind: 'ready', target, version: result.value.version })
-      else deletion.set({ kind: 'failed', target, failure: failureKey(result.error.code, 'delete.unavailable') })
+      else deletion.set({ kind: 'failed', target, failure: failureKey(result.error.code, kind, 'delete.unavailable') })
     } catch (error) {
       if (!signal.aborted) {
-        console.warn('Files: could not check file before deletion', error)
+        console.warn('Files: could not check entry before deletion', error)
         deletion.set({ kind: 'failed', target, failure: 'delete.unavailable' })
       }
     }
   }
   const remove = async (target: FileDeleteTarget, version: string, signal: AbortSignal): Promise<void> => {
+    const { kind, sessionId, path } = target
+    const unknown = kind === 'directory' ? 'deleteFolder.unknown' : 'delete.unknown'
     try {
-      const result = await remote.deleteFile(target.sessionId, target.path, version, signal)
+      const result = kind === 'directory'
+        ? await remote.deleteDirectory(sessionId, path, version, signal)
+        : await remote.deleteFile(sessionId, path, version, signal)
       if (signal.aborted) return
       if (!result.ok) {
-        deletion.set({ kind: 'failed', target, failure: failureKey(result.error.code, 'delete.unknown') })
+        deletion.set({ kind: 'failed', target, failure: failureKey(result.error.code, kind, unknown) })
         return
       }
     } catch (error) {
       if (!signal.aborted) {
         console.warn('Files: deletion outcome not confirmed', error)
-        deletion.set({ kind: 'failed', target, failure: 'delete.unknown' })
+        deletion.set({ kind: 'failed', target, failure: unknown })
       }
       return
     }

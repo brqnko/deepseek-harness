@@ -756,3 +756,24 @@ it('opens menus for a collapsed folder and the root without expanding or activat
   expect(h.shared.openMenu).toHaveBeenLastCalledWith({ kind: 'directory', value: { sessionId: SESSION, path: ROOT } }, { x: 10, y: 15 })
   expect(h.tabActions.openResource).not.toHaveBeenCalled()
 })
+
+it('offers folder deletion only below the root and only with both endpoint permissions', async () => {
+  const h = mountBody()
+  await act(() => h.script.watches.ready(ROOT))
+  await act(() => h.script.settle({ ok: true, value: ROOT_LEVEL }))
+  const folder = h.view.getByRole('button', { name: 'src' })
+  const root = h.view.container.querySelector('[data-path-label]')!
+  h.placement.canDeleteDirectory = true
+  h.rerender()
+  fireEvent.contextMenu(folder, { clientX: 20, clientY: 30 })
+  expect(h.shared.openMenu).toHaveBeenLastCalledWith({ kind: 'directory', value: { sessionId: SESSION, path: `${ROOT}/src` } }, { x: 20, y: 30 })
+
+  h.placement.canInspectDirectory = true
+  h.rerender()
+  fireEvent.contextMenu(folder, { clientX: 20, clientY: 30 })
+  expect(h.shared.openMenu).toHaveBeenLastCalledWith({ kind: 'directory', value: {
+    sessionId: SESSION, path: `${ROOT}/src`, directoryDeletionRoot: ROOT,
+  } }, { x: 20, y: 30 })
+  fireEvent.contextMenu(root, { clientX: 10, clientY: 15 })
+  expect(h.shared.openMenu).toHaveBeenLastCalledWith({ kind: 'directory', value: { sessionId: SESSION, path: ROOT } }, { x: 10, y: 15 })
+})

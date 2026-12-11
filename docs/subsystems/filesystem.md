@@ -630,6 +630,21 @@ abstract patchText( target: FsTarget, hunks: readonly PatchHunk[], expected?: { 
 abstract deleteFile( target: FsTarget, expected?: { version: FsVersion }, signal?: AbortSignal, sandboxPolicy?: SandboxExecutionPolicy, ): Promise<FsDeleteOutcome>
 
 /**
+ * Permanently remove a real directory and its contents. The provider refuses
+ * the filesystem root and does not traverse contained symbolic links.
+ * @param target - the resolved directory; the selected path must not itself be a symlink.
+ * @param expected - mandatory version of the directory entry, not a snapshot of its subtree.
+ * @param signal - cancels before the first removal; omitted means no cancellation request.
+ * @param sandboxPolicy - optional per-call confinement; omission uses the provider's default.
+ * @returns completion after removal of the directory and all its descendants.
+ * @throws FS_STALE_VERSION if the target is missing or changed, FS_NOT_DIRECTORY
+ *   for a non-directory, or FS_OPERATION_UNSUPPORTED without provider support.
+ *   FS_DELETE_OUTCOME_UNKNOWN means the caller must inspect the filesystem before
+ *   retrying: some or all entries may have been removed, with no rollback.
+ */
+deleteDirectory( target: FsTarget, expected: { version: FsVersion }, signal?: AbortSignal, sandboxPolicy?: SandboxExecutionPolicy, ): Promise<void>
+
+/**
  * Publish the source text, optionally patched, at the destination, then remove
  * the source. Both targets stay locked in canonical order. Identical targets
  * report `FS_SAME_TARGET`; the source guard follows `patchText` and the

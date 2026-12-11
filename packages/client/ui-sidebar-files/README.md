@@ -74,6 +74,8 @@ File rows expose the shared [context menu](../ui-context-menu/README.md) without
 
 To delete a file, right-click it or use its More actions button, then choose **Delete file**. The confirmation shows the full path and only permits deleting the inspected version. Deletion is permanent and requires a writable, active Session and a regular file inside its workspace. Success refreshes the displayed trees and searches for that root; an unconfirmed result tells you to reload the list before trying again.
 
+Choose **Delete folder** from a folder's menu to permanently delete it and everything inside it, including hidden or filtered entries. The workspace root and folders reached through symbolic links below it cannot be deleted this way. The confirmation checks the folder itself, not a snapshot of every item inside it. If the result cannot be confirmed, reload the list and check what remains before trying again.
+
 Choose **New file** from the workspace actions or a folder's menu. Enter a file name, without a folder path, to create an empty file in that directory. An existing entry is never overwritten. Creation uses the same Session write permissions and refreshes the same views as deletion.
 
 <a id="search"></a>

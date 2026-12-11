@@ -25,7 +25,7 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-围栏覆盖 `writeText`、`writeBytes`、`editText`、`patchText`、`deleteFile` 和 `moveFile`。移动在任何效果发生前检查源与目标，因此任一路径被拒都会使两端文件保持不变。
+围栏覆盖所有变更。移动在任何效果发生前检查源与目标，因此任一路径被拒都会使两端文件保持不变。
 
 当模型的文件写入与编辑必须受会话沙箱模式约束、而读取保持不受约束时，挂载此后端以替代 `fs-local`。围栏按调用生效：工具层把调用会话的模式与工作区根目录解析为与 bash runner 收到的相同策略，因此文件系统与 shell 两个能力族绝不会约束到不同根目录。
 
@@ -46,6 +46,8 @@ kind: "package-reference"
 ### 围栏行为
 
 有效模式来自调用会话的覆盖值或升级授权，两者都未生效时才回退到部署默认值。`read-only` 以结构化 `FS_SANDBOX_DENIED` 拒绝所有变更。`workspace-write` 只允许目标规范化后位于工作区根目录、显式额外可写根目录或平台临时区域（`/tmp`、`os.tmpdir()`）之下的变更——与 Seatbelt profile 授权的可写集合相同。`danger-full-access` 不加围栏直接委托。
+
+`workspace-write` 下的递归删除授权范围更窄：只允许所选实体工作区根目录的子目录，不允许删除根目录本身，也不使用额外可写根目录或临时授权。如果所选路径现在解析到不同目标，操作会停止，而不是删除新目标。
 
 ### 可观察的成功与失败
 
@@ -74,7 +76,7 @@ kind: "package-reference"
 
 ### 变更如何被围栏
 
-每次变更先解析按调用策略（`danger-full-access` 原样返回调用方目标；`read-only` 抛出 `FS_SANDBOX_DENIED`），`workspace-write` 则立即重新规范化目标，并要求它位于由唯一的 `writableRoots` 函数派生的某个可写根之下——与 Seatbelt profile 授权的集合相同，因此 fs 围栏与 bash runner 不会漂移。被变更的正是这个新目标，因此工具解析后被替换的符号链接祖先也会被发现。
+单文件变更与移动使用 `writableRoots`，它也是 Seatbelt profile 的可写目录来源。这些变更操作刚刚解析出的目标。对于递归删除，本地提供方则在删除锁内检查所选的工作区根目录和确切目标。
 
 ### 威胁模型
 

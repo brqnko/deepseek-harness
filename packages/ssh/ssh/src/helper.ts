@@ -5,7 +5,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import type { Readable, Writable } from 'node:stream'
 import { Context } from '@deepseek-ai/cordis'
 import { brandString } from '@deepseek-ai/dsh-brand'
-import { FsError, type FsTarget, type FsWriteIntent, type FsVersion } from '@deepseek-ai/dsh-fs'
+import { FsError, FsVersion, type FsTarget, type FsWriteIntent } from '@deepseek-ai/dsh-fs'
 import { SandboxedFileSystem } from '@deepseek-ai/dsh-fs-sandbox'
 import type {} from '@deepseek-ai/dsh-subprocess'
 import { LocalSubprocessRuntime } from '@deepseek-ai/dsh-subprocess-local'
@@ -62,6 +62,7 @@ export async function runSshHelper(transport: HelperTransport): Promise<void> {
   const processes = new RemoteProcesses(ctx, root, SSH_MAX_PROCESS_HANDLES, 30_000)
   const lifetime = new AbortController()
   const iterators = new Map<SshTextStreamId, { iterator: AsyncIterator<string>; controller: AbortController }>()
+  const directoryDeletes = new Set<Promise<void>>()
   let lease: NodeJS.Timeout | undefined
   let leaseMs = 30_000
   let initialized = false
@@ -76,6 +77,7 @@ export async function runSshHelper(transport: HelperTransport): Promise<void> {
       iterators.clear()
       try { await processes.close() }
       finally {
+        await Promise.allSettled(directoryDeletes)
         try { await runtime.close() }
         finally { await rm(root, { recursive: true, force: true }) }
       }
@@ -274,6 +276,17 @@ export async function runSshHelper(transport: HelperTransport): Promise<void> {
       const input = schema.parse(raw)
       return ctx.fs.deleteFile(asTarget(input.target), input.expected as { version: FsVersion } | undefined,
         signal, await policy(input.policy, signal))
+    }
+    if (method === 'fs.deleteDirectory') {
+      const input = z.object({ target: targetSchema, expected: versionGuardSchema, policy: policySchema }).strict().parse(raw)
+      const { mode, workspaceRoot } = input.policy
+      // Preserve the selected root spelling so the provider can refuse a replaced root.
+      const deleting = ctx.fs.deleteDirectory(
+        asTarget(input.target), { version: FsVersion(input.expected.version) }, signal, { mode, workspaceRoot },
+      )
+      directoryDeletes.add(deleting)
+      try { await deleting; return null }
+      finally { directoryDeletes.delete(deleting) }
     }
     if (method === 'fs.move') {
       const input = z.object({

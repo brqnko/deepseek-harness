@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Use this package to preview files readable through a Session's filesystem, follow changes, and search the workspace by name or path. Reads and file watches may target paths outside the workspace. Directory browsing starts at its root; search, file creation, and deletion stay inside it. `desktopFiles` opens or reveals a verified Host path in a native desktop application and lists that file's registered applications.
+Use this package to preview files readable through a Session's filesystem, follow changes, and search the workspace by name or path. Reads and file watches may target paths outside the workspace. Directory browsing starts at its root; search, file creation, and deletion of files and folders stay inside it. `desktopFiles` opens or reveals a verified Host path in a native desktop application and lists that file's registered applications.
 
 ## Table of Contents
 
@@ -32,6 +32,8 @@ Mount the package beside `dsh-fs`, `dsh-sandbox-policy`, the Session store, and 
 | `stat(path)` | `WorkspaceFileStat { absolutePath, version, bytes? }` | Identity, version, and size of one regular file, without content |
 | `createFile(directory, name)` | No body | Create one empty file in an existing directory without replacing an entry |
 | `deleteFile(path, expectedVersion)` | No body | Permanently delete one regular file by its inspected version in a writable live Session |
+| `inspectDirectoryForDeletion(path)` | `{ version }` | Check a folder's path and capture its deletion version without reading its contents |
+| `deleteDirectory(path, expectedVersion)` | No body | Permanently delete the inspected folder and its current contents in a writable live Session |
 | `read(path, { offset?, limit? })` | `WorkspaceFileText` = stat + `{ offset, text, lines, eof }` | One window of lines from a UTF-8 text file; `lines` counts them, so one empty line and a page past the end read differently |
 | `readBytes(path, { range?, baseFile? })` | `WorkspaceFileBytes` = stat + `{ offset, data, eof }` | Complete file or bounded byte range as `Uint8Array`; optionally resolve from another file's directory |
 | `list(path)` | `WorkspaceDirectoryListing { path, entries, truncated }` | Direct children of one directory |
@@ -39,6 +41,8 @@ Mount the package beside `dsh-fs`, `dsh-sandbox-policy`, the Session store, and 
 | `changes(path)` | stream of `WorkspaceFileWatchFrame` | Subscription readiness, then invalidations of one file or a directory's direct entries |
 
 Call `remote.workspaceFiles.deleteFile(sessionId, path, expectedVersion, signal)` with the original file path and its version from `stat`. The Host checks Session access, requires a live Session with a writable policy, and verifies both the named path and its resolved target are below the current workspace root. A final symbolic link, a directory, or a different version is rejected. If the client loses confirmation, reload the directory before attempting another deletion.
+
+For folder deletion, call `inspectDirectoryForDeletion(sessionId, path, signal)`, ask the user to confirm permanent removal of the folder and its contents, then call `deleteDirectory(sessionId, path, version, signal)` with the original path and inspected version. Both calls require access to a writable live Session. They reject the workspace root, paths outside it, a final symbolic link, and any ancestor link below the workspace root that redirects the path. Deletion removes links inside the selected folder without following them. The version covers the selected folder, not its whole tree: confirmation covers the contents present when deletion runs. A provider without support returns `workspace-file/delete-unsupported`. If deletion is unconfirmed, some contents may already be gone; refresh and review what remains before trying again.
 
 Call `remote.workspaceFiles.createFile(sessionId, directory, name, signal)` with an existing directory and one valid filename. Creation checks the same permissions and scope as deletion, also allowing the workspace root itself as the destination directory. An existing entry, including a symbolic link, causes `workspace-file/already-exists` instead of replacing it. Reload the directory if the result is unconfirmed.
 
@@ -94,7 +98,7 @@ The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-a
 
 ### Failures
 
-Each failure is one `RemoteError` code with typed details, declared in [`src/types.ts`](src/types.ts): `workspace-file/not-found`, `workspace-file/outside-workspace` (directory listing or watching), `workspace-file/watch-unsupported` (watch initialization failed), `workspace-file/too-large` (with `limit`, the applicable page, window, or complete-file cap), `workspace-file/not-text`, `workspace-file/not-regular-file` (`kind`: `directory`, `symlink`, or `other`), and `workspace-file/not-directory` (`kind`: `file`, `symlink`, or `other`). Callers branch on the code, never on message text.
+Each failure is one `RemoteError` code with typed details, declared in [`src/types.ts`](src/types.ts): `workspace-file/not-found`, `workspace-file/outside-workspace` (path disallowed for a listing, watch, or mutation), `workspace-file/watch-unsupported` (watch initialization failed), `workspace-file/too-large` (with `limit`, the applicable page, window, or complete-file cap), `workspace-file/not-text`, `workspace-file/not-regular-file` (`kind`: `directory`, `symlink`, or `other`), and `workspace-file/not-directory` (`kind`: `file`, `symlink`, or `other`). Callers branch on the code, never on message text.
 
 ### Client file resources
 
@@ -124,7 +128,7 @@ Complete-file reads delegate size enforcement to `fs.readBytes` and return raw b
 
 | File | Role |
 |---|---|
-| [`src/index.ts`](src/index.ts) | `WorkspaceFiles`: the `workspaceFiles` service and Remote namespace, `Config`, the gates, the page cutter, `read`, `readBytes`, `stat`, `list`, `search` |
+| [`src/index.ts`](src/index.ts) | `WorkspaceFiles`: configuration, reads, directory listings, search, and guarded mutations |
 | [`src/search.ts`](src/search.ts) | rg arguments, file-ancestor inference, sorting and bounded search |
 | [`src/changes.ts`](src/changes.ts) | `WorkspaceChangeFeed`: target watchers, matching `fs/observed` notifications, and one queue per generation |
 | [`src/descent.ts`](src/descent.ts) | `workspaceDescent`: whether the backend's spelling of a directory is the root's spelling followed by child names |

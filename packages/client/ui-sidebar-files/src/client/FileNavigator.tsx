@@ -277,6 +277,8 @@ export function FileNavigator({
   const { tab, panel } = useTabInfo()
   const { getTriggerProps } = useContextMenu()
   const canDelete = useAccess('workspaceFiles/deleteFile')
+  const canInspectDirectory = useAccess('workspaceFiles/inspectDirectoryForDeletion')
+  const canDeleteDirectory = useAccess('workspaceFiles/deleteDirectory') && canInspectDirectory
   const canCreate = useAccess('workspaceFiles/createFile')
   const paneId = panel.id
   // The tree is rooted at the directory the Session works in; the face searches again when it changes.
@@ -379,7 +381,10 @@ export function FileNavigator({
     if (tree === undefined) return undefined
     const rowTarget = (entry: TreeEntry, kind: 'directory' | 'file') => {
       const { path } = entry
-      if (kind === 'directory') return { kind, value: { sessionId, path, ...(canCreate ? { workspaceRoot: tree.root } : {}) } }
+      if (kind === 'directory') {
+        return { kind, value: { sessionId, path, ...canCreate ? { workspaceRoot: tree.root } : {},
+          ...canDeleteDirectory ? { directoryDeletionRoot: tree.root } : {} } }
+      }
       return { kind, value: { sessionId, path, paneId, ...(canDelete ? { workspaceRoot: tree.root } : {}) } }
     }
     return {
@@ -390,11 +395,12 @@ export function FileNavigator({
       canOpen: (entry: TreeEntry) => canOpen(fileAddressFor(sessionId, tree.root, entry.path)),
       rowMenuTarget: (entry: TreeEntry, kind: 'file' | 'directory') => {
         const target = rowTarget(entry, kind)
-        return target.value.workspaceRoot === undefined ? undefined : target
+        if (target.value.workspaceRoot !== undefined || (target.kind === 'directory' && canDeleteDirectory)) return target
+        return undefined
       },
       rowTriggerProps: (entry: TreeEntry, kind: 'file' | 'directory') => getTriggerProps(rowTarget(entry, kind)),
     }
-  }, [tree, paneId, sessionId, toggle, canOpen, onOpen, getTriggerProps, canDelete, canCreate])
+  }, [tree, paneId, sessionId, toggle, canOpen, onOpen, getTriggerProps, canDelete, canDeleteDirectory, canCreate])
   // The results keep their own expansion; every other gesture acts as on the tree.
   const resultView = useMemo(() => view === undefined || resultTree === undefined ? undefined : {
     ...view,

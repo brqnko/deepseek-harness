@@ -15,6 +15,9 @@
  *   must be inside the workspace.
  * - `createFile` takes an absolute or workspace-relative directory inside the
  *   workspace and a portable file name.
+ * - `inspectDirectoryForDeletion` and `deleteDirectory` take the original
+ *   directory path below the workspace root. A directory's deletion token
+ *   versions the directory entry, not its tree.
  * - `search` reports `/`-joined workspace-relative paths, and its query and
  *   exclusions use the same relative syntax, because its consumer is the same
  *   workspace tree.
@@ -225,7 +228,7 @@ declare module '@deepseek-ai/dsh-typert-protocol' {
     /**
      * The directory listing or watch path resolves outside the Session's
      * workspace root without descending from it by name, or a mutation path
-     * fails either of those checks.
+     * violates its workspace scope or no-redirect rule.
      */
     'workspace-file/outside-workspace': { readonly path: string }
     /** The requested new file name is already in use by a filesystem entry. */
@@ -236,10 +239,12 @@ declare module '@deepseek-ai/dsh-typert-protocol' {
     'workspace-file/create-failed': { readonly path: string }
     /** The Session or filesystem policy did not permit deletion. */
     'workspace-file/delete-denied': WorkspaceFileMutationDenial
-    /** The inspected version no longer identifies the requested file. */
+    /** The inspected version no longer identifies the requested file or directory. */
     'workspace-file/stale-version': { readonly path: string }
-    /** The filesystem could not confirm deletion. Re-list before attempting another mutation. */
+    /** The filesystem could not inspect or remove the entry. After a deletion attempt, re-list and review what remains. */
     'workspace-file/delete-failed': { readonly path: string }
+    /** The filesystem provider does not support deleting a directory. */
+    'workspace-file/delete-unsupported': { readonly path: string }
     /** The requested page exceeds the configured byte cap; nothing is returned. */
     'workspace-file/too-large': { readonly path: string; readonly limit: number }
     /** The content read so far is not decodable UTF-8 text, or the page carries NUL bytes. */
@@ -249,7 +254,7 @@ declare module '@deepseek-ai/dsh-typert-protocol' {
       readonly path: string
       readonly kind: 'directory' | 'symlink' | 'other'
     }
-    /** The path is not a directory, so it has no children to list. */
+    /** The operation requires a directory, not the named entry's kind. */
     'workspace-file/not-directory': {
       readonly path: string
       readonly kind: 'file' | 'symlink' | 'other'

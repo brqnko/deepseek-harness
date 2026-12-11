@@ -1,6 +1,6 @@
 /**
  * Workspace file previews, listings, search, change observation, and guarded
- * single-file creation and deletion, exposed as `workspaceFiles`. The plugin also mounts
+ * file creation and file and directory deletion, exposed as `workspaceFiles`. The plugin also mounts
  * `desktopFiles`, which hands verified Host paths to native desktop applications.
  *
  * File reads follow the composed filesystem's read access, including paths
@@ -257,6 +257,10 @@ function staleDeletion(path: string, cause?: unknown): RemoteError<'workspace-fi
   return new RemoteError('workspace-file/stale-version', 'The file changed. Inspect it again before deleting it.', { path }, { cause })
 }
 
+function staleDirectoryDeletion(path: string, cause?: unknown): RemoteError<'workspace-file/stale-version'> {
+  return new RemoteError('workspace-file/stale-version', 'The folder changed. Inspect it again before deleting it.', { path }, { cause })
+}
+
 function fileAlreadyExists(path: string, cause?: unknown): RemoteError<'workspace-file/already-exists'> {
   return new RemoteError('workspace-file/already-exists', 'An entry already has that name. Choose a different name.', { path }, { cause })
 }
@@ -297,7 +301,31 @@ function throwMutationError(operation: FileMutation, path: string, signal: Abort
   }
 }
 
-/** Host file reads, directory observations, and single-file mutations over the composed filesystem. */
+function throwDirectoryDeletionError(path: string, signal: AbortSignal, error: unknown, phase: 'inspect' | 'delete'): never {
+  const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined
+  if ((signal.aborted && error === signal.reason) || code === 'FS_ABORTED') {
+    throw new RemoteError('gateway/cancelled', 'The folder operation was cancelled. Refresh before trying again.', {}, { cause: error })
+  }
+  switch (code) {
+    case 'FS_STALE_VERSION':
+    case 'FS_NOT_DIRECTORY':
+      throw staleDirectoryDeletion(path, error)
+    case 'FS_NOT_FOUND':
+      throw new RemoteError('workspace-file/not-found', `no entry at "${path}"`, { path }, { cause: error })
+    case 'FS_PERMISSION_DENIED':
+    case 'FS_SANDBOX_DENIED':
+      throw new RemoteError('workspace-file/delete-denied', 'The filesystem refused folder deletion.', { path, reason: 'filesystem-permission' }, { cause: error })
+    case 'FS_OPERATION_UNSUPPORTED':
+      throw new RemoteError('workspace-file/delete-unsupported', 'This filesystem does not support deleting folders.', { path }, { cause: error })
+    default:
+      if (phase === 'inspect') {
+        throw new RemoteError('workspace-file/delete-failed', 'The folder could not be inspected. Refresh before trying again.', { path }, { cause: error })
+      }
+      throw new RemoteError('workspace-file/delete-failed', 'Folder deletion could not be confirmed. Some contents may have been removed. Refresh and review what remains before trying again.', { path }, { cause: error })
+  }
+}
+
+/** Host file reads, directory observations, and workspace mutations over the composed filesystem. */
 export class WorkspaceFiles extends TypertRemoteService {
   static inject = ['fs', 'sandboxPolicy', 'sessions', 'typert']
 
@@ -507,6 +535,45 @@ export class WorkspaceFiles extends TypertRemoteService {
   }
 
   /**
+   * Inspect a directory that the live Session may select for deletion, without reading its contents.
+   * @param workspaceFileScope - Session identity authorized by the Gateway.
+   * @param path - original absolute or workspace-relative directory path without parent traversal.
+   * @param signal - caller cancellation.
+   * @returns the selected directory's freshness token, not a revision of its descendants.
+   * @throws RemoteError when the Session is inactive or read-only, or the path is invalid, absent,
+   *   not a directory, is the workspace root, or redirects below that root.
+   */
+  @Remote
+  async inspectDirectoryForDeletion(
+    workspaceFileScope: WorkspaceFileScope, path: string, signal: AbortSignal,
+  ): Promise<{ version: string }> {
+    const { version } = await this.locateDirectoryForDeletion(workspaceFileScope, path, signal)
+    return { version }
+  }
+
+  /**
+   * Permanently remove a selected directory and its current contents, without following links inside it.
+   * The workspace root and any selection redirected below the root are refused.
+   * @param workspaceFileScope - Session identity authorized by the Gateway.
+   * @param path - the same path passed to {@link inspectDirectoryForDeletion}.
+   * @param expectedVersion - the selected directory's token from that inspection.
+   * @param signal - caller cancellation; if the outcome is not confirmed, reload and review what remains.
+   * @throws RemoteError on denied, missing, stale, unsupported or unconfirmed deletion. An unconfirmed
+   *   operation may have removed part of the directory's contents and does not roll back.
+   */
+  @Remote
+  async deleteDirectory(workspaceFileScope: WorkspaceFileScope, path: string, expectedVersion: string, signal: AbortSignal): Promise<void> {
+    if (!nonBlank(expectedVersion)) throw new RemoteError('gateway/bad-request', 'An inspected folder version is required', {})
+    const { target, version, policy } = await this.locateDirectoryForDeletion(workspaceFileScope, path, signal)
+    if (version !== expectedVersion) throw staleDirectoryDeletion(path)
+    try {
+      await this.ctx.fs.deleteDirectory(target, { version }, signal, policy)
+    } catch (error: unknown) {
+      throwDirectoryDeletionError(path, signal, error, 'delete')
+    }
+  }
+
+  /**
    * List the direct children of one directory of the Session's workspace: one
    * that resolves inside the workspace root, or one whose path, as the backend
    * spells it before following links, descends from the root by child names
@@ -617,6 +684,32 @@ export class WorkspaceFiles extends TypertRemoteService {
     }
     // The browser operation never inherits a wider mode or additional directory grants.
     return { mode: 'workspace-write' as const, workspaceRoot: policy.workspaceRoot, sessionId: session.id }
+  }
+
+  private async locateDirectoryForDeletion(scope: WorkspaceFileScope, path: string, signal: AbortSignal) {
+    if (!nonBlank(path) || path.includes(NUL)) throw new RemoteError('gateway/bad-request', 'A folder path is required', {})
+    const policy = this.mutationPolicy(scope, path, 'delete')
+    const { fs } = this.ctx
+    const onFailure = (error: unknown): never => throwDirectoryDeletionError(path, signal, error, 'inspect')
+    if (signal.aborted) onFailure(signal.reason)
+    const root = await fs.resolve(policy.workspaceRoot, { signal }).catch(onFailure)
+    const canonicalRoot = fs.processPath(root)
+    const namedRoot = pathsFor(canonicalRoot).normalize(root.displayPath)
+    const absolute = workspaceMutationPath(path, namedRoot, canonicalRoot, false)
+    const entry = await fs.lstat(absolute, undefined, signal).catch(onFailure)
+    if (entry === undefined) throw new RemoteError('workspace-file/not-found', `no entry at "${path}"`, { path })
+    if (entry.type !== 'directory') {
+      throw new RemoteError('workspace-file/not-directory', `"${path}" is a ${entry.type}`, { path, kind: entry.type })
+    }
+    const target = await fs.resolve(absolute, { signal }).catch(onFailure)
+    const canonical = confinedMutationPath(fs, root, target, path, false)
+    // A root alias outside the canonical root may change the prefix, not the child names.
+    if (canonical !== absolute && (
+      isWorkspacePath(canonicalRoot, absolute, true)
+      || workspaceDescent(namedRoot, absolute) !== workspaceDescent(canonicalRoot, canonical)
+    )) throw outsideWorkspace(path)
+    // The provider rechecks the selected spelling against the resolved identity before deletion.
+    return { target: { ...target, displayPath: absolute }, version: entry.version, policy: { ...policy, workspaceRoot: canonicalRoot } }
   }
 
   private async relativePath(scope: WorkspaceFileScope, baseFile: string, path: string, signal: AbortSignal): Promise<string> {

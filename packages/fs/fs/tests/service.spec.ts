@@ -165,6 +165,18 @@ describe('FileSystem provider seam', () => {
       .rejects.toThrow('This filesystem provider cannot write bytes.')
   })
 
+  it('rejects recursive deletion without provider support and preserves the target', async () => {
+    const ctx = new Context()
+    const service = await ctx.plugin(FakeFileSystem)
+    try {
+      const target = await ctx.fs.resolve('skills')
+      const expected = { version: brandString<FsVersion>('observed') }
+      await expect(ctx.fs.deleteDirectory(target, expected)).rejects.toMatchObject({ code: 'FS_OPERATION_UNSUPPORTED' })
+      await expect(ctx.fs.deleteDirectory(target, expected, AbortSignal.abort())).rejects.toMatchObject({ code: 'FS_ABORTED' })
+      expect(await ctx.fs.listDir(target)).toHaveLength(1)
+    } finally { await service.dispose() }
+  })
+
   it('listDir returns child entry targets without reading file content', async () => {
     const ctx = new Context()
     await ctx.plugin(FakeFileSystem)

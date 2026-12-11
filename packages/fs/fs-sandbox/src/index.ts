@@ -4,7 +4,7 @@
  * text-storage mechanics — resolve, stat, read/stream, list, the atomic
  * write and the read-match-write edit critical section — are the local
  * implementation's, verbatim; this package adds only the per-call POLICY fence
- * on all six mutations. Reads pass through untouched: every mode permits
+ * on mutations. Reads pass through untouched: every mode permits
  * reading.
  *
  * The fence is a policy check in TRUSTED code over a MODEL-CONTROLLED path,
@@ -20,8 +20,9 @@
  * Per-call policy: `read-only` denies every mutation; `workspace-write` allows
  * a mutation only when the target canonicalizes under the policy's workspace
  * root, an explicit additional writable root, or a platform temp area from the
- * shared `writableRoots` policy; `danger-full-access` delegates unfenced. A
- * denial throws the structured `FS_SANDBOX_DENIED`.
+ * shared `writableRoots` policy. Recursive directory deletion permits only
+ * strict descendants of the selected workspace root. `danger-full-access`
+ * delegates unfenced. A denial throws `FS_SANDBOX_DENIED`.
  *
  * @module @deepseek-ai/dsh-fs-sandbox
  */
@@ -148,6 +149,13 @@ export class SandboxedFileSystem extends LocalFileSystem {
     target: FsTarget, expected?: { version: FsVersion }, signal?: AbortSignal, sandboxPolicy?: SandboxExecutionPolicy,
   ): Promise<FsDeleteOutcome> {
     return super.deleteFile(await this.checkedTarget(target, sandboxPolicy), expected, signal)
+  }
+
+  override deleteDirectory(
+    target: FsTarget, expected: { version: FsVersion }, signal?: AbortSignal, sandboxPolicy?: SandboxExecutionPolicy,
+  ): Promise<void> {
+    // The local provider checks the exact target and root under the mutation lock.
+    return super.deleteDirectory(target, expected, signal, sandboxPolicy ?? this.ctx.sandboxPolicy.resolve())
   }
 
   /**

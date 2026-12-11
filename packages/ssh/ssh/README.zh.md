@@ -54,7 +54,7 @@ kind: "package-reference"
 <a id="understand-the-implementation"></a>
 ## 理解实现
 
-辅助进程通过其沙箱文件系统提供方分派 `fs.patch`、`fs.delete` 和 `fs.move`；严格 schema 校验 hunk、源/目标防护，以及完整或部分的移动结果。hunk 负载使用连接帧上限。
+辅助进程通过其沙箱文件系统提供方分派文件变更。严格 schema 校验补丁 hunk、版本防护，以及完整或部分的移动结果。递归删除目录必须提供版本防护；辅助进程关闭时会等待此操作结束，再释放其提供方。
 
 <details>
 <summary>实现细节 — 点击展开</summary>

@@ -29,7 +29,7 @@ Mount this provider with [`dsh-ssh`](../ssh/README.md) and `sandboxPolicy`; use 
 
 `resolve()` canonicalizes paths on the remote host. `processPath()` and `fileUrl()` name files in that same remote namespace; they do not grant host-side access. File URLs encode literal percent signs, backslashes and newlines without changing the filename. `processPathFromHostPath()` returns `undefined`, so consumers requiring an installed executable or bootstrap must supply a remote artifact explicitly.
 
-Reads preserve the shared filesystem error codes. All six mutations send the resolved per-call policy to the helper; `patchText`, `deleteFile`, and `moveFile` use `fs.patch`, `fs.delete`, and `fs.move`, with guards and results matching the local provider. `writeBytes` sends the exact bytes as base64 to `fs.writeBytes`; one write accepts at most 8 MiB, and a larger one fails with `FS_TOO_LARGE` before anything is sent. Lost transport reports an I/O failure; a mutation may already have committed and is not retried automatically.
+Mutations send the resolved per-call policy to the helper, with guards and results matching the local provider. `writeBytes` sends the exact bytes as base64 and rejects writes larger than 8 MiB with `FS_TOO_LARGE` before sending. Mutations are never retried automatically after transport loss. An unconfirmed directory deletion reports `FS_DELETE_OUTCOME_UNKNOWN`: inspect the remote directory before retrying.
 
 -----
 

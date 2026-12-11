@@ -54,7 +54,7 @@ Pass the verified `ctx.ssh.ptcLaunch` as the `launch` configuration of [`NodePtc
 <a id="understand-the-implementation"></a>
 ## Understand the implementation
 
-The helper dispatches `fs.patch`, `fs.delete`, and `fs.move` through its sandboxed filesystem provider; strict schemas validate hunks, source/destination guards, and complete or partial move outcomes. Hunk payloads share the connection frame limit.
+The helper dispatches file mutations through its sandboxed filesystem provider. Strict schemas validate patch hunks, version guards, and complete or partial move outcomes. Recursive directory deletion requires a version guard; helper shutdown waits for the operation to settle before disposing its provider.
 
 <details>
 <summary>Implementation internals — click to expand</summary>

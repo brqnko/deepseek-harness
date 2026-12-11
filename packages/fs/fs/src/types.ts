@@ -26,7 +26,7 @@ export function FsTargetKey(key: string): FsTargetKey {
 }
 
 /**
- * Opaque file-version token — the freshness token a write/edit guards against.
+ * Opaque filesystem version token used as a mutation precondition.
  * The local backend derives it from high-resolution stat identity and freshness
  * fields; a remote backend might use a revision id. The policy layer records it
  * for stale checks; consumers may display related metadata but MUST NOT
@@ -216,6 +216,8 @@ export const FS_ERROR_CODES = [
   'FS_PATCH_MISMATCH',
   'FS_SAME_TARGET',
   'FS_ALREADY_EXISTS',
+  'FS_OPERATION_UNSUPPORTED',
+  'FS_DELETE_OUTCOME_UNKNOWN',
 ] as const
 
 /** One machine-routable filesystem failure code from FS_ERROR_CODES. */

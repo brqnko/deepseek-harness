@@ -8,7 +8,7 @@ import { createFileCreation } from './file-creation.ts'
 import { createFileDeletion } from './file-deletion.ts'
 
 /**
- * Register file creation on navigator directories and deletion on navigator files.
+ * Register file creation and workspace entry deletion in the navigator menus.
  * @param ctx - Client Context with menus, slots and file Remotes.
  * @param t - localized Files copy.
  * @param refresh - refresh visible navigators of the affected workspace.
@@ -23,7 +23,9 @@ export function registerFileMutations(ctx: Context, t: TranslateNS<'sidebarFiles
       ctx.contextMenus.notify(message, true)
       refresh(root)
     }
-    const deletion = createFileDeletion(ctx.remote.workspaceFiles, (target) => { committed(target.workspaceRoot, t('delete.success')) })
+    const deletion = createFileDeletion(ctx.remote.workspaceFiles, (target) => {
+      committed(target.workspaceRoot, t(target.kind === 'directory' ? 'deleteFolder.success' : 'delete.success'))
+    })
     const creation = createFileCreation(ctx.remote.workspaceFiles, (target, name) => { committed(target.workspaceRoot, t('create.success', { name })) })
     yield deletion.dispose
     yield creation.dispose
@@ -51,7 +53,20 @@ export function registerFileMutations(ctx: Context, t: TranslateNS<'sidebarFiles
         if (workspaceRoot === undefined) return []
         return [{ id: 'delete', label: t('delete.action'), icon: { key: 'sidebar-files.delete' }, danger: true,
           separatorBefore: true,
-          run: () => { if (creation.creation.getSnapshot() === null) deletion.request({ ...target, workspaceRoot }) } }]
+          run: () => { if (creation.creation.getSnapshot() === null) deletion.request({ ...target, kind: 'file', workspaceRoot }) } }]
+      },
+    })
+    yield ctx.contextMenus.register({
+      id: 'sidebar-files.delete-directory', target: 'directory', order: 900,
+      resolve: ({ sessionId, path, directoryDeletionRoot }) => {
+        if (directoryDeletionRoot === undefined) return []
+        return [{ id: 'delete', label: t('deleteFolder.action'), icon: { key: 'sidebar-files.delete' }, danger: true,
+          separatorBefore: true,
+          run: () => {
+            if (creation.creation.getSnapshot() === null) {
+              deletion.request({ kind: 'directory', sessionId, path, workspaceRoot: directoryDeletionRoot })
+            }
+          } }]
       },
     })
   })

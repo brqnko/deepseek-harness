@@ -39,8 +39,10 @@ export interface ContextMenuTargetMap {
   directory: {
     readonly sessionId: SessionId
     readonly path: string
-    /** Files navigator root for an actionable row; never used by the Host as a write grant. */
+    /** Files navigator root for file creation, also eligible on the root itself. */
     readonly workspaceRoot?: string
+    /** Files navigator root to refresh after deleting a descendant directory. The Host authorizes deletion separately. */
+    readonly directoryDeletionRoot?: string
   }
   url: { readonly sessionId: SessionId; readonly url: string }
   image: {

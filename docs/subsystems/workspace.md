@@ -505,7 +505,7 @@ Source: [`packages/api/workspace-controller/src/index.ts`](../../packages/api/wo
 
 ### `ctx.workspaceFiles` — `WorkspaceFiles`
 
-Host file reads, directory observations, and single-file mutations over the composed filesystem.
+Host file reads, directory observations, and workspace mutations over the composed filesystem.
 
 ```ts cordis-catalog
 /**
@@ -570,6 +570,29 @@ scopeOf(sessionId: SessionId, signal?: AbortSignal): Promise<WorkspaceFileScope 
  *   the version is stale, or the provider cannot confirm the removal.
  */
 @Remote async deleteFile(workspaceFileScope: WorkspaceFileScope, path: string, expectedVersion: string, signal: AbortSignal): Promise<void>
+
+/**
+ * Inspect a directory that the live Session may select for deletion, without reading its contents.
+ * @param workspaceFileScope - Session identity authorized by the Gateway.
+ * @param path - original absolute or workspace-relative directory path without parent traversal.
+ * @param signal - caller cancellation.
+ * @returns the selected directory's freshness token, not a revision of its descendants.
+ * @throws RemoteError when the Session is inactive or read-only, or the path is invalid, absent,
+ *   not a directory, is the workspace root, or redirects below that root.
+ */
+@Remote async inspectDirectoryForDeletion( workspaceFileScope: WorkspaceFileScope, path: string, signal: AbortSignal, ): Promise<{ version: string }>
+
+/**
+ * Permanently remove a selected directory and its current contents, without following links inside it.
+ * The workspace root and any selection redirected below the root are refused.
+ * @param workspaceFileScope - Session identity authorized by the Gateway.
+ * @param path - the same path passed to {@link inspectDirectoryForDeletion}.
+ * @param expectedVersion - the selected directory's token from that inspection.
+ * @param signal - caller cancellation; if the outcome is not confirmed, reload and review what remains.
+ * @throws RemoteError on denied, missing, stale, unsupported or unconfirmed deletion. An unconfirmed
+ *   operation may have removed part of the directory's contents and does not roll back.
+ */
+@Remote async deleteDirectory(workspaceFileScope: WorkspaceFileScope, path: string, expectedVersion: string, signal: AbortSignal): Promise<void>
 
 /**
  * List the direct children of one directory of the Session's workspace: one

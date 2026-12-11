@@ -256,6 +256,29 @@ it.each(['FS_PATCH_MISMATCH', 'FS_SAME_TARGET'])('preserves new remote error %s'
   await expect(fs.patchText(target, [])).rejects.toMatchObject({ code, message: 'rejected' })
 })
 
+it('forwards the selected directory and required version with a validated completion', async () => {
+  const { fs, dispatch } = await setup()
+  const expected = { version: brandString<FsVersion>('observed') }
+  const policy: SandboxExecutionPolicy = { mode: 'workspace-write', workspaceRoot: '/remote/work' }
+  const signal = new AbortController().signal
+  dispatch.mockResolvedValueOnce(null).mockResolvedValueOnce({ invalid: 'completion' })
+  await expect(fs.deleteDirectory(target, expected, signal, policy)).resolves.toBeUndefined()
+  expect(dispatch).toHaveBeenCalledWith('fs.deleteDirectory', { target, expected, policy }, signal)
+  await expect(fs.deleteDirectory(target, expected, signal, policy)).rejects.toMatchObject({ code: 'FS_DELETE_OUTCOME_UNKNOWN' })
+})
+
+it('distinguishes a helper rejection and pre-abort from an unconfirmed remote deletion', async () => {
+  const { fs, dispatch } = await setup()
+  const expected = { version: brandString<FsVersion>('observed') }
+  await expect(fs.deleteDirectory(target, expected, AbortSignal.abort())).rejects.toMatchObject({ code: 'FS_ABORTED' })
+  expect(dispatch).not.toHaveBeenCalled()
+  dispatch.mockRejectedValueOnce(new RemoteOperationError('rejected', 'FS_STALE_VERSION'))
+  await expect(fs.deleteDirectory(target, expected)).rejects.toMatchObject({ code: 'FS_STALE_VERSION' })
+  dispatch.mockRejectedValueOnce(new Error('transport lost'))
+  await expect(fs.deleteDirectory(target, expected)).rejects.toMatchObject({ code: 'FS_DELETE_OUTCOME_UNKNOWN' })
+  expect(dispatch).toHaveBeenCalledTimes(2)
+})
+
 it.each([
   { destination: { operation: 'create', version: 'v', before: null, after: '' }, sourceDeleted: false },
   { destination: { operation: 'create', version: 'v', before: null, after: '' }, sourceDeleted: false, sourceBefore: '', sourceFailure: { code: 'INVALID', message: 'bad' } },

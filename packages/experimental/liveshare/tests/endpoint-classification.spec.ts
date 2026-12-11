@@ -29,7 +29,12 @@ describe('viewer endpoint classification', () => {
 })
 
 describe('owner-only namespaces', () => {
-  it.each(['workspaceFiles/createFile', 'workspaceFiles/deleteFile'] as const)('classifies %s as owner-only', (endpoint) => {
+  it.each([
+    'workspaceFiles/createFile',
+    'workspaceFiles/deleteFile',
+    'workspaceFiles/inspectDirectoryForDeletion',
+    'workspaceFiles/deleteDirectory',
+  ] as const)('classifies %s as owner-only', (endpoint) => {
     expect(VIEWER_ENDPOINT_CLASSES[endpoint]).toBe('owner-only')
   })
 

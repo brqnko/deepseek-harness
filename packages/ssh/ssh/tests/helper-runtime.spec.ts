@@ -1,5 +1,5 @@
 /** Real helper dispatch over private in-memory transport, without changing the Harness process cwd. */
-import { readFile, symlink, writeFile } from 'node:fs/promises'
+import { lstat, mkdir, readFile, symlink, writeFile } from 'node:fs/promises'
 import { describe, expect, it, vi } from 'vitest'
 import { LocalSandboxProvider } from '@deepseek-ai/dsh-sandbox-local'
 import { SubprocessExecutableNotFoundError } from '@deepseek-ai/dsh-subprocess'
@@ -83,6 +83,26 @@ describe.skipIf(process.platform === 'win32')('SSH helper runtime', () => {
       const directory = await test.client.request('fs.resolve', { path: '.' }, targetSchema)
       expect((await test.client.request('fs.list', { target: directory }, entriesSchema)).map(entry => entry.name)).toContain('bytes')
       await expect(test.client.request('fs.readRange', { target, offset: -1, length: 3 }, z.string())).rejects.toThrow()
+    } finally { await test.close() }
+  })
+
+  it('requires a version and a workspace descendant before recursively deleting', async () => {
+    const test = await helper()
+    try {
+      const folder = `${test.root}/to-delete`
+      await mkdir(`${folder}/nested`, { recursive: true })
+      await writeFile(`${folder}/nested/file`, 'remove')
+      await writeFile(`${test.root}/keep`, 'keep')
+      await symlink(test.root, `${folder}/nested/root-link`)
+      const target = await test.client.request('fs.resolve', { path: folder }, targetSchema)
+      const { version } = await test.client.request('fs.stat', { target }, infoSchema)
+      const remove = (expected?: { version: string }) => test.client.request('fs.deleteDirectory', { target, expected, policy: policy(test.root) }, z.null())
+      await expect(remove()).rejects.toThrow()
+      await expect(remove({ version: 'stale' })).rejects.toMatchObject({ code: 'FS_STALE_VERSION' })
+      expect(await readFile(`${folder}/nested/file`, 'utf8')).toBe('remove')
+      await expect(remove({ version })).resolves.toBeNull()
+      await expect(lstat(folder)).rejects.toMatchObject({ code: 'ENOENT' })
+      expect(await readFile(`${test.root}/keep`, 'utf8')).toBe('keep')
     } finally { await test.close() }
   })
 

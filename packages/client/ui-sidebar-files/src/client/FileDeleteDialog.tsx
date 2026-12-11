@@ -17,15 +17,16 @@ export function FileDeleteDialog({ useDeletion, cancel, confirm, t }: Props) {
   const details = useId()
   if (state === null) return null
   const deleting = state.kind === 'deleting'
+  const folder = state.target.kind === 'directory'
   return <Modal open tone="warning" onClose={cancel} closeLabel={t('settings.close')} dismissDisabled={deleting}
-    title={t('delete.title')}
+    title={t(folder ? 'deleteFolder.title' : 'delete.title')}
     footer={<>
       <Button variant="outline" aria-describedby={details} data-modal-autofocus disabled={deleting} onClick={cancel}>{t('delete.cancel')}</Button>
       <Button variant="outline" aria-describedby={details} className={css.deleteAction}
-        disabled={state.kind !== 'ready'} onClick={confirm}>{t('delete.action')}</Button>
+        disabled={state.kind !== 'ready'} onClick={confirm}>{t(folder ? 'deleteFolder.action' : 'delete.action')}</Button>
     </>}>
     <div id={details} className={css.details}>
-      <p>{t('delete.description')}</p>
+      <p>{t(folder ? 'deleteFolder.description' : 'delete.description')}</p>
       <bdi className={css.path}>{state.target.path}</bdi>
     </div>
     <div role="status">

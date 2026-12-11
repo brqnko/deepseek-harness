@@ -37,6 +37,8 @@ kind: "package-reference"
 
 `watch(target, changed, signal)` 报告单个文件或目录直接子项的失效通知。观察就绪后，它返回调用方必须等待完成的异步关闭函数。signal 取消初始化；不支持监听的提供方直接拒绝，不使用轮询。
 
+`deleteDirectory` 永久删除实体目录及其内容，但不沿目录中的符号链接遍历。调用方必须提供已观察到的目录版本；该版本不代表整个子树。不支持该操作的提供方返回 `FS_OPERATION_UNSUPPORTED`。如果提供方报告 `FS_DELETE_OUTCOME_UNKNOWN`，请检查目录后再重试：删除可能只完成了一部分，提供方不会回滚。
+
 -----
 
 <a id="understand-the-implementation"></a>
@@ -122,7 +124,7 @@ kind: "package-reference"
 - 字面量编辑、补丁与移动要求 UTF-8 文本；删除也接受二进制普通文件，并对其返回 `before: null`。
 - **字节写入没有 diff 基础。** `writeBytes` 只返回操作类型与产生的版本，需要旧内容的调用方须自行先读。无法存储任意字节的后端保留基类拒绝，而不是把写入降级。
 - 移动是两个效果而非一个事务：`sourceDeleted: false` 表示目标已发布、源仍存在。
-- 已解析目标会跟随符号链接；拒绝符号链接源的调用方在 `resolve` 前使用 `lstat`。复制和递归目录操作不在此 API 范围内。
+- 已解析目标会跟随符号链接；拒绝符号链接源的调用方在 `resolve` 前使用 `lstat`。复制不在此 API 范围内。
 - **没有 I/O deadline**：该 seam 不启动超时；取消只是每个原语上尽力而为的可选 `AbortSignal`（见[fs 能力族立场](../README.zh.md)）。
 - **先解析后操作使远程后端每次工具调用需要两次往返**：折叠或缓存解析由这种后端自行决定。
 

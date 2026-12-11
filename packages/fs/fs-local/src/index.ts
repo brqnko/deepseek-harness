@@ -27,6 +27,7 @@ import type {
   FsWriteOutcome,
 } from '@deepseek-ai/dsh-fs'
 import { expandHomePrefix, localFileOperation, readByteWindow, streamWholeText } from './fsio.ts'
+import { removeDirectory } from './remove-directory.ts'
 import { fileOperations, type FileOperationHooks, type SharedFileOperations } from '@deepseek-ai/dsh-util-file-operations'
 
 export type { FileOperationHooks } from '@deepseek-ai/dsh-util-file-operations'
@@ -205,6 +206,13 @@ export class LocalFileSystem extends FileSystem {
 
   override deleteFile(target: FsTarget, expected?: { version: FsVersion }, signal?: AbortSignal): Promise<FsDeleteOutcome> {
     return this.withLock(target.targetKey, () => this.files.deleteFile(target, expected, signal))
+  }
+
+  override deleteDirectory(
+    target: FsTarget, expected: { version: FsVersion }, signal?: AbortSignal,
+    sandboxPolicy?: Parameters<FileSystem['deleteDirectory']>[3],
+  ): Promise<void> {
+    return this.withLock(target.targetKey, () => removeDirectory(target, expected, signal, sandboxPolicy))
   }
 
   override async moveFile(

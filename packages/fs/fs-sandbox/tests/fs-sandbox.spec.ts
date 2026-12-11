@@ -23,7 +23,7 @@ import { createUnpublishedSession, MemorySessionDataService } from '@deepseek-ai
 import type { Session } from '@deepseek-ai/dsh-session-store'
 import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
-import type { SandboxMode } from '@deepseek-ai/dsh-sandbox'
+import type { SandboxExecutionPolicy, SandboxMode } from '@deepseek-ai/dsh-sandbox'
 import { SandboxedFileSystem } from '@deepseek-ai/dsh-fs-sandbox'
 import { assertWorkspaceOutsideTemp, outsideTempWorkspaceParent } from '../../../../scripts/snapshot-workspace-parent.ts'
 
@@ -102,6 +102,32 @@ describe('read-only', () => {
 
 describe('workspace-write containment', () => {
   beforeEach(() => boot('workspace-write'))
+
+  it('limits recursive deletion to descendants of the selected root, excluding the root and other grants', async () => {
+    const prefix = join(realpathSync.native(tmpdir()), 'dsh-recursive-sandbox-')
+    const tmp = await mkdtemp(prefix)
+    if (!tmp.startsWith(prefix) || parse(tmp).root === '') throw new Error('Unexpected test directory')
+    const policy: SandboxExecutionPolicy = { mode: 'workspace-write', workspaceRoot: workspace, additionalWritableRoots: [outside] }
+    const remove = async (path: string, selected: SandboxExecutionPolicy = policy) => {
+      const entry = await target(path)
+      const info = await fs.stat(entry)
+      if (info === undefined) throw new Error('Missing deletion test directory')
+      return fs.deleteDirectory(entry, { version: info.version }, undefined, selected)
+    }
+    try {
+      for (const path of [workspace, outside, tmp]) {
+        await writeFile(join(path, 'file'), 'keep')
+        await expect(remove(path)).rejects.toMatchObject({ code: 'FS_SANDBOX_DENIED' })
+        expect(await readFile(join(path, 'file'), 'utf8')).toBe('keep')
+      }
+      const child = join(workspace, 'nested')
+      await mkdir(child)
+      await writeFile(join(child, 'file'), 'remove')
+      await expect(remove(child, { ...policy, mode: 'read-only' })).rejects.toMatchObject({ code: 'FS_SANDBOX_DENIED' })
+      await expect(remove(child)).resolves.toBeUndefined()
+      expect(existsSync(child)).toBe(false)
+    } finally { await rm(tmp, { recursive: true, force: true }) }
+  })
 
   it('applies session grants to writes and edits until their plugin unloads', async ({ onTestFinished }) => {
     onTestFinished(() => ctx.fiber.dispose())

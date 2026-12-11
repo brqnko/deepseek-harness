@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-使用本包可预览 Session 文件系统允许读取的文件、监听变化，并按名称或路径搜索工作区。文件读取和监听可以指向工作区外的路径。目录浏览从工作区根出发；搜索、新建和删除文件限定在根内。`desktopFiles` 用原生桌面应用打开或定位经过校验的 Host 路径，并列出该文件已注册的关联应用。
+使用本包可预览 Session 文件系统允许读取的文件、监听变化，并按名称或路径搜索工作区。文件读取和监听可以指向工作区外的路径。目录浏览从工作区根出发；搜索、新建文件以及删除文件和目录限定在根内。`desktopFiles` 用原生桌面应用打开或定位经过校验的 Host 路径，并列出该文件已注册的关联应用。
 
 ## 目录
 
@@ -32,6 +32,8 @@ kind: "package-reference"
 | `stat(path)` | `WorkspaceFileStat { absolutePath, version, bytes? }` | 一个普通文件的身份、版本与大小，不含内容 |
 | `createFile(directory, name)` | 无响应正文 | 在已有目录中创建一个空文件，不替换已有条目 |
 | `deleteFile(path, expectedVersion)` | 无响应正文 | 在可写的活动 Session 中永久删除一个已检查版本的普通文件 |
+| `inspectDirectoryForDeletion(path)` | `{ version }` | 校验目录路径并获取用于删除的版本，不读取目录内容 |
+| `deleteDirectory(path, expectedVersion)` | 无响应正文 | 在可写的活动 Session 中永久删除已检查的目录及其当前内容 |
 | `read(path, { offset?, limit? })` | `WorkspaceFileText` = stat + `{ offset, text, lines, eof }` | UTF-8 文本文件的一个行窗口；`lines` 计行数，使单个空行与越过文件末尾的页可区分 |
 | `readBytes(path, { range?, baseFile? })` | `WorkspaceFileBytes` = stat + `{ offset, data, eof }` | 以 `Uint8Array` 返回完整文件或有界字节范围；可从另一个文件所在目录解析目标 |
 | `list(path)` | `WorkspaceDirectoryListing { path, entries, truncated }` | 一个目录的直接子项 |
@@ -39,6 +41,8 @@ kind: "package-reference"
 | `changes(path)` | `WorkspaceFileWatchFrame` 流 | 订阅就绪确认，随后为单个文件或目录直接子项的失效通知 |
 
 调用 `remote.workspaceFiles.deleteFile(sessionId, path, expectedVersion, signal)` 时，传入原始文件路径和 `stat` 返回的版本。Host 校验 Session 访问权限，要求其处于活动状态且策略允许写入，并验证所指定的路径和解析后的目标都位于当前工作区根目录下。路径末端是符号链接或目录，或文件版本不符时拒绝删除。如果客户端未收到确认，请先重新读取目录，再尝试删除。
+
+要删除目录，先调用 `inspectDirectoryForDeletion(sessionId, path, signal)`，请用户确认永久删除目录及其内容，再将原始路径和获取的版本传给 `deleteDirectory(sessionId, path, version, signal)`。两次调用均要求有权访问可写的活动 Session，并拒绝工作区根、根外路径、末端符号链接，以及根下会将路径重定向的祖先链接。删除操作会移除所选目录内的链接，但不会跟随它们。版本只对应所选目录，不涵盖整棵目录树；用户确认的是执行删除时目录中的内容。不支持删除目录的提供方返回 `workspace-file/delete-unsupported`。如果未能确认删除结果，部分内容可能已经移除；重试前请刷新并检查剩余内容。
 
 调用 `remote.workspaceFiles.createFile(sessionId, directory, name, signal)` 时，传入已有目录和一个有效的文件名。新建与删除校验相同的权限与范围，也允许直接在工作区根目录下新建。存在同名条目（包括符号链接）时返回 `workspace-file/already-exists`，不替换该条目。如果结果未确认，请重新读取目录。
 
@@ -94,7 +98,7 @@ Host 的 `ctx.desktopFiles.hostDesktop()` 返回桌面名称、文件管理器�
 
 ### 失败
 
-每种失败都是一个带类型化 details 的 `RemoteError` 代码，声明于 [`src/types.ts`](src/types.ts)：`workspace-file/not-found`、`workspace-file/outside-workspace`（目录列举或监听）、`workspace-file/watch-unsupported`（监听初始化失败）、`workspace-file/too-large`（带 `limit`，即适用的页、窗口或完整文件上限）、`workspace-file/not-text`、`workspace-file/not-regular-file`（`kind` 为 `directory`、`symlink` 或 `other`）以及 `workspace-file/not-directory`（`kind` 为 `file`、`symlink` 或 `other`）。调用方按代码分支，绝不按消息文本。
+每种失败都是一个带类型化 details 的 `RemoteError` 代码，声明于 [`src/types.ts`](src/types.ts)：`workspace-file/not-found`、`workspace-file/outside-workspace`（路径不允许列举、监听或修改）、`workspace-file/watch-unsupported`（监听初始化失败）、`workspace-file/too-large`（带 `limit`，即适用的页、窗口或完整文件上限）、`workspace-file/not-text`、`workspace-file/not-regular-file`（`kind` 为 `directory`、`symlink` 或 `other`）以及 `workspace-file/not-directory`（`kind` 为 `file`、`symlink` 或 `other`）。调用方按代码分支，绝不按消息文本。
 
 ### Client 文件资源
 
@@ -124,7 +128,7 @@ Host 的 `ctx.desktopFiles.hostDesktop()` 返回桌面名称、文件管理器�
 
 | 文件 | 职责 |
 |---|---|
-| [`src/index.ts`](src/index.ts) | `WorkspaceFiles`：`workspaceFiles` 服务与 Remote 命名空间、`Config`、四道关、切页器、`read`、`readBytes`、`stat`、`list`、`search` |
+| [`src/index.ts`](src/index.ts) | `WorkspaceFiles`：配置、读取、目录列举、搜索和受权限限制的修改 |
 | [`src/search.ts`](src/search.ts) | rg 参数、文件祖先推导、排序与有界搜索 |
 | [`src/changes.ts`](src/changes.ts) | `WorkspaceChangeFeed`：目标监听、匹配的 `fs/observed` 通知与每代流各自的队列 |
 | [`src/descent.ts`](src/descent.ts) | `workspaceDescent`：后端对目录的写法是否等于根的写法后接子项名称 |

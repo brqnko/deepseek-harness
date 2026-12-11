@@ -1,5 +1,5 @@
-/** File creation and deletion cross the Session lookup and Gateway over an isolated workspace. */
-import { lstat, mkdir, readFile, symlink, writeFile } from 'node:fs/promises'
+/** File and directory mutations cross the Session lookup and Gateway over an isolated workspace. */
+import { lstat, mkdir, readFile, rename, symlink, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import TypertGateway from '@deepseek-ai/dsh-api-gateway'
@@ -55,6 +55,24 @@ function request(path: string, expectedVersion: string, sessionId = harness.scop
 
 function remove(path: string, expectedVersion: string) {
   return rpc.call('/api', 'workspaceFiles/deleteFile', request(path, expectedVersion), signal())
+}
+
+function inspectDirectory(path: string, sessionId = harness.scope.sessionId, client = rpc) {
+  return client.call('/api', 'workspaceFiles/inspectDirectoryForDeletion', { args: { workspaceFileScopeId: sessionId, path } }, signal())
+}
+
+function removeDirectory(path: string, expectedVersion: string, sessionId = harness.scope.sessionId, client = rpc) {
+  return client.call('/api', 'workspaceFiles/deleteDirectory', request(path, expectedVersion, sessionId), signal())
+}
+
+async function inspectedDirectoryVersion(path: string): Promise<string> {
+  const result = await inspectDirectory(path)
+  if (!result.ok) throw new Error(`directory inspection failed: ${result.error.code} ${result.error.message}`)
+  const { value } = result
+  if (typeof value !== 'object' || value === null || !('version' in value) || typeof value.version !== 'string') {
+    throw new Error('directory inspection returned no version')
+  }
+  return value.version
 }
 
 function create(directory: string, name: string, sessionId = harness.scope.sessionId, client = rpc) {
@@ -192,7 +210,9 @@ it('refuses paths that leave the workspace by spelling or by resolving an ancest
 it('refuses writes in a stored Session and a live read-only Session even when the filesystem does not confine', async () => {
   const path = join(harness.workspace, 'notes.txt')
   await writeFile(path, 'retained')
+  await mkdir(join(harness.workspace, 'folder'))
   const { version } = await stat(path)
+  const directoryVersion = await inspectedDirectoryVersion('folder')
   const { ctx } = harness
   const session = ctx.sessions.get(harness.scope.sessionId)
   if (session === undefined) throw new Error('the fixture Session is missing')
@@ -206,6 +226,9 @@ it('refuses writes in a stored Session and a live read-only Session even when th
   expect(await create('.', 'not-created', cold)).toMatchObject({
     ok: false, error: { code: 'workspace-file/create-denied', details: { reason: 'inactive-session' } },
   })
+  const inactive = { ok: false, error: { code: 'workspace-file/delete-denied', details: { reason: 'inactive-session' } } }
+  expect(await inspectDirectory('folder', cold)).toMatchObject(inactive)
+  expect(await removeDirectory('folder', directoryVersion, cold)).toMatchObject(inactive)
   vi.spyOn(ctx.sandboxPolicy, 'resolve').mockReturnValue({ mode: 'read-only', workspaceRoot: harness.workspace })
   expect(await remove(path, version)).toMatchObject({
     ok: false, error: { code: 'workspace-file/delete-denied', details: { reason: 'read-only' } },
@@ -213,7 +236,11 @@ it('refuses writes in a stored Session and a live read-only Session even when th
   expect(await create('.', 'not-created')).toMatchObject({
     ok: false, error: { code: 'workspace-file/create-denied', details: { reason: 'read-only' } },
   })
+  const readOnly = { ok: false, error: { code: 'workspace-file/delete-denied', details: { reason: 'read-only' } } }
+  expect(await inspectDirectory('folder')).toMatchObject(readOnly)
+  expect(await removeDirectory('folder', directoryVersion)).toMatchObject(readOnly)
   expect(await readFile(path, 'utf8')).toBe('retained')
+  expect((await lstat(join(harness.workspace, 'folder'))).isDirectory()).toBe(true)
   await expect(lstat(join(harness.workspace, 'not-created'))).rejects.toMatchObject({ code: 'ENOENT' })
 })
 
@@ -237,7 +264,9 @@ it.each([
 
 it('denies mutations to a Peer granted inspection for the same Session', async () => {
   const path = join(harness.workspace, 'notes.txt')
+  const folder = join(harness.workspace, 'folder')
   await writeFile(path, 'retained')
+  await mkdir(folder)
   const { version } = await stat(path)
   const { ctx, scope } = harness
   ctx.remoteAccess.registerPolicy('workspace-files-test-reader', {
@@ -254,8 +283,145 @@ it('denies mutations to a Peer granted inspection for the same Session', async (
     .toMatchObject({ ok: false, error: { code: 'remote-access/denied' } })
   expect(await create('.', 'not-created', scope.sessionId, reader))
     .toMatchObject({ ok: false, error: { code: 'remote-access/denied' } })
+  expect(await inspectDirectory(folder, scope.sessionId, reader))
+    .toMatchObject({ ok: false, error: { code: 'remote-access/denied' } })
+  expect(await removeDirectory(folder, version, scope.sessionId, reader))
+    .toMatchObject({ ok: false, error: { code: 'remote-access/denied' } })
   expect(await readFile(path, 'utf8')).toBe('retained')
+  expect((await lstat(folder)).isDirectory()).toBe(true)
   await expect(lstat(join(harness.workspace, 'not-created'))).rejects.toMatchObject({ code: 'ENOENT' })
+})
+
+it('deletes a folder with current nested contents without following links inside it', async () => {
+  const folder = join(harness.workspace, 'folder')
+  const nested = join(folder, 'nested')
+  const file = join(nested, 'notes.txt')
+  const kept = join(harness.outside, 'retained.txt')
+  await mkdir(nested, { recursive: true })
+  await writeFile(file, 'original')
+  await writeFile(kept, 'retained')
+  await symlink(harness.outside, join(nested, 'outside'), process.platform === 'win32' ? 'junction' : 'dir')
+  const version = await inspectedDirectoryVersion('folder')
+
+  await writeFile(file, 'changed after inspection')
+  expect(await removeDirectory('folder', version)).toMatchObject({ ok: true })
+  await expect(lstat(folder)).rejects.toMatchObject({ code: 'ENOENT' })
+  expect(await readFile(kept, 'utf8')).toBe('retained')
+})
+
+it('refuses the workspace root, a final link and ancestors that redirect to another directory', async () => {
+  const { workspace, outside } = harness
+  const parent = join(workspace, 'parent')
+  const child = join(parent, 'child')
+  await mkdir(child, { recursive: true })
+  await mkdir(join(outside, 'child'))
+  await writeFile(join(child, 'keep'), 'workspace content')
+  await writeFile(join(outside, 'child', 'keep'), 'outside content')
+  const linkType = process.platform === 'win32' ? 'junction' : 'dir'
+  await symlink(parent, join(workspace, 'inside-link'), linkType)
+  await symlink(outside, join(workspace, 'outside-link'), linkType)
+  const version = await inspectedDirectoryVersion(child)
+
+  for (const path of ['.', workspace, outside, '../outside', 'inside-link/child', 'outside-link/child']) {
+    const refusal = { ok: false, error: { code: 'workspace-file/outside-workspace' } }
+    expect(await inspectDirectory(path)).toMatchObject(refusal)
+    expect(await removeDirectory(path, version)).toMatchObject(refusal)
+  }
+  const notDirectory = { ok: false, error: { code: 'workspace-file/not-directory', details: { kind: 'symlink' } } }
+  expect(await inspectDirectory('inside-link/')).toMatchObject(notDirectory)
+  expect(await removeDirectory('inside-link/', version)).toMatchObject(notDirectory)
+  expect(await readFile(join(child, 'keep'), 'utf8')).toBe('workspace content')
+  expect(await readFile(join(outside, 'child', 'keep'), 'utf8')).toBe('outside content')
+})
+
+it('allows the workspace root alias without treating a link below it as a root alias', async () => {
+  const { ctx, workspace, outside } = harness
+  const alias = join(outside, 'workspace-alias')
+  const linkType = process.platform === 'win32' ? 'junction' : 'dir'
+  await mkdir(join(workspace, 'parent', 'child'), { recursive: true })
+  await symlink(workspace, alias, linkType)
+  await symlink(join(workspace, 'parent'), join(workspace, 'link'), linkType)
+  vi.spyOn(ctx.sandboxPolicy, 'resolve').mockReturnValue({ mode: 'workspace-write', workspaceRoot: alias })
+
+  const folder = join(alias, 'parent', 'child')
+  const version = await inspectedDirectoryVersion(folder)
+  expect(await removeDirectory(join(alias, 'link', 'child'), version)).toMatchObject({ ok: false, error: { code: 'workspace-file/outside-workspace' } })
+  expect(await removeDirectory(folder, version)).toMatchObject({ ok: true })
+  await expect(lstat(join(workspace, 'parent', 'child'))).rejects.toMatchObject({ code: 'ENOENT' })
+  expect((await lstat(alias)).isSymbolicLink()).toBe(true)
+})
+
+it('refuses a workspace alias redirected after the Host checked the selection', async () => {
+  const { ctx, workspace, outside } = harness
+  const alias = join(outside, 'workspace-alias')
+  const alternate = join(outside, 'alternate')
+  const linkType = process.platform === 'win32' ? 'junction' : 'dir'
+  await mkdir(join(workspace, 'folder'))
+  await mkdir(join(alternate, 'folder'), { recursive: true })
+  await symlink(workspace, alias, linkType)
+  vi.spyOn(ctx.sandboxPolicy, 'resolve').mockReturnValue({ mode: 'workspace-write', workspaceRoot: alias })
+  const folder = join(alias, 'folder')
+  const version = await inspectedDirectoryVersion(folder)
+  const deleteDirectory = ctx.fs.deleteDirectory.bind(ctx.fs)
+  vi.spyOn(ctx.fs, 'deleteDirectory').mockImplementationOnce(async (...args) => {
+    await rename(alias, join(outside, 'parked-alias'))
+    await symlink(alternate, alias, linkType)
+    return deleteDirectory(...args)
+  })
+
+  expect(await removeDirectory(folder, version)).toMatchObject({ ok: false, error: { code: 'workspace-file/stale-version' } })
+  expect((await lstat(join(workspace, 'folder'))).isDirectory()).toBe(true)
+  expect((await lstat(join(alternate, 'folder'))).isDirectory()).toBe(true)
+})
+
+it('keeps a replacement folder at the same path when the inspected version is stale', async () => {
+  const folder = join(harness.workspace, 'folder')
+  const old = join(harness.workspace, 'old-folder')
+  await mkdir(folder)
+  await writeFile(join(folder, 'notes.txt'), 'old content')
+  const version = await inspectedDirectoryVersion('folder')
+  await rename(folder, old)
+  await mkdir(folder)
+  await writeFile(join(folder, 'notes.txt'), 'replacement content')
+
+  expect(await removeDirectory('folder', version)).toMatchObject({ ok: false, error: { code: 'workspace-file/stale-version' } })
+  expect(await readFile(join(folder, 'notes.txt'), 'utf8')).toBe('replacement content')
+  expect(await readFile(join(old, 'notes.txt'), 'utf8')).toBe('old content')
+})
+
+it('reports a partially removed directory as unconfirmed and hides provider diagnostics', async () => {
+  const folder = join(harness.workspace, 'folder')
+  const removed = join(folder, 'removed.txt')
+  const remaining = join(folder, 'remaining.txt')
+  await mkdir(folder)
+  await writeFile(removed, 'removed')
+  await writeFile(remaining, 'remaining')
+  const version = await inspectedDirectoryVersion(folder)
+  vi.spyOn(harness.ctx.fs, 'deleteDirectory').mockImplementationOnce(async () => {
+    await unlink(removed)
+    throw Object.assign(new Error('provider diagnostic'), { code: 'FS_DELETE_OUTCOME_UNKNOWN' })
+  })
+
+  const result = await removeDirectory(folder, version)
+  expect(result).toMatchObject({ ok: false, error: { code: 'workspace-file/delete-failed', details: { path: folder } } })
+  expect(JSON.stringify(result)).not.toContain('provider diagnostic')
+  await expect(lstat(removed)).rejects.toMatchObject({ code: 'ENOENT' })
+  expect(await readFile(remaining, 'utf8')).toBe('remaining')
+})
+
+it.each([
+  ['FS_NOT_DIRECTORY', 'workspace-file/stale-version'],
+  ['FS_STALE_VERSION', 'workspace-file/stale-version'],
+  ['FS_SANDBOX_DENIED', 'workspace-file/delete-denied'],
+  ['FS_OPERATION_UNSUPPORTED', 'workspace-file/delete-unsupported'],
+  ['FS_ABORTED', 'gateway/cancelled'],
+])('reports rejected directory deletion (%s) as %s', async (code, remoteCode) => {
+  const folder = join(harness.workspace, 'folder')
+  await mkdir(folder)
+  const version = await inspectedDirectoryVersion(folder)
+  vi.spyOn(harness.ctx.fs, 'deleteDirectory').mockRejectedValueOnce(Object.assign(new Error('provider diagnostic'), { code }))
+  expect(await removeDirectory(folder, version)).toMatchObject({ ok: false, error: { code: remoteCode } })
+  expect((await lstat(folder)).isDirectory()).toBe(true)
 })
 
 it.each(['workspace-write', 'danger-full-access'] as const)('limits the provider policy to the selected workspace under %s', async (mode) => {
@@ -263,13 +429,19 @@ it.each(['workspace-write', 'danger-full-access'] as const)('limits the provider
   vi.spyOn(ctx.sandboxPolicy, 'resolve').mockReturnValue({ mode, workspaceRoot: workspace, additionalWritableRoots: [outside] })
   const writes = vi.spyOn(ctx.fs, 'writeText')
   const deletions = vi.spyOn(ctx.fs, 'deleteFile')
+  const directoryDeletions = vi.spyOn(ctx.fs, 'deleteDirectory')
   const root = ctx.fs.processPath(await ctx.fs.resolve(workspace))
 
   expect(await create('.', 'note.txt')).toMatchObject({ ok: true })
   const { version } = await stat('note.txt')
   expect(await remove('note.txt', version)).toMatchObject({ ok: true })
+  await mkdir(join(workspace, 'folder'))
+  const directoryVersion = await inspectedDirectoryVersion('folder')
+  expect(await removeDirectory(outside, directoryVersion)).toMatchObject({ ok: false, error: { code: 'workspace-file/outside-workspace' } })
+  expect(await removeDirectory('folder', directoryVersion)).toMatchObject({ ok: true })
 
   const expected = { mode: 'workspace-write', workspaceRoot: root, sessionId: scope.sessionId }
   expect(writes.mock.calls[0]?.[4]).toEqual(expected)
   expect(deletions.mock.calls[0]?.[3]).toEqual(expected)
+  expect(directoryDeletions.mock.calls[0]?.[3]).toEqual(expected)
 })

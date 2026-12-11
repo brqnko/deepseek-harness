@@ -115,6 +115,21 @@ export class SshFileSystem extends FileSystem {
     return this.call('fs.delete', { target, expected, policy }, deleteResultSchema, signal)
   }
 
+  override async deleteDirectory(
+    target: FsTarget, expected: { version: FsVersion }, signal?: AbortSignal, sandboxPolicy?: SandboxExecutionPolicy,
+  ): Promise<void> {
+    if (signal?.aborted) throw new FsError('Directory deletion aborted', 'FS_ABORTED')
+    const policy = sandboxPolicy ?? this.ctx.sandboxPolicy.resolve()
+    try {
+      await this.ctx.ssh.request('fs.deleteDirectory', { target, expected, policy }, z.null(), signal)
+    } catch (error) {
+      throw this.remoteFsError(error) ?? new FsError(
+        `cannot confirm deletion of "${target.displayPath}": some or all entries may have been removed; inspect the directory before retrying`,
+        'FS_DELETE_OUTCOME_UNKNOWN', { cause: error },
+      )
+    }
+  }
+
   override async moveFile(
     source: FsTarget, destination: FsTarget, options: Parameters<FileSystem['moveFile']>[2],
     signal?: AbortSignal, sandboxPolicy?: SandboxExecutionPolicy,
@@ -123,11 +138,17 @@ export class SshFileSystem extends FileSystem {
     return await this.call('fs.move', { source, destination, options, policy }, moveResultSchema, signal) as FsMoveOutcome
   }
 
+  private remoteFsError(error: unknown): FsError | undefined {
+    if (error instanceof RemoteOperationError && error.code !== undefined && errorCodes.has(error.code)) {
+      return new FsError(error.message, error.code as FsErrorCode, { cause: error })
+    }
+    return undefined
+  }
+
   private async call<T>(method: string, params: unknown, schema: z.ZodType<T>, signal?: AbortSignal): Promise<T> {
     try { return await this.ctx.ssh.request(method, params, schema, signal) } catch (error) {
-      if (error instanceof RemoteOperationError && error.code !== undefined && errorCodes.has(error.code)) {
-        throw new FsError(error.message, error.code as FsErrorCode, { cause: error })
-      }
+      const remoteError = this.remoteFsError(error)
+      if (remoteError !== undefined) throw remoteError
       throw new FsError(error instanceof Error ? error.message : String(error), signal?.aborted ? 'FS_ABORTED' : 'FS_IO_ERROR', { cause: error })
     }
   }

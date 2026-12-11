@@ -207,7 +207,7 @@ describe.each(['MacIntel', 'Win32', 'Linux x86_64'])('web context menus on %s', 
     await folder.click({ button: 'right' })
     await menu.getByRole('menuitem', { name: 'Copy folder path', exact: true }).waitFor()
     expect(await menuLabels(menu)).toEqual(expect.arrayContaining([
-      'Show in folder', 'Copy folder path', 'Copy relative path', 'Copy folder name', 'New file',
+      'Show in folder', 'Copy folder path', 'Copy relative path', 'Copy folder name', 'New file', 'Delete folder',
     ]))
     expect(await folder.getAttribute('aria-expanded')).toBe('false')
     await menu.getByRole('menuitem', { name: 'Copy folder path', exact: true }).click()

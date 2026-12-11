@@ -2389,6 +2389,13 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         returns: 'the bounded LF-normalized removed text, or null when no basis is available.',
       },
       {
+        signature: 'deleteDirectory( target: FsTarget, expected: { version: FsVersion }, signal?: AbortSignal, sandboxPolicy?: SandboxExecutionPolicy, ): Promise<void>',
+        description: 'Permanently remove a real directory and its contents. The provider refuses the filesystem root and does not traverse contained symbolic links.',
+        parameters: [{ name: 'target', description: 'the resolved directory; the selected path must not itself be a symlink.' }, { name: 'expected', description: 'mandatory version of the directory entry, not a snapshot of its subtree.' }, { name: 'signal', description: 'cancels before the first removal; omitted means no cancellation request.' }, { name: 'sandboxPolicy', description: 'optional per-call confinement; omission uses the provider\'s default.' }],
+        returns: 'completion after removal of the directory and all its descendants.',
+        throws: ['FS_STALE_VERSION if the target is missing or changed, FS_NOT_DIRECTORY for a non-directory, or FS_OPERATION_UNSUPPORTED without provider support. FS_DELETE_OUTCOME_UNKNOWN means the caller must inspect the filesystem before retrying: some or all entries may have been removed, with no rollback.'],
+      },
+      {
         signature: 'abstract moveFile( source: FsTarget, destination: FsTarget, options: { hunks?: readonly PatchHunk[] expectedSource?: { version: FsVersion } expectedDestination?: FsWriteIntent }, signal?: AbortSignal, sandboxPolicy?: SandboxExecutionPolicy, ): Promise<FsMoveOutcome>',
         description: 'Publish the source text, optionally patched, at the destination, then remove the source. Both targets stay locked in canonical order. Identical targets report `FS_SAME_TARGET`; the source guard follows `patchText` and the destination guard follows `writeText`. The two effects are separate: a published destination with a retained source is a final outcome reported through `sourceDeleted: false`.',
         parameters: [{ name: 'source', description: 'the resolved regular source; its line-ending style and mode carry over.' }, { name: 'destination', description: 'the resolved destination within the same provider.' }, { name: 'options', description: 'optional hunks and the source/destination guards; an omitted guard is unconditional.' }, { name: 'signal', description: 'checked before destination staging; the commit then completes both effects.' }, { name: 'sandboxPolicy', description: 'the per-call mode and workspace root both paths run under; a sandboxing backend fences them, the bare backend ignores it. Omit to leave the backend its own default.' }],
@@ -6193,8 +6200,8 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
   },
   {
     key: 'workspaceFiles',
-    summary: 'Host file reads, directory observations, and single-file mutations over the composed filesystem.',
-    description: 'Host file reads, directory observations, and single-file mutations over the composed filesystem.',
+    summary: 'Host file reads, directory observations, and workspace mutations over the composed filesystem.',
+    description: 'Host file reads, directory observations, and workspace mutations over the composed filesystem.',
     methods: [
       {
         signature: 'scopeOf(sessionId: SessionId, signal?: AbortSignal): Promise<WorkspaceFileScope | undefined>',
@@ -6231,6 +6238,19 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         description: 'Permanently remove the inspected version of one regular file. The path as named and its resolved target must both be inside the live Session\'s current workspace. A final symlink is not a regular file, even if its referent is.',
         parameters: [{ name: 'workspaceFileScope', description: 'Session identity resolved by the Gateway.' }, { name: 'path', description: 'the original absolute row path or a path relative to the workspace, without parent traversal.' }, { name: 'expectedVersion', description: 'freshness token obtained from {@link stat} for the file to remove.' }, { name: 'signal', description: 'caller cancellation; refresh the directory to verify the outcome if confirmation is lost.' }],
         throws: ['RemoteError when the Session is inactive or read-only, the path is invalid, outside, absent or not a regular file, the version is stale, or the provider cannot confirm the removal.'],
+      },
+      {
+        signature: '@Remote async inspectDirectoryForDeletion( workspaceFileScope: WorkspaceFileScope, path: string, signal: AbortSignal, ): Promise<{ version: string }>',
+        description: 'Inspect a directory that the live Session may select for deletion, without reading its contents.',
+        parameters: [{ name: 'workspaceFileScope', description: 'Session identity authorized by the Gateway.' }, { name: 'path', description: 'original absolute or workspace-relative directory path without parent traversal.' }, { name: 'signal', description: 'caller cancellation.' }],
+        returns: 'the selected directory\'s freshness token, not a revision of its descendants.',
+        throws: ['RemoteError when the Session is inactive or read-only, or the path is invalid, absent, not a directory, is the workspace root, or redirects below that root.'],
+      },
+      {
+        signature: '@Remote async deleteDirectory(workspaceFileScope: WorkspaceFileScope, path: string, expectedVersion: string, signal: AbortSignal): Promise<void>',
+        description: 'Permanently remove a selected directory and its current contents, without following links inside it. The workspace root and any selection redirected below the root are refused.',
+        parameters: [{ name: 'workspaceFileScope', description: 'Session identity authorized by the Gateway.' }, { name: 'path', description: 'the same path passed to {@link inspectDirectoryForDeletion}.' }, { name: 'expectedVersion', description: 'the selected directory\'s token from that inspection.' }, { name: 'signal', description: 'caller cancellation; if the outcome is not confirmed, reload and review what remains.' }],
+        throws: ['RemoteError on denied, missing, stale, unsupported or unconfirmed deletion. An unconfirmed operation may have removed part of the directory\'s contents and does not roll back.'],
       },
       {
         signature: '@Remote async list(workspaceFileScope: WorkspaceFileScope, path: string, signal: AbortSignal): Promise<WorkspaceDirectoryListing>',

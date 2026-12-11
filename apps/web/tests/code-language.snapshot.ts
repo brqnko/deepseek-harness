@@ -52,6 +52,9 @@ it('replays highlighted Python stubs, PowerShell and CSV reads with their docume
     }
     if (MODE === 'record') await recordFixture(scaffold, sessionId, FIXTURE)
 
+    const folderPath = join(cwd, 'keep-folder')
+    await mkdir(folderPath)
+    await writeFile(join(folderPath, 'keep.txt'), 'keep\n')
     await expandTurnProcesses(page)
     await page.locator('[data-sidebar-right-expand]').click()
     await page.locator('[data-sidebar-right-guide-entry="files"]').click()
@@ -68,6 +71,12 @@ it('replays highlighted Python stubs, PowerShell and CSV reads with their docume
     await confirmation.getByText(join(cwd, 'sample.pyi'), { exact: true }).waitFor()
     await confirmation.getByRole('button', { name: 'Cancel', exact: true }).click()
     expect(await readFile(join(cwd, 'sample.pyi'), 'utf8')).toBe(FILES[0].text)
+    await page.getByRole('button', { name: 'More actions for keep-folder', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'Delete folder', exact: true }).click()
+    const folderDelete = page.getByRole('dialog', { name: 'Delete this folder?', exact: true })
+    await folderDelete.getByText(folderPath, { exact: true }).waitFor()
+    await folderDelete.getByRole('button', { name: 'Cancel', exact: true }).click()
+    expect(await readFile(join(folderPath, 'keep.txt'), 'utf8')).toBe('keep\n')
     const toggle = page.locator('[data-files-navigator-toggle]:visible')
     const preview = page.locator('[data-textpreview-url]')
     const snapshots: string[] = []

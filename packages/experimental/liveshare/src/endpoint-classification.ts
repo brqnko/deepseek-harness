@@ -165,7 +165,9 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'workspace/unpinSession': 'owner-only', // owner unpins a Session
   'workspaceFiles/changes': 'owner-only', // owner Workspace file access
   'workspaceFiles/createFile': 'owner-only', // owner creates a file in the Session workspace
+  'workspaceFiles/deleteDirectory': 'owner-only', // owner deletes a directory in the Session workspace
   'workspaceFiles/deleteFile': 'owner-only', // owner deletes a file in the Session workspace
+  'workspaceFiles/inspectDirectoryForDeletion': 'owner-only', // owner checks a directory before deletion
   'workspaceFiles/list': 'owner-only', // owner Workspace file access'
   'workspaceFiles/read': 'owner-only', // absolute paths reach files outside the Workspace, so no share offers it
   'workspaceFiles/readBytes': 'owner-only', // absolute paths reach files outside the Workspace, so no share offers it

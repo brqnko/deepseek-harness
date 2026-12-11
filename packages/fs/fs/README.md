@@ -37,6 +37,8 @@ Through `ctx.fs`, resolve paths, read text or bounded bytes, list direct childre
 
 `watch(target, changed, signal)` reports invalidations for one file or a directory's direct entries. It resolves once observation is ready with an asynchronous close function that the caller must await. The signal cancels initialization; unsupported providers reject without polling.
 
+`deleteDirectory` permanently removes a real directory and its contents without traversing contained symlinks. It requires the directory's observed version, which does not describe the entire subtree. Providers without this operation return `FS_OPERATION_UNSUPPORTED`. If the provider reports `FS_DELETE_OUTCOME_UNKNOWN`, inspect the directory before retrying: deletion may be partial, and the provider does not roll it back.
+
 -----
 
 <a id="understand-the-implementation"></a>
@@ -122,7 +124,7 @@ These limits define when the contract is a poor fit or needs special operational
 - Literal edits, patches, and moves require UTF-8 text; deletion also accepts binary regular files and returns `before: null` for them.
 - **A byte write carries no diff basis.** `writeBytes` reports only the operation and the produced version, so a consumer that needs the previous content reads it first. A backend that cannot store arbitrary bytes keeps the base rejection instead of degrading the write.
 - Moves are two effects, not a transaction: `sourceDeleted: false` means the destination is published and the source remains.
-- Resolved targets follow symlinks; callers that reject symlink sources use `lstat` before `resolve`. Copying and recursive directory operations are outside this API.
+- Resolved targets follow symlinks; callers that reject symlink sources use `lstat` before `resolve`. Copying is outside this API.
 - **No I/O deadline** — the seam arms no timeout; cancellation is a best-effort optional `AbortSignal` per primitive ([fs family stance](../README.md)).
 - **Resolve-then-operate costs a remote backend two round-trips per tool call** — folding or caching resolution is left to such a backend.
 

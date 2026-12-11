@@ -25,7 +25,7 @@ English | [中文](README.zh.md)
 <a id="use-this-package"></a>
 ## Use this package
 
-The fence covers `writeText`, `writeBytes`, `editText`, `patchText`, `deleteFile`, and `moveFile`. A move checks both source and destination before either effect, so a denied path leaves both files untouched.
+The fence covers all mutations. A move checks both source and destination before either effect, so a denied path leaves both files untouched.
 
 Mount this backend instead of `fs-local` when the model's file writes and edits must be confined by the session's sandbox mode, while reads stay unconfined. The fence applies per call: the tool layer resolves the calling session's mode and workspace root into the same policy the bash runner receives, so the filesystem and shell families never confine to different roots.
 
@@ -46,6 +46,8 @@ The backend's config is unchanged from the local backend's (`cwd` resolution def
 ### How the fence behaves
 
 The effective mode comes from the calling session's override or escalation grant, falling back to the deployment default when neither is in force. `read-only` denies every mutation with the structured `FS_SANDBOX_DENIED`. `workspace-write` allows a mutation only when the target canonicalizes under the workspace root, an explicit additional writable root, or a platform temp area (`/tmp`, `os.tmpdir()`) — the same writable set the Seatbelt profile grants. `danger-full-access` delegates unfenced.
+
+Recursive deletion in `workspace-write` is narrower: it accepts strict descendants of the selected physical workspace root, not the root itself, additional writable roots, or temporary grants. If the selected path now resolves to a different target, deletion stops rather than using the new target.
 
 ### Observable success and failures
 
@@ -74,7 +76,7 @@ The fence is a policy check in trusted code over a model-controlled path — not
 
 ### How a mutation is fenced
 
-Each mutation resolves the per-call policy (`danger-full-access` returns the caller's target untouched; `read-only` throws `FS_SANDBOX_DENIED`), then for `workspace-write` re-canonicalizes the target immediately and requires containment under one of the writable roots derived from the single `writableRoots` function — the same set the Seatbelt profile grants, so the fs fence and the bash runner cannot drift. The fresh target is the one mutated, so a symlink ancestor swapped since the tool resolved it is caught.
+Single-file mutations and moves use `writableRoots`, the same function that supplies the Seatbelt profile's writable directories. They operate on a freshly resolved target. For recursive deletion, the local provider instead checks the selected workspace root and exact target under its deletion lock.
 
 ### Threat model
 

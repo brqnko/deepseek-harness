@@ -19,7 +19,7 @@ const translate = makeTranslate(en)
 
 const seats = {
   t: translate,
-  renderFactorySlot: unused,
+  renderFactorySlot: () => null,
   useSessions: unused,
   useSessionStatus: unused,
   useSessionRetainInfo: unused,

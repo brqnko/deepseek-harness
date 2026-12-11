@@ -114,6 +114,31 @@ it('uses the latest close callback and retains a modal whose owner declines dism
   expect(screen.getByRole('dialog')).toBeTruthy()
 })
 
+it('keeps focus in a modal while its dismissal and focused control are disabled', () => {
+  const onClose = vi.fn()
+  const modal = (pending: boolean) => <Modal open title="Confirm" closeLabel="Close" onClose={onClose}
+    dismissDisabled={pending} footer={<button data-modal-autofocus disabled={pending}>Confirm</button>} />
+  const view = render(modal(false))
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Confirm' }))
+  view.rerender(modal(true))
+  const dialog = screen.getByRole('dialog')
+  const close = screen.getByRole<HTMLButtonElement>('button', { name: 'Close' })
+  expect(close.disabled).toBe(true)
+  expect(document.activeElement).toBe(dialog)
+  fireEvent.click(close)
+  fireEvent.click(dialog.previousElementSibling!)
+  escape()
+  closeTopModal(document)
+  expect(onClose).not.toHaveBeenCalled()
+
+  view.rerender(modal(false))
+  expect(close.disabled).toBe(false)
+  fireEvent.keyDown(dialog, { key: 'Tab' })
+  expect(document.activeElement).toBe(close)
+  fireEvent.click(close)
+  expect(onClose).toHaveBeenCalledOnce()
+})
+
 it('closes one layer per Escape, honors local menus and IME, and restores the real opener', () => {
   expect(isBehindModal(null)).toBe(false)
   render(<Nested />)

@@ -66,6 +66,8 @@ export interface Placement {
   refreshShortcut?: SidebarRightTabInfo['tab']['refreshShortcut']
   /** The session's working directory as `useSessions` reports it; `null` for a session without one. */
   cwd: string | null
+  canDelete?: boolean
+  canCreate?: boolean
   /** The navigation parameters the open gave the tab, which a directory link fills with its folder. */
   params?: SidebarRightTabParams
 }
@@ -169,6 +171,7 @@ function harness(placement: Placement, controller: AbortController, book: Worksp
     renderSlot: () => null,
     openMenu,
     useContextMenu: contextMenuHook(openMenu),
+    useAccess: (action: string) => action === 'workspaceFiles/createFile' ? placement.canCreate === true : placement.canDelete === true,
     renderFactorySlot: (name: string, input: object) => name === 'sidebar.files.tree' ? <TreeFixture {...input as FileTreeInput} t={t} /> : null,
     sessionId: SESSION,
     useSessions: <S,>(sel: (s: SessionListState) => S) => sel(sessionsAt(placement.cwd)),
@@ -248,7 +251,6 @@ const unusedFactoryProps = {
   useFactorySlot: unusedFrameworkProp,
   useSession: unusedFrameworkProp,
   useProjection: unusedFrameworkProp,
-  useAccess: unusedFrameworkProp,
   useSessionStatus: unusedFrameworkProp,
   useSessionRetainInfo: unusedFrameworkProp,
   useSessionAccess: unusedFrameworkProp,

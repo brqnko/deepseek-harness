@@ -20,6 +20,7 @@
   - button "New tab"
   - button "Split" [disabled]
 - text: {{cwd}}/workspace
+- button "Workspace file actions"
 - button "Reload"
 - button "Search files" [expanded]
 - complementary "Workspace files":

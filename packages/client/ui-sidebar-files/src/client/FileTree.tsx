@@ -12,7 +12,7 @@ import { memo, useMemo } from 'react'
 import type { ReactNode } from 'react'
 import clsx from 'clsx'
 import type { FactoryComponentPropsOf } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { ContextMenuTriggerProps } from '@deepseek-ai/dsh-client-ui-context-menu/client'
+import type { ContextMenuTarget, ContextMenuTriggerProps } from '@deepseek-ai/dsh-client-ui-context-menu/client'
 import { FileTypeIcon, classifyFileType, IconFolderCloseRegular, IconFolderOpenRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {} from './locales.ts'
 import { matchRanges } from './search-tree.ts'
@@ -103,12 +103,19 @@ export interface FileTreeInput {
    */
   readonly canOpen?: ((entry: TreeEntry) => boolean) | undefined
   /**
-   * Context menu handlers for a directory row or an openable file row's main button.
+   * Context menu handlers for a directory or file row, even without a viewer.
    * @param entry - the caller's entry, or the directory the tree added.
    * @param kind - the kind the tree resolved for the row.
-   * @returns the handlers spread onto the row's button.
+   * @returns the handlers spread onto the row's main control or filename.
    */
   readonly rowTriggerProps?: ((entry: TreeEntry, kind: 'file' | 'directory') => ContextMenuTriggerProps) | undefined
+  /**
+   * Provide an explicit More button for eligible rows.
+   * @param entry - the row's data.
+   * @param kind - the row's resolved kind.
+   * @returns the captured menu target, or undefined to omit the button.
+   */
+  readonly rowMenuTarget?: ((entry: TreeEntry, kind: 'file' | 'directory') => ContextMenuTarget | undefined) | undefined
 }
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
@@ -198,6 +205,7 @@ interface TreeContext {
   readonly expanded: ReadonlySet<string>
   readonly input: FileTreeInput
   readonly t: FactoryComponentPropsOf<'sidebar.files.tree'>['t']
+  readonly renderFactorySlot: FactoryComponentPropsOf<'sidebar.files.tree'>['renderFactorySlot']
   readonly Accessory: ReturnType<FactoryComponentPropsOf<'sidebar.files.tree'>['useFactorySlot']>
 }
 
@@ -236,6 +244,7 @@ function Entry({ node, tree }: { node: TreeNode; tree: TreeContext }): ReactNode
             {label}
           </button>
           <div className={css.accessory}><Accessory entry={entry} /></div>
+          <RowMenu entry={entry} kind={kind} tree={tree} />
         </div>
         {expanded && <ul className={css.level}><Level path={entry.path} tree={tree} /></ul>}
       </li>
@@ -254,6 +263,7 @@ function Entry({ node, tree }: { node: TreeNode; tree: TreeContext }): ReactNode
             {label}
           </button>
           <div className={css.accessory}><Accessory entry={entry} /></div>
+          <RowMenu entry={entry} kind={kind} tree={tree} />
         </div>
       </li>
     )
@@ -263,14 +273,24 @@ function Entry({ node, tree }: { node: TreeNode; tree: TreeContext }): ReactNode
   return (
     <li className={css.item} data-files-entry={kind} data-files-path={entry.path}>
       <div className={clsx(css.row, css.inactive)}>
-        <span className={clsx(css.action, hidden, css.other)} aria-disabled="true" title={tree.t(file ? 'entry.noViewer' : 'entry.other')}>
+        <span className={clsx(css.action, hidden, css.other)} aria-disabled="true" title={tree.t(file ? 'entry.noViewer' : 'entry.other')}
+          {...(file ? input.rowTriggerProps?.(entry, 'file') : undefined)}>
           {file && <FileTypeIcon kind={classifyFileType(entry.name)} size={16} className={css.fileIcon} />}
           {label}
         </span>
         <div className={css.accessory}><Accessory entry={entry} /></div>
+        {file && <RowMenu entry={entry} kind={kind} tree={tree} />}
       </div>
     </li>
   )
+}
+
+function RowMenu({ entry, kind, tree }: { entry: TreeEntry; kind: 'file' | 'directory'; tree: TreeContext }): ReactNode {
+  const target = tree.input.rowMenuTarget?.(entry, kind)
+  if (target === undefined) return null
+  return <div className={css.rowMenu}>{tree.renderFactorySlot('contextMenu.button', {
+    target, size: 'row', label: tree.t('entry.actions', { name: entry.name }),
+  })}</div>
 }
 
 /** No entries, shared so that an empty level orders nothing. */
@@ -306,11 +326,11 @@ function Level({ path, tree }: { path: string; tree: TreeContext }): ReactNode {
  * @param props - the caller's entries, expansion, states, callbacks, and framework seats.
  * @returns the root level's list.
  */
-function FileTreeView({ t, useFactorySlot, ...input }: FactoryComponentPropsOf<'sidebar.files.tree'>): ReactNode {
+function FileTreeView({ t, useFactorySlot, renderFactorySlot, ...input }: FactoryComponentPropsOf<'sidebar.files.tree'>): ReactNode {
   const Accessory = useFactorySlot('accessory', EmptyAccessory)
   const levels = useMemo(() => levelsOf(input.entries, input.root), [input.entries, input.root])
   const expanded = useMemo(() => new Set(input.expanded), [input.expanded])
-  const tree: TreeContext = { levels, expanded, input, t, Accessory }
+  const tree: TreeContext = { levels, expanded, input, t, Accessory, renderFactorySlot }
   return <ul className={css.level}><Level path={input.root} tree={tree} /></ul>
 }
 

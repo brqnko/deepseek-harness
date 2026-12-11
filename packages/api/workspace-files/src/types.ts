@@ -10,6 +10,11 @@
  *   same path.
  * - `list` speaks workspace paths — the same syntax its `path` argument accepts —
  *   because its consumer is a tree rooted at the workspace root.
+ * - `deleteFile` takes the file's original absolute or workspace-relative path
+ *   and a version from `stat`; both the requested path and the resolved target
+ *   must be inside the workspace.
+ * - `createFile` takes an absolute or workspace-relative directory inside the
+ *   workspace and a portable file name.
  * - `search` reports `/`-joined workspace-relative paths, and its query and
  *   exclusions use the same relative syntax, because its consumer is the same
  *   workspace tree.
@@ -204,24 +209,42 @@ export type WorkspaceFileWatchFrame =
   | { readonly kind: 'ready' }
   | { readonly kind: 'change'; readonly change: WorkspaceFileChange }
 
+interface WorkspaceFileMutationDenial {
+  readonly path: string
+  readonly reason: 'inactive-session' | 'read-only' | 'filesystem-permission'
+}
+
 declare module '@deepseek-ai/dsh-typert-protocol' {
   interface RemoteErrorDetailsMap {
     /** Search cannot run: missing subprocess, launch/execution failure, or configured timeout. */
     'workspace-file/search-failed': Record<string, never>
     /** The filesystem provider cannot initialize a watch for this target. */
     'workspace-file/watch-unsupported': { readonly path: string }
-    /** No entry exists at that path inside the workspace. */
+    /** No entry exists at the requested path. */
     'workspace-file/not-found': { readonly path: string }
     /**
      * The directory listing or watch path resolves outside the Session's
-     * workspace root, and the path the backend resolved does not descend from that root.
+     * workspace root without descending from it by name, or a mutation path
+     * fails either of those checks.
      */
     'workspace-file/outside-workspace': { readonly path: string }
+    /** The requested new file name is already in use by a filesystem entry. */
+    'workspace-file/already-exists': { readonly path: string }
+    /** The Session or filesystem policy did not permit creation. */
+    'workspace-file/create-denied': WorkspaceFileMutationDenial
+    /** The filesystem could not confirm creation. Re-list before attempting another mutation. */
+    'workspace-file/create-failed': { readonly path: string }
+    /** The Session or filesystem policy did not permit deletion. */
+    'workspace-file/delete-denied': WorkspaceFileMutationDenial
+    /** The inspected version no longer identifies the requested file. */
+    'workspace-file/stale-version': { readonly path: string }
+    /** The filesystem could not confirm deletion. Re-list before attempting another mutation. */
+    'workspace-file/delete-failed': { readonly path: string }
     /** The requested page exceeds the configured byte cap; nothing is returned. */
     'workspace-file/too-large': { readonly path: string; readonly limit: number }
     /** The content read so far is not decodable UTF-8 text, or the page carries NUL bytes. */
     'workspace-file/not-text': { readonly path: string }
-    /** The path is not a regular file, so it has no text to read. */
+    /** The file operation requires a regular file, not the named entry's kind. */
     'workspace-file/not-regular-file': {
       readonly path: string
       readonly kind: 'directory' | 'symlink' | 'other'

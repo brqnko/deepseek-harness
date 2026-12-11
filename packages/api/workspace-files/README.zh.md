@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-使用本包可从 Web Client 预览 Session 文件系统允许读取的文件。`workspaceFiles` 按页读取 UTF-8 文本、按有界窗口或完整文件读取字节、从基文件目录解析关联文件、报告元数据、跟随文件与目录变化，并按名称或相对路径搜索工作区。读取和监听可以指向工作区外路径；目录列举和目录监听从工作区根出发，搜索限定在根内。`workspaceFiles` 不修改文件。`desktopFiles` 用原生桌面应用打开或定位经过校验的 Host 路径，并列出该文件已注册的关联应用。
+使用本包可预览 Session 文件系统允许读取的文件、监听变化，并按名称或路径搜索工作区。文件读取和监听可以指向工作区外的路径。目录浏览从工作区根出发；搜索、新建和删除文件限定在根内。`desktopFiles` 用原生桌面应用打开或定位经过校验的 Host 路径，并列出该文件已注册的关联应用。
 
 ## 目录
 
@@ -30,11 +30,17 @@ kind: "package-reference"
 | 方法 | 返回 | 用途 |
 |---|---|---|
 | `stat(path)` | `WorkspaceFileStat { absolutePath, version, bytes? }` | 一个普通文件的身份、版本与大小，不含内容 |
+| `createFile(directory, name)` | 无响应正文 | 在已有目录中创建一个空文件，不替换已有条目 |
+| `deleteFile(path, expectedVersion)` | 无响应正文 | 在可写的活动 Session 中永久删除一个已检查版本的普通文件 |
 | `read(path, { offset?, limit? })` | `WorkspaceFileText` = stat + `{ offset, text, lines, eof }` | UTF-8 文本文件的一个行窗口；`lines` 计行数，使单个空行与越过文件末尾的页可区分 |
 | `readBytes(path, { range?, baseFile? })` | `WorkspaceFileBytes` = stat + `{ offset, data, eof }` | 以 `Uint8Array` 返回完整文件或有界字节范围；可从另一个文件所在目录解析目标 |
 | `list(path)` | `WorkspaceDirectoryListing { path, entries, truncated }` | 一个目录的直接子项 |
 | `search({ query, excludedPaths, includeHidden, respectGitignore })` | `WorkspaceFileSearchResult { matches, truncated, incomplete }` | 工作区任意位置中名称或相对路径包含查询的条目 |
 | `changes(path)` | `WorkspaceFileWatchFrame` 流 | 订阅就绪确认，随后为单个文件或目录直接子项的失效通知 |
+
+调用 `remote.workspaceFiles.deleteFile(sessionId, path, expectedVersion, signal)` 时，传入原始文件路径和 `stat` 返回的版本。Host 校验 Session 访问权限，要求其处于活动状态且策略允许写入，并验证所指定的路径和解析后的目标都位于当前工作区根目录下。路径末端是符号链接或目录，或文件版本不符时拒绝删除。如果客户端未收到确认，请先重新读取目录，再尝试删除。
+
+调用 `remote.workspaceFiles.createFile(sessionId, directory, name, signal)` 时，传入已有目录和一个有效的文件名。新建与删除校验相同的权限与范围，也允许直接在工作区根目录下新建。存在同名条目（包括符号链接）时返回 `workspace-file/already-exists`，不替换该条目。如果结果未确认，请重新读取目录。
 
 Host 的 `ctx.desktopFiles.hostDesktop()` 返回桌面名称、文件管理器和可用性。客户端通过 `desktopFiles.canOpen()` 查询可用性，通过 `desktopFiles.applications({ path })` 查询关联应用。 `desktopFiles.open({ path, action: "reveal" })` 将文件管理器导航委托给原生适配器；省略 `action` 时按文件类型关联打开，包括 HTML 和 SVG。两种操作都要求当前文件系统将请求的 Host 路径映射到同一个规范进程路径；无法映射的远端路径会在执行原生命令之前被拒绝。
 

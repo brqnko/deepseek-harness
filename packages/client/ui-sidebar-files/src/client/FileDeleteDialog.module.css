@@ -1,0 +1,50 @@
+.details {
+  color: var(--dsw-alias-label-primary);
+}
+
+.details > p {
+  margin: 0 0 8px;
+}
+
+.path {
+  display: block;
+  max-block-size: 30dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: break-spaces;
+  font-family: var(--ds-font-family-code);
+  color: var(--dsw-alias-label-primary);
+}
+
+.error {
+  margin-top: 8px;
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.deleteAction:not(:disabled) {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.createForm,
+.filenameLabel {
+  display: grid;
+  gap: 8px;
+}
+
+.filename {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-sm);
+  color: var(--dsw-alias-label-primary);
+  background: var(--dsw-alias-bg-base);
+  font: inherit;
+}
+
+@media (pointer: coarse) {
+  .filename {
+    font-size: max(16px, 1em);
+  }
+}

@@ -54,6 +54,15 @@
   padding-right: 10px;
 }
 
+.rowMenu {
+  flex: none;
+  margin-inline-end: 10px;
+}
+
+.rowMenu:empty {
+  display: none;
+}
+
 @media (hover: hover) {
   .row:hover {
     background: var(--dsw-alias-interactive-bg-hover);

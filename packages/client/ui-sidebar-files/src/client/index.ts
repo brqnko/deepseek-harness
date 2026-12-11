@@ -18,6 +18,7 @@ import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { FILES_ID, FILES_KIND, filesDefinition } from './definition.tsx'
 import { canOpenOf, createList, createWatch, filesFace, type FilesInjected } from './face.ts'
+import { registerFileMutations } from './file-mutations.ts'
 import { createSearch } from './search-workspace.ts'
 import { FileTree } from './FileTree.tsx'
 import { FileNavigator } from './FileNavigator.tsx'
@@ -88,6 +89,12 @@ export function apply(ctx: ClientContext): void {
   const handle = createFilesStore()
   // One book for the plugin, not per Session: Sessions rooted at the same workspace share its preferences.
   const preferences = createSearchPreferenceBook(createSnapshotStore<unknown>({}, { persist: { name: SEARCH_PREFERENCES_KEY } }))
+  const visibleTrees = new Map<string, Set<() => void>>()
+  ctx.inject(['contextMenus'], (scope) => {
+    registerFileMutations(scope, t, (root) => {
+      for (const refresh of visibleTrees.get(root) ?? []) refresh()
+    })
+  })
   const face = filesFace(createList(ctx.remote), createWatch(ctx.remote), canOpenOf(ctx.sidebarRightTabs), (sessionId, tabId) => {
     const source = ctx.sidebarRight.tabDomain.occurrence(sessionId, { id: tabId }).navigation
     return {
@@ -131,7 +138,21 @@ export function apply(ctx: ClientContext): void {
       const instance = handle.create(scopeKey)
       if (scopeKey === undefined) return instance
       const sessionId = scopeKey as SessionId
-      faces.set(instance.actions, face(sessionId, instance, place(sessionId)))
+      const bound = face(sessionId, instance, place(sessionId))
+      faces.set(instance.actions, {
+        ...bound,
+        hold(paneId, root) {
+          const release = bound.hold(paneId, root)
+          const refresh = (): void => { bound.refresh(paneId) }
+          const active = visibleTrees.get(root) ?? new Set<() => void>()
+          active.add(refresh)
+          visibleTrees.set(root, active)
+          return () => {
+            release()
+            if (active.delete(refresh) && active.size === 0) visibleTrees.delete(root)
+          }
+        },
+      })
       return instance
     },
   }

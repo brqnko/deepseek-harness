@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Use this package to preview files readable through a Session's filesystem from the web client. `workspaceFiles` reads UTF-8 text by page, bounded byte windows, or complete files, resolves related files from a base file's directory, reports metadata, follows file and directory changes, and searches the workspace by name or relative path. Reads and watches may target paths outside the workspace; listings and directory watches start at its root, and search stays inside it. `workspaceFiles` never mutates files. `desktopFiles` opens or reveals a verified Host path in a native desktop application and lists that file's registered applications.
+Use this package to preview files readable through a Session's filesystem, follow changes, and search the workspace by name or path. Reads and file watches may target paths outside the workspace. Directory browsing starts at its root; search, file creation, and deletion stay inside it. `desktopFiles` opens or reveals a verified Host path in a native desktop application and lists that file's registered applications.
 
 ## Table of Contents
 
@@ -30,11 +30,17 @@ Mount the package beside `dsh-fs`, `dsh-sandbox-policy`, the Session store, and 
 | Method | Returns | Purpose |
 |---|---|---|
 | `stat(path)` | `WorkspaceFileStat { absolutePath, version, bytes? }` | Identity, version, and size of one regular file, without content |
+| `createFile(directory, name)` | No body | Create one empty file in an existing directory without replacing an entry |
+| `deleteFile(path, expectedVersion)` | No body | Permanently delete one regular file by its inspected version in a writable live Session |
 | `read(path, { offset?, limit? })` | `WorkspaceFileText` = stat + `{ offset, text, lines, eof }` | One window of lines from a UTF-8 text file; `lines` counts them, so one empty line and a page past the end read differently |
 | `readBytes(path, { range?, baseFile? })` | `WorkspaceFileBytes` = stat + `{ offset, data, eof }` | Complete file or bounded byte range as `Uint8Array`; optionally resolve from another file's directory |
 | `list(path)` | `WorkspaceDirectoryListing { path, entries, truncated }` | Direct children of one directory |
 | `search({ query, excludedPaths, includeHidden, respectGitignore })` | `WorkspaceFileSearchResult { matches, truncated, incomplete }` | Entries anywhere in the workspace whose name or relative path contains the query |
 | `changes(path)` | stream of `WorkspaceFileWatchFrame` | Subscription readiness, then invalidations of one file or a directory's direct entries |
+
+Call `remote.workspaceFiles.deleteFile(sessionId, path, expectedVersion, signal)` with the original file path and its version from `stat`. The Host checks Session access, requires a live Session with a writable policy, and verifies both the named path and its resolved target are below the current workspace root. A final symbolic link, a directory, or a different version is rejected. If the client loses confirmation, reload the directory before attempting another deletion.
+
+Call `remote.workspaceFiles.createFile(sessionId, directory, name, signal)` with an existing directory and one valid filename. Creation checks the same permissions and scope as deletion, also allowing the workspace root itself as the destination directory. An existing entry, including a symbolic link, causes `workspace-file/already-exists` instead of replacing it. Reload the directory if the result is unconfirmed.
 
 The Host’s `ctx.desktopFiles.hostDesktop()` reports desktop availability, name, and file-manager behavior. Clients check availability with `desktopFiles.canOpen()` and query registered handlers through `desktopFiles.applications({ path })`. `desktopFiles.open({ path, action: "reveal" })` delegates file-manager navigation to the native adapter; omitting `action` opens the file-type association, including HTML and SVG. Both operations require the composed filesystem to map the requested Host path to the same canonical process path; unmapped remote paths are refused before a native command runs.
 

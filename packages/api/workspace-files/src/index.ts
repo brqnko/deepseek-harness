@@ -1,9 +1,7 @@
 /**
- * Workspace file service: read-only file previews, workspace directory
- * listings, workspace-wide name and path search, and the
- * filesystem-observation change feed, exposed as `workspaceFiles`.
- * The plugin also mounts `desktopFiles`, which hands verified Host paths to
- * native desktop applications; `workspaceFiles` itself exposes no mutations.
+ * Workspace file previews, listings, search, change observation, and guarded
+ * single-file creation and deletion, exposed as `workspaceFiles`. The plugin also mounts
+ * `desktopFiles`, which hands verified Host paths to native desktop applications.
  *
  * File reads follow the composed filesystem's read access, including paths
  * outside the workspace. The selected Session's workspace root supplies the
@@ -13,8 +11,9 @@
  * resolves inside the root, or the path the filesystem backend resolved descends
  * from the root by child names, which admits a link in the workspace that
  * resolves outside it. Searches stay
- * inside the root and report workspace-relative paths. File-kind checks and
- * configured read caps apply to every preview.
+ * inside the root and report workspace-relative paths. Mutations require both
+ * spellings of the path to stay inside a live Session's writable workspace.
+ * File-kind checks and configured read caps apply to every preview.
  *
  * A page is cut from `streamText`, which decodes and rejects non-UTF-8 as it
  * goes, so the file is read only up to the first character past the page and
@@ -25,7 +24,7 @@ import { posix, win32 } from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import type {} from '@deepseek-ai/dsh-fs'
-import type { FsDirEntry, FsInfo, FsPathInfo, FsTarget } from '@deepseek-ai/dsh-fs'
+import type { FileSystem, FsDirEntry, FsInfo, FsPathInfo, FsTarget } from '@deepseek-ai/dsh-fs'
 import type {} from '@deepseek-ai/dsh-sandbox-policy'
 import type {} from '@deepseek-ai/dsh-session'
 import type {} from '@deepseek-ai/dsh-session-persistence'
@@ -216,7 +215,89 @@ function directoryEntry(child: FsDirEntry): WorkspaceDirectoryEntry {
   }
 }
 
-/** Host Remote file reads and workspace directory observations over the composed filesystem. */
+const FILE_MUTATIONS = {
+  create: { denied: 'workspace-file/create-denied', failed: 'workspace-file/create-failed', label: 'creation' },
+  delete: { denied: 'workspace-file/delete-denied', failed: 'workspace-file/delete-failed', label: 'deletion' },
+} as const
+
+type FileMutation = keyof typeof FILE_MUTATIONS
+
+function isWorkspacePath(root: string, path: string, allowRoot: boolean): boolean {
+  const descent = workspaceDescent(root, path)
+  return descent !== undefined && (allowRoot || descent !== '')
+}
+
+function pathsFor(canonicalRoot: string): typeof posix {
+  return canonicalRoot.startsWith('/') ? posix : win32
+}
+
+function outsideWorkspace(path: string): RemoteError<'workspace-file/outside-workspace'> {
+  return new RemoteError('workspace-file/outside-workspace', `"${path}" does not name an allowed workspace path`, { path })
+}
+
+function workspaceMutationPath(path: string, workspaceRoot: string, canonicalRoot: string, allowRoot: boolean): string {
+  const paths = pathsFor(canonicalRoot)
+  if (path.split(paths === posix ? '/' : /[\\/]/u).includes('..')) throw outsideWorkspace(path)
+  const root = paths.parse(path).root
+  if (root !== '' && !paths.isAbsolute(path)) throw outsideWorkspace(path)
+  const absolute = paths.resolve(canonicalRoot, path)
+  if (!isWorkspacePath(paths.normalize(workspaceRoot), absolute, allowRoot) && !isWorkspacePath(canonicalRoot, absolute, allowRoot)) {
+    throw outsideWorkspace(path)
+  }
+  return absolute
+}
+
+function confinedMutationPath(fs: FileSystem, root: FsTarget, target: FsTarget, path: string, allowRoot: boolean): string {
+  const canonical = fs.processPath(target)
+  if (!fs.contains(root, target) || !isWorkspacePath(fs.processPath(root), canonical, allowRoot)) throw outsideWorkspace(path)
+  return canonical
+}
+
+function staleDeletion(path: string, cause?: unknown): RemoteError<'workspace-file/stale-version'> {
+  return new RemoteError('workspace-file/stale-version', 'The file changed. Inspect it again before deleting it.', { path }, { cause })
+}
+
+function fileAlreadyExists(path: string, cause?: unknown): RemoteError<'workspace-file/already-exists'> {
+  return new RemoteError('workspace-file/already-exists', 'An entry already has that name. Choose a different name.', { path }, { cause })
+}
+
+function nonBlank(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0
+}
+
+function portableFileName(value: unknown): value is string {
+  return nonBlank(value)
+    && !/[<>:"/\\|?*\u0000-\u001f]/u.test(value)
+    && !/[. ]$/u.test(value)
+    && !/^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³]) *(?:\.|$)/iu.test(value)
+}
+
+function throwMutationError(operation: FileMutation, path: string, signal: AbortSignal, error: unknown): never {
+  const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined
+  const { denied, failed, label } = FILE_MUTATIONS[operation]
+  if ((signal.aborted && error === signal.reason) || code === 'FS_ABORTED') {
+    throw new RemoteError('gateway/cancelled', `File ${label} was cancelled. Refresh the files before trying again.`, {}, { cause: error })
+  }
+  if (operation === 'create' && (code === 'FS_NOT_OBSERVED' || code === 'FS_NOT_REGULAR_FILE')) {
+    throw fileAlreadyExists(path, error)
+  }
+  if (operation === 'delete' && (code === 'FS_STALE_VERSION' || code === 'FS_NOT_REGULAR_FILE')) {
+    throw staleDeletion(path, error)
+  }
+  switch (code) {
+    case 'FS_NOT_FOUND':
+      throw new RemoteError('workspace-file/not-found', `no entry at "${path}"`, { path }, { cause: error })
+    case 'FS_PERMISSION_DENIED':
+    case 'FS_SANDBOX_DENIED':
+      throw new RemoteError(denied, `The filesystem refused file ${label}.`, { path, reason: 'filesystem-permission' }, { cause: error })
+    case 'FS_IO_ERROR':
+      throw new RemoteError(failed, `File ${label} could not be confirmed. Refresh the files before trying again.`, { path }, { cause: error })
+    default:
+      throw error
+  }
+}
+
+/** Host file reads, directory observations, and single-file mutations over the composed filesystem. */
 export class WorkspaceFiles extends TypertRemoteService {
   static inject = ['fs', 'sandboxPolicy', 'sessions', 'typert']
 
@@ -340,6 +421,92 @@ export class WorkspaceFiles extends TypertRemoteService {
   }
 
   /**
+   * Create an empty UTF-8 file in an existing directory of the live Session's
+   * workspace. Refuse an existing entry, including a symlink, without replacing it.
+   * @param workspaceFileScope - Session identity resolved by the Gateway.
+   * @param directory - absolute or workspace-relative destination without parent traversal; `.` selects the root.
+   * @param name - one portable file name without directory separators.
+   * @param signal - caller cancellation; refresh the directory to verify the outcome if confirmation is lost.
+   * @throws RemoteError when the Session is inactive or read-only, the name is invalid or already in use,
+   *   the destination does not name a directory inside the workspace, or the provider cannot confirm creation.
+   */
+  @Remote
+  async createFile(workspaceFileScope: WorkspaceFileScope, directory: string, name: string, signal: AbortSignal): Promise<void> {
+    if (!nonBlank(directory) || directory.includes(NUL) || !portableFileName(name)) {
+      throw new RemoteError('gateway/bad-request', 'Choose a directory and enter one valid file name', {})
+    }
+    const policy = this.mutationPolicy(workspaceFileScope, directory, 'create')
+    const { fs } = this.ctx
+    let path = directory
+    try {
+      signal.throwIfAborted()
+      const root = await fs.resolve(policy.workspaceRoot, { signal })
+      const canonicalRoot = fs.processPath(root)
+      const requested = workspaceMutationPath(directory, policy.workspaceRoot, canonicalRoot, true)
+      const parent = await fs.resolve(requested, { signal })
+      const canonicalParent = confinedMutationPath(fs, root, parent, directory, true)
+      const info = await fs.stat(parent, signal)
+      if (info === undefined) {
+        throw new RemoteError('workspace-file/not-found', `no entry at "${directory}"`, { path: directory })
+      }
+      if (info.type !== 'directory') {
+        throw new RemoteError('workspace-file/not-directory', `"${directory}" is a ${info.type}`, { path: directory, kind: info.type })
+      }
+      path = pathsFor(canonicalRoot).join(canonicalParent, name)
+      if (await fs.lstat(path, undefined, signal) !== undefined) throw fileAlreadyExists(path)
+      const target = await fs.resolve(path, { signal })
+      const canonical = confinedMutationPath(fs, root, target, path, false)
+      // A redirected name must not become a create at its referent.
+      if (canonical !== path) throw fileAlreadyExists(path)
+      await fs.writeText({ ...target, displayPath: canonical }, '', { kind: 'createIfAbsent' }, signal, { ...policy, workspaceRoot: canonicalRoot })
+    } catch (error: unknown) {
+      throwMutationError('create', path, signal, error)
+    }
+  }
+
+  /**
+   * Permanently remove the inspected version of one regular file. The path as
+   * named and its resolved target must both be inside the live Session's current
+   * workspace. A final symlink is not a regular file, even if its referent is.
+   * @param workspaceFileScope - Session identity resolved by the Gateway.
+   * @param path - the original absolute row path or a path relative to the workspace, without parent traversal.
+   * @param expectedVersion - freshness token obtained from {@link stat} for the file to remove.
+   * @param signal - caller cancellation; refresh the directory to verify the outcome if confirmation is lost.
+   * @throws RemoteError when the Session is inactive or read-only, the path is invalid, outside, absent or not a regular file,
+   *   the version is stale, or the provider cannot confirm the removal.
+   */
+  @Remote
+  async deleteFile(workspaceFileScope: WorkspaceFileScope, path: string, expectedVersion: string, signal: AbortSignal): Promise<void> {
+    if (!nonBlank(path) || path.includes(NUL) || !nonBlank(expectedVersion)) {
+      throw new RemoteError('gateway/bad-request', 'A file path and its inspected version are required', {})
+    }
+    const policy = this.mutationPolicy(workspaceFileScope, path, 'delete')
+    const { fs } = this.ctx
+    try {
+      signal.throwIfAborted()
+      const root = await fs.resolve(policy.workspaceRoot, { signal })
+      const canonicalRoot = fs.processPath(root)
+      const absolute = workspaceMutationPath(path, policy.workspaceRoot, canonicalRoot, false)
+      const entry = await fs.lstat(absolute, undefined, signal)
+      if (entry === undefined) {
+        throw new RemoteError('workspace-file/not-found', `no entry at "${path}"`, { path })
+      }
+      if (entry.type !== 'file') {
+        throw new RemoteError('workspace-file/not-regular-file', `"${path}" is a ${entry.type}`, { path, kind: entry.type })
+      }
+      const target = await fs.resolve(absolute, { signal })
+      const canonicalPath = confinedMutationPath(fs, root, target, path, false)
+      if (entry.version !== expectedVersion) throw staleDeletion(path)
+      // Sandboxing providers may re-resolve displayPath. Keep the checked spelling for that recheck.
+      await fs.deleteFile({ ...target, displayPath: canonicalPath }, { version: entry.version }, signal, {
+        ...policy, workspaceRoot: canonicalRoot,
+      })
+    } catch (error: unknown) {
+      throwMutationError('delete', path, signal, error)
+    }
+  }
+
+  /**
    * List the direct children of one directory of the Session's workspace: one
    * that resolves inside the workspace root, or one whose path, as the backend
    * spells it before following links, descends from the root by child names
@@ -436,6 +603,20 @@ export class WorkspaceFiles extends TypertRemoteService {
   @Remote({ mode: 'stream' })
   changes(workspaceFileScope: WorkspaceFileScope, path: string, signal: AbortSignal): AsyncIterable<WorkspaceFileWatchFrame> {
     return this.feed.follow(workspaceFileScope.workspaceRoot, path, signal)
+  }
+
+  private mutationPolicy(scope: WorkspaceFileScope, path: string, operation: FileMutation) {
+    const { denied } = FILE_MUTATIONS[operation]
+    const session = this.ctx.sessions.get(scope.sessionId)
+    if (session === undefined) {
+      throw new RemoteError(denied, `Resume the Session to ${operation} workspace files.`, { path, reason: 'inactive-session' })
+    }
+    const policy = this.ctx.sandboxPolicy.resolve({ session })
+    if (policy.mode === 'read-only') {
+      throw new RemoteError(denied, 'This Session is read-only.', { path, reason: 'read-only' })
+    }
+    // The browser operation never inherits a wider mode or additional directory grants.
+    return { mode: 'workspace-write' as const, workspaceRoot: policy.workspaceRoot, sessionId: session.id }
   }
 
   private async relativePath(scope: WorkspaceFileScope, baseFile: string, path: string, signal: AbortSignal): Promise<string> {

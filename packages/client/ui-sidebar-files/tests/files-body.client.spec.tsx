@@ -735,6 +735,13 @@ it('opens the clicked file menu in its pane without activating the file', async 
   fireEvent.contextMenu(row, { clientX: 45, clientY: 56 })
   expect(h.shared.openMenu).toHaveBeenCalledWith({ kind: 'file', value: { sessionId: SESSION, path: `${ROOT}/README.md`, paneId: 'pane-1' } }, { x: 45, y: 56 })
   expect(h.tabActions.openResource).not.toHaveBeenCalled()
+
+  h.placement.canDelete = true
+  h.rerender()
+  fireEvent.contextMenu(row, { clientX: 45, clientY: 56 })
+  expect(h.shared.openMenu).toHaveBeenLastCalledWith({ kind: 'file', value: {
+    sessionId: SESSION, path: `${ROOT}/README.md`, paneId: 'pane-1', workspaceRoot: ROOT,
+  } }, { x: 45, y: 56 })
 })
 
 it('opens menus for a collapsed folder and the root without expanding or activating a file', async () => {

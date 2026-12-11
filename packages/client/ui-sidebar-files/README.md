@@ -72,6 +72,10 @@ Each open `DirectoryNode` owns its target watch while the tree is drawn; collaps
 
 File rows expose the shared [context menu](../ui-context-menu/README.md) without invoking ordinary click navigation. Directory rows and the root path use the `directory` target for native reveal and path copying without expanding the tree.
 
+To delete a file, right-click it or use its More actions button, then choose **Delete file**. The confirmation shows the full path and only permits deleting the inspected version. Deletion is permanent and requires a writable, active Session and a regular file inside its workspace. Success refreshes the displayed trees and searches for that root; an unconfirmed result tells you to reload the list before trying again.
+
+Choose **New file** from the workspace actions or a folder's menu. Enter a file name, without a folder path, to create an empty file in that directory. An existing entry is never overwritten. Creation uses the same Session write permissions and refreshes the same views as deletion.
+
 <a id="search"></a>
 ## Search
 
@@ -110,7 +114,7 @@ None; directory listings and searches travel over the Remote and assemble no mod
 ## Known Limitations and Deferred Work
 
 <a id="known-limitations-and-deferred-work"></a>
-- **Listing only.** No content search, artifact filter, drag-and-drop, or rename.
+- **File-only deletion.** No trash recovery, directory deletion, content search, artifact filter, drag-and-drop, or rename.
 - **A hidden current file is not located while hidden entries are hidden.** The tree leaves it out, so its row cannot be marked or scrolled into view until the eye is opened.
 - **Windows hides more in the search than in the tree.** The tree treats only names starting with `.` as hidden, while the Host's search on Windows also leaves out entries with the hidden file attribute, so such an entry is drawn in the tree but not found while the eye is closed.
 - **A query with `/` highlights nothing across names.** Each name is highlighted on its own, so a query that spans a `/` marks no row.

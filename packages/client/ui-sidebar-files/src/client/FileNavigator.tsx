@@ -272,10 +272,12 @@ function markedPathOf(
 export function FileNavigator({
   useTabInfo, page, onOpen, sessionId, useSessions, useStore, actions, useRowWidth, useCanOpen, useSearchPreferences,
   attach, placeBeside, hold, toggle, scrolled, bodyDrawn, currentDrawn, navigatorDrawn,
-  setQuery, toggleSearch, retrySearch, setSearchPreferences, searchDrawn, t, renderFactorySlot, useContextMenu,
+  setQuery, toggleSearch, retrySearch, setSearchPreferences, searchDrawn, t, renderFactorySlot, useContextMenu, useAccess,
 }: FactoryComponentPropsOf<'sidebar.files.navigator'>): ReactNode {
   const { tab, panel } = useTabInfo()
   const { getTriggerProps } = useContextMenu()
+  const canDelete = useAccess('workspaceFiles/deleteFile')
+  const canCreate = useAccess('workspaceFiles/createFile')
   const paneId = panel.id
   // The tree is rooted at the directory the Session works in; the face searches again when it changes.
   const cwd = useSessions(sessions => selectSessionDirectory(sessions, sessionId))
@@ -375,17 +377,24 @@ export function FileNavigator({
   // not on every measure of the row or render of the host.
   const view = useMemo(() => {
     if (tree === undefined) return undefined
+    const rowTarget = (entry: TreeEntry, kind: 'directory' | 'file') => {
+      const { path } = entry
+      if (kind === 'directory') return { kind, value: { sessionId, path, ...(canCreate ? { workspaceRoot: tree.root } : {}) } }
+      return { kind, value: { sessionId, path, paneId, ...(canDelete ? { workspaceRoot: tree.root } : {}) } }
+    }
     return {
       root: treeRootOf(tree.root),
       expanded: tree.expanded,
       onToggle: (entry: TreeEntry) => { toggle(paneId, parentOf(tree, entry.path), entry.path, tree.expanded) },
       onOpen: (entry: TreeEntry) => { onOpen(fileAddressFor(sessionId, tree.root, entry.path)) },
       canOpen: (entry: TreeEntry) => canOpen(fileAddressFor(sessionId, tree.root, entry.path)),
-      rowTriggerProps: (entry: TreeEntry, kind: 'file' | 'directory') => getTriggerProps(kind === 'directory'
-        ? { kind, value: { sessionId, path: entry.path } }
-        : { kind, value: { sessionId, path: entry.path, paneId } }),
+      rowMenuTarget: (entry: TreeEntry, kind: 'file' | 'directory') => {
+        const target = rowTarget(entry, kind)
+        return target.value.workspaceRoot === undefined ? undefined : target
+      },
+      rowTriggerProps: (entry: TreeEntry, kind: 'file' | 'directory') => getTriggerProps(rowTarget(entry, kind)),
     }
-  }, [tree, paneId, sessionId, toggle, canOpen, onOpen, getTriggerProps])
+  }, [tree, paneId, sessionId, toggle, canOpen, onOpen, getTriggerProps, canDelete, canCreate])
   // The results keep their own expansion; every other gesture acts as on the tree.
   const resultView = useMemo(() => view === undefined || resultTree === undefined ? undefined : {
     ...view,
@@ -513,6 +522,10 @@ export function FileNavigator({
             </Tooltip>
           )}
         </div>
+        {!page && canCreate && renderFactorySlot('contextMenu.button', {
+          target: { kind: 'directory', value: { sessionId, path: cwd, workspaceRoot: cwd } },
+          label: t('create.workspaceActions'), size: 'sm',
+        })}
       </div>}
       {/* Always mounted, so a screen reader announces each new text; empty, it takes no room. */}
       <p className={clsx(css.searchStatus, search === undefined && css.searchStatusIdle)} aria-live="polite" data-files-search-status>

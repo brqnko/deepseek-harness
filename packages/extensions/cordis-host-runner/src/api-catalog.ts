@@ -6193,8 +6193,8 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
   },
   {
     key: 'workspaceFiles',
-    summary: 'Host Remote file reads and workspace directory observations over the composed filesystem.',
-    description: 'Host Remote file reads and workspace directory observations over the composed filesystem.',
+    summary: 'Host file reads, directory observations, and single-file mutations over the composed filesystem.',
+    description: 'Host file reads, directory observations, and single-file mutations over the composed filesystem.',
     methods: [
       {
         signature: 'scopeOf(sessionId: SessionId, signal?: AbortSignal): Promise<WorkspaceFileScope | undefined>',
@@ -6219,6 +6219,18 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         description: 'Report one regular file\'s identity, version, and size without its content.',
         parameters: [{ name: 'workspaceFileScope', description: 'header-derived workspace root for the Session identity on the wire.' }, { name: 'path', description: 'absolute path or path relative to the workspace root; files outside it are allowed.' }, { name: 'signal', description: 'caller cancellation.' }],
         returns: 'the file\'s absolute path, current version, and byte size.',
+      },
+      {
+        signature: '@Remote async createFile(workspaceFileScope: WorkspaceFileScope, directory: string, name: string, signal: AbortSignal): Promise<void>',
+        description: 'Create an empty UTF-8 file in an existing directory of the live Session\'s workspace. Refuse an existing entry, including a symlink, without replacing it.',
+        parameters: [{ name: 'workspaceFileScope', description: 'Session identity resolved by the Gateway.' }, { name: 'directory', description: 'absolute or workspace-relative destination without parent traversal; `.` selects the root.' }, { name: 'name', description: 'one portable file name without directory separators.' }, { name: 'signal', description: 'caller cancellation; refresh the directory to verify the outcome if confirmation is lost.' }],
+        throws: ['RemoteError when the Session is inactive or read-only, the name is invalid or already in use, the destination does not name a directory inside the workspace, or the provider cannot confirm creation.'],
+      },
+      {
+        signature: '@Remote async deleteFile(workspaceFileScope: WorkspaceFileScope, path: string, expectedVersion: string, signal: AbortSignal): Promise<void>',
+        description: 'Permanently remove the inspected version of one regular file. The path as named and its resolved target must both be inside the live Session\'s current workspace. A final symlink is not a regular file, even if its referent is.',
+        parameters: [{ name: 'workspaceFileScope', description: 'Session identity resolved by the Gateway.' }, { name: 'path', description: 'the original absolute row path or a path relative to the workspace, without parent traversal.' }, { name: 'expectedVersion', description: 'freshness token obtained from {@link stat} for the file to remove.' }, { name: 'signal', description: 'caller cancellation; refresh the directory to verify the outcome if confirmation is lost.' }],
+        throws: ['RemoteError when the Session is inactive or read-only, the path is invalid, outside, absent or not a regular file, the version is stale, or the provider cannot confirm the removal.'],
       },
       {
         signature: '@Remote async list(workspaceFileScope: WorkspaceFileScope, path: string, signal: AbortSignal): Promise<WorkspaceDirectoryListing>',

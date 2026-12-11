@@ -505,7 +505,7 @@ Source: [`packages/api/workspace-controller/src/index.ts`](../../packages/api/wo
 
 ### `ctx.workspaceFiles` — `WorkspaceFiles`
 
-Host Remote file reads and workspace directory observations over the composed filesystem.
+Host file reads, directory observations, and single-file mutations over the composed filesystem.
 
 ```ts cordis-catalog
 /**
@@ -545,6 +545,31 @@ scopeOf(sessionId: SessionId, signal?: AbortSignal): Promise<WorkspaceFileScope 
  * @returns the file's absolute path, current version, and byte size.
  */
 @Remote async stat(workspaceFileScope: WorkspaceFileScope, path: string, signal: AbortSignal): Promise<WorkspaceFileStat>
+
+/**
+ * Create an empty UTF-8 file in an existing directory of the live Session's
+ * workspace. Refuse an existing entry, including a symlink, without replacing it.
+ * @param workspaceFileScope - Session identity resolved by the Gateway.
+ * @param directory - absolute or workspace-relative destination without parent traversal; `.` selects the root.
+ * @param name - one portable file name without directory separators.
+ * @param signal - caller cancellation; refresh the directory to verify the outcome if confirmation is lost.
+ * @throws RemoteError when the Session is inactive or read-only, the name is invalid or already in use,
+ *   the destination does not name a directory inside the workspace, or the provider cannot confirm creation.
+ */
+@Remote async createFile(workspaceFileScope: WorkspaceFileScope, directory: string, name: string, signal: AbortSignal): Promise<void>
+
+/**
+ * Permanently remove the inspected version of one regular file. The path as
+ * named and its resolved target must both be inside the live Session's current
+ * workspace. A final symlink is not a regular file, even if its referent is.
+ * @param workspaceFileScope - Session identity resolved by the Gateway.
+ * @param path - the original absolute row path or a path relative to the workspace, without parent traversal.
+ * @param expectedVersion - freshness token obtained from {@link stat} for the file to remove.
+ * @param signal - caller cancellation; refresh the directory to verify the outcome if confirmation is lost.
+ * @throws RemoteError when the Session is inactive or read-only, the path is invalid, outside, absent or not a regular file,
+ *   the version is stale, or the provider cannot confirm the removal.
+ */
+@Remote async deleteFile(workspaceFileScope: WorkspaceFileScope, path: string, expectedVersion: string, signal: AbortSignal): Promise<void>
 
 /**
  * List the direct children of one directory of the Session's workspace: one

@@ -41,10 +41,11 @@ export type FilesBodyProps =
 export function FilesBody(props: FilesBodyProps): ReactNode {
   const {
     useTabInfo, sessionId, useSessions, useStore, actions, refresh, focus, placeBeside, reveal,
-    setAutoRefresh, renderSlot, renderFactorySlot, t, useContextMenu,
+    setAutoRefresh, renderSlot, renderFactorySlot, t, useContextMenu, useAccess,
   } = props
   const { tab, panel } = useTabInfo()
   const { getTriggerProps } = useContextMenu()
+  const canCreate = useAccess('workspaceFiles/createFile')
   const onOpen = useCallback((address: string): void => {
     if (panel.isFloating) tab.actions.openResource(address)
     else tab.actions.openResource(address, { paneId: panel.id })
@@ -78,11 +79,13 @@ export function FilesBody(props: FilesBodyProps): ReactNode {
   }
   const automatic = autoRefresh ?? true
   const navigator = renderFactorySlot('sidebar.files.navigator', { useTabInfo, page: true, onOpen })
+  const rootMenu = { kind: 'directory', value: { sessionId, path: cwd, ...(canCreate ? { workspaceRoot: cwd } : {}) } } as const
   return (
     <div className={css.page} data-files-page>
       <div className={css.header}>
         <PathLabel path={cwd} className={css.path} data-files-path
-          {...getTriggerProps({ kind: 'directory', value: { sessionId, path: cwd } })} />
+          {...getTriggerProps(rootMenu)} />
+        {canCreate && renderFactorySlot('contextMenu.button', { target: rootMenu, label: t('create.workspaceActions'), size: 'sm' })}
         <span hidden>
           <button type="button" className={css.tool} aria-label={t('autoRefresh')}
             aria-pressed={automatic} disabled={autoRefresh === undefined} data-files-auto-refresh

@@ -291,6 +291,9 @@
    field, the hidden-entry control, and the clear control in one bordered box,
    drawn like the shared `Input` atom. */
 .searchBar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   flex: 0 0 auto;
   box-sizing: border-box;
   height: var(--files-search-bar-height);
@@ -299,6 +302,8 @@
 
 .searchField {
   display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
   gap: 2px;
   align-items: center;
   box-sizing: border-box;

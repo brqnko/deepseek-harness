@@ -45,8 +45,9 @@ const focusable = 'button:not(:disabled), input:not(:disabled), textarea:not(:di
  * @param dialog - mounted dialog element.
  * @param open - whether this layer is active.
  * @param onClose - top-layer Escape or application close action.
+ * @param retainFocus - return focus to the dialog when its focused control becomes disabled.
  */
-export function useModalLayer(dialog: RefObject<HTMLElement | null>, open: boolean, onClose: () => void): void {
+export function useModalLayer(dialog: RefObject<HTMLElement | null>, open: boolean, onClose: () => void, retainFocus = false): void {
   const close = useRef(onClose)
   const pendingRestore = useRef<HTMLElement | undefined>(undefined)
   close.current = onClose
@@ -67,7 +68,7 @@ export function useModalLayer(dialog: RefObject<HTMLElement | null>, open: boole
     layers.set(document, stack)
     const layer = { element, close: () => { close.current() } }
     stack.push(layer)
-    const initial = element.querySelector<HTMLElement>('[data-modal-autofocus]')
+    const initial = element.querySelector<HTMLElement>('[data-modal-autofocus]:not(:disabled)')
       ?? element.querySelector<HTMLElement>(focusable) ?? element
     if (!element.contains(document.activeElement)) focusWithoutRing(initial)
     const keydown = (event: KeyboardEvent): void => {
@@ -108,4 +109,13 @@ export function useModalLayer(dialog: RefObject<HTMLElement | null>, open: boole
       }
     }
   }, [dialog, open])
+  useLayoutEffect(() => {
+    const element = dialog.current
+    if (!open || !retainFocus || element === null || isBehindModal(element)) return
+    const { activeElement, body } = element.ownerDocument
+    // A browser can blur a focused control as soon as it becomes disabled.
+    if (activeElement === body || (element.contains(activeElement) && activeElement?.matches(':disabled'))) {
+      focusWithoutRing(element, { preventScroll: true })
+    }
+  }, [dialog, open, retainFocus])
 }

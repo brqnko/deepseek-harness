@@ -27,6 +27,8 @@ English | [中文](README.zh.md)
 
 Select text in Chat or a [text-based file preview](../../client/ui-sidebar-documentpreview/README.md), then click **Quote text**. It inserts the selected text as a quote in that Session’s writable draft, without sending it. Escape closes the action without clearing the selection. The Web bundle mounts this plugin, which registers the action with `ctx.uiConversation.interactions` and renders sent quotes through UserText rules.
 
+Other plugins can append secondary actions through the `conversation.chat.selection-actions` child Slot. The selection pill uses the shared floating-surface stroke and shadow. Unloading the plugin removes its registrations.
+
 -----
 
 <a id="understand-the-implementation"></a>
@@ -35,7 +37,7 @@ Select text in Chat or a [text-based file preview](../../client/ui-sidebar-docum
 <details>
 <summary>Implementation internals — click to expand</summary>
 
-The shared [Markdown formatter](../../client/ui-primitives/README.md#rendering-agent-output) encodes quoted text for the composer. The plugin owns [quote recognition and decoding](src/client/quote-text.ts). Quote previews render their contents as plain text, including recognized Session labels, with uniform typography and no reference-chip decoration. The transcript displays the blank line beside a quote as a space and each further newline there as a line break, so a sent message keeps the line layout of its draft. Selection eligibility, local positioning, and dismissal belong to the conversation interaction service; the quote action extracts its text from the DOM. The composer owns QuoteNode editing and serialization.
+The shared [Markdown formatter](../../client/ui-primitives/README.md#rendering-agent-output) encodes quoted text for the composer. The plugin owns [quote recognition and decoding](src/client/quote-text.ts). Quote previews render their contents as plain text, including recognized Session labels, with uniform typography and no reference-chip decoration. The transcript displays the blank line beside a quote as a space and each further newline there as a line break, so a sent message keeps the line layout of its draft. Selection eligibility, local positioning, and dismissal belong to the conversation interaction service; [`QuoteSelectionAction`](src/client/QuoteSelection.tsx) extracts its text from the DOM and renders secondary `conversation.chat.selection-actions` entries inside the same clipped pill with `{ readText, clearSelection, dismiss }`. The composer owns QuoteNode editing and serialization.
 
 </details>
 

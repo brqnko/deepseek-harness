@@ -24,6 +24,15 @@ import type {
 
 export type * from './types.ts'
 
+/**
+ * Providers whose account sign-in spends an OpenAI ChatGPT plan, the one plan
+ * this surface presents. pi-ai also ships an Anthropic (Claude Pro/Max) OAuth
+ * flow, and the authorization seam registers it, but its usage and terms pages
+ * are Anthropic's while this package's copy and links are OpenAI's, so the
+ * flow stays off this page.
+ */
+const CHATGPT_PLAN_PROVIDERS: ReadonlySet<string> = new Set(['openai', 'openai-codex'])
+
 declare module '@deepseek-ai/cordis' {
   interface Context {
     /** Host owner of the `modelSignIn` Remote namespace. */
@@ -93,12 +102,14 @@ export class ModelSignIn extends TypertRemoteService {
   }
 
   /**
-   * List every provider sign-in this composition offers.
-   * @returns one entry per registered flow, with its methods and whether a credential is stored.
+   * List the ChatGPT-plan sign-ins this composition offers.
+   * @returns one entry per registered plan flow, with its methods and whether a credential is stored.
    */
   @Remote
   async list(): Promise<SignInFlowView[]> {
-    return await Promise.all(this.ctx.authorization.list().map(async (entry) => {
+    const flows = this.ctx.authorization.list()
+      .filter(entry => CHATGPT_PLAN_PROVIDERS.has(credentialKeyId(entry.key)))
+    return await Promise.all(flows.map(async (entry) => {
       const stored = await this.ctx.credentials.readRecord(entry.key)
       return {
         key: String(entry.key),

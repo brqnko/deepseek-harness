@@ -2,6 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
+import { MemorySessionDataService } from '@deepseek-ai/dsh-agent-loop-testkit'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import type { WebRoute } from '@deepseek-ai/dsh-host-webserver'
@@ -478,6 +479,7 @@ describe('fiber teardown', () => {
         return { answers: [{ id: 'git-push-guard', selected: ['Allow'] }] }
       },
     })
+    await ctx.plugin(MemorySessionDataService)
     await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(SystemPrompt)
     const fiber = ctx.plugin(GitPushGuard, { stateFile })

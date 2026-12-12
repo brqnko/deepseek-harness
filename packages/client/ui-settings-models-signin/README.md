@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-This package puts a provider's account sign-in on its Models-page card. It contributes one section to the `llm-pi-ai` family's cards: the Host lists the authorization flows the composition registered, the section starts one, reports the browser step, and — when the browser runs on another machine — takes the redirect URL the human pastes back. The flow belongs to the authorization seam, the credential record belongs to the credential store, and neither surface writes a Session message.
+This package puts a provider's account sign-in on its Models-page card. It contributes one section to the `llm-pi-ai` family's cards: the Host lists the OpenAI plan flows the composition registered, leaving out other providers' OAuth such as Anthropic's Claude Pro/Max because this page's copy and links are OpenAI's, the section starts one, reports the browser step, and — when the browser runs on another machine — takes the redirect URL the human pastes back. The flow belongs to the authorization seam, the credential record belongs to the credential store, and neither surface writes a Session message.
 
 ## Table of Contents
 

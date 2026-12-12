@@ -115,7 +115,10 @@
 - button "Completed in {{duration}}" [expanded]
 - button "Analysis completed" [expanded]
 - button "Think Settled reasoning source"
-- paragraph: Quote fixture ready.
+- paragraph:
+  - text: Use
+  - code: demo_option
+  - text: to keep the original sample settings.
 - text: {{clock}}
 - button "Copy"
 - button "Good response"
@@ -127,6 +130,7 @@
     - text: Settled reasoning source
 - button "Add files or run commands"
 - 'button "Access mode, current: Workspace Write"': Workspace Write
+- 'button "Agent preset: Standard mode"': Standard mode
 - button "Push guard ON" [pressed]
 - button "Select model, current DeepSeek · DeepSeek-V4-Flash": DeepSeek · DeepSeek-V4-Flash
 - button "Send message"

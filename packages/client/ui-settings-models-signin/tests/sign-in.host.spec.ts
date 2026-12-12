@@ -64,6 +64,18 @@ describe('ModelSignIn', () => {
     })
   })
 
+  it('keeps a provider whose plan this surface does not present off the list', async () => {
+    const ctx = await bench()
+    ctx.authorization.registerFlow({
+      key: credentialKey('llm-pi-ai', 'anthropic'),
+      label: 'Anthropic (Claude Pro/Max)',
+      methods: [{ id: 'oauth', label: 'Anthropic (Claude Pro/Max)' }],
+      async run() {},
+    })
+
+    expect((await ctx.modelSignIn.list()).map(flow => flow.provider)).toEqual(['openai'])
+  })
+
   it('drives one attempt through its browser step, the pasted answer, and the committed record', async () => {
     const ctx = await bench()
 

@@ -149,6 +149,7 @@ async function boot(): Promise<Composition> {
       return { answers: [{ id: 'git-push-guard', selected: [answer] }] }
     },
   })
+  await context.plugin(MemorySessionDataService)
   await context.plugin(Loader)
   context.loader.builtins.include = Include
   const modules = new Map<string, unknown>([
@@ -169,7 +170,6 @@ async function boot(): Promise<Composition> {
   })
   await context.loader.create({ name: 'cordis:include', config: { path: pathToFileURL(join(root, 'cordis.yml')).href } })
   await context.loader.await()
-  await context.plugin(MemorySessionDataService)
   const unloaded = [...context.loader.entries()]
     .filter(entry => entry.fiber === undefined && !entry.disabled)
     .map(entry => entry.options.name)

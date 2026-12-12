@@ -1145,6 +1145,11 @@ export function resolveRouteModels(
     // Only a value the profile named is a deployment choice; the catalog's is
     // the model's capability and stays out of request defaults.
     if (entry.maxTokens !== undefined) configuredMaxTokens.set(entry.id, entry.maxTokens)
+    // Codex offers an effort outside pi-ai's level set. A profile's explicit
+    // effort list replaces the entire catalog capability, including this one.
+    const codexPersistent = provider === 'openai-codex' && entry.id === 'gpt-6.3-astra'
+      && api === 'openai-codex-responses' && baseUrl.replace(/\/+$/, '') === base?.baseUrl
+      && entry.reasoningEfforts === undefined && base?.reasoning
     return {
       // The installed entry lays the floor, and the fields below override it.
       // Enumerating instead would silently drop every `Model` field this
@@ -1161,6 +1166,7 @@ export function resolveRouteModels(
       cost: base?.cost ?? NO_COST,
       contextWindow,
       maxTokens,
+      ...codexPersistent ? { codexPersistent: true } : {},
       ...resolveModelReasoning(provider, entry, base),
       ...resolveModelCompat(provider, entry, request.compat, base, api),
     }

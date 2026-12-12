@@ -353,11 +353,9 @@ function codexCliFinish(
  */
 function describableReasoningLevel(
   model: Model<Api>,
-  effort: ReasoningEffortIdType | ModelThinkingLevel,
+  effort: ModelThinkingLevel,
 ): ModelThinkingLevel | undefined {
-  return getSupportedThinkingLevels(model).some(level => level === effort)
-    ? effort as ModelThinkingLevel
-    : undefined
+  return getSupportedThinkingLevels(model).includes(effort) ? effort : undefined
 }
 
 /**
@@ -373,14 +371,19 @@ function impliedReasoningLevel(model: Model<Api>): ModelThinkingLevel | undefine
   return getSupportedThinkingLevels(model).find(level => level === 'off')
 }
 
-/** Validate an explicit Harness/profile effort without invoking pi-ai's clamp. */
+/** Bind a validated effort to its request without changing the shared catalog descriptor. */
 function resolveReasoningLevel(
   model: Model<Api>,
   effort: ReasoningEffortIdType | ModelThinkingLevel | undefined,
-): ModelThinkingLevel | undefined {
-  if (effort === undefined) return undefined
-  const supported = getSupportedThinkingLevels(model)
-  if (supported.some(level => level === effort)) return effort as ModelThinkingLevel
+): { model: Model<Api>; reasoning: ModelThinkingLevel | undefined } {
+  if (effort === undefined) return { model, reasoning: undefined }
+  const level = getSupportedThinkingLevels(model).find(candidate => candidate === effort)
+  if (level === 'persistent') {
+    // pi-ai clamps unknown levels. Its Codex serializer uses this wire mapping
+    // for both the initial request and in-history effort updates.
+    return { model: { ...model, thinkingLevelMap: { ...model.thinkingLevelMap, max: level } }, reasoning: 'max' }
+  }
+  if (level !== undefined) return { model, reasoning: level }
   throw new LlmError(
     `pi-ai provider "${model.provider}" model "${model.id}" does not support reasoning effort "${effort}"`,
     'UNSUPPORTED_REASONING_EFFORT',
@@ -783,7 +786,7 @@ export class PiAiAdapter extends LlmAdapter {
     // mid-request builds a separate snapshot, so this request finishes under
     // the one it started with and the next call picks up the new one.
     const profile = effective.profile
-    const model = effective.model
+    const { model, reasoning } = resolveReasoningLevel(effective.model, options.reasoningEffort ?? profile.reasoning)
     const updates = conversationUpdates(model)
     // pi-ai collapses Anthropic tool updates without an initially active declaration.
     const tools = options.tools ?? []
@@ -794,10 +797,6 @@ export class PiAiAdapter extends LlmAdapter {
     const request = needsPlaceholder
       ? { ...options, tools: [ANTHROPIC_TOOL_UPDATE_PLACEHOLDER, ...tools] }
       : options
-    const reasoning = resolveReasoningLevel(
-      model,
-      options.reasoningEffort ?? profile.reasoning,
-    )
     const readCliToken = codexCliReader(profile.codexCliAuth, this.config.readCodexCliToken)
     let apiKey: string | undefined
     if (readCliToken === undefined) {

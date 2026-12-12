@@ -216,6 +216,27 @@ describe('PiAiAdapter provider routing', () => {
     expect(server.headers[1]).not.toHaveProperty('x-opencode-session')
   })
 
+  it('rejects Persistent outside the inherited Codex Astra levels before resolving credentials', async () => {
+    const astra = 'gpt-6.3-astra'
+    const codex = 'openai-codex'
+    const resolveApiKey = vi.fn(() => Promise.resolve('fixture-key'))
+    for (const [provider, model, profile] of [
+      ['openai', astra, {}],
+      [codex, 'gpt-6.2-sol', {}],
+      [codex, astra, { baseURL: 'https://gateway.example.com' }],
+      [codex, astra, { modelOverrides: { [astra]: { reasoningEfforts: { max: 'max' } } } }],
+      [codex, astra, { models: [{ id: astra, reasoningEfforts: false }] }],
+    ] satisfies [string, string, LlmPiAi.PiAiProviderProfile][]) {
+      const profiles = resolveProfiles({ [provider]: profile })
+      const adapter = new PiAiAdapter({ profiles: () => profiles, resolveApiKey, auth: memoryAuth() })
+      const info = await adapter.resolveModel(provider, model)
+      expect(info.reasoning?.efforts.map(level => level.id) ?? []).not.toContain('persistent')
+      const stream = adapter.stream({ provider, model, messages: [], reasoningEffort: brandString<ReasoningEffortId>('persistent') })
+      await expect(stream[Symbol.asyncIterator]().next()).rejects.toMatchObject({ code: 'UNSUPPORTED_REASONING_EFFORT' })
+    }
+    expect(resolveApiKey).not.toHaveBeenCalled()
+  })
+
   it('uses a dynamic request effort and reports unsupported efforts before network I/O', async () => {
     const server = await mockServer([{ events: textEvents }, { events: textEvents }])
     const ctx = await harness(server.url, { reasoning: 'max' })

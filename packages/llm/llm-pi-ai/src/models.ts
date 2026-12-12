@@ -53,18 +53,20 @@ export function createProvider(input: StaticProviderOptions): Provider {
 }
 
 /**
- * Resolve selectable reasoning levels from pi-ai's public model metadata.
+ * Resolve selectable reasoning levels including the Codex-only extension.
  * @param model - model descriptor carrying reasoning support and wire mappings.
- * @returns supported levels in pi-ai's escalation order.
+ * @returns supported levels in escalation order.
  */
-export function getSupportedThinkingLevels(model: Model<Api>): ModelThinkingLevel[] {
+export function getSupportedThinkingLevels(model: Model<Api>): (ModelThinkingLevel | 'persistent')[] {
   if (!model.reasoning) return ['off']
-  return THINKING_LEVELS.filter((level) => {
+  const levels = THINKING_LEVELS.filter((level) => {
     const mapped = model.thinkingLevelMap?.[level]
     if (mapped === null) return false
     if (level === 'xhigh' || level === 'max') return mapped !== undefined
     return true
   })
+  if ('codexPersistent' in model && model.codexPersistent === true) return [...levels, 'persistent']
+  return levels
 }
 
 /**

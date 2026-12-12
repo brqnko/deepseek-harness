@@ -3,12 +3,14 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import { PassThrough, Writable } from 'node:stream'
+import { zstdDecompressSync } from 'node:zlib'
 import { Context } from '@deepseek-ai/cordis'
 import { stringifyEntryYaml } from '@deepseek-ai/cordis-plugin-include'
+import { brandString } from '@deepseek-ai/dsh-brand'
 import LocalCredentialProvider from '@deepseek-ai/dsh-credentials-local'
 import { createLaunchEnvironmentSnapshot, DSH_LAUNCH_ENVIRONMENT_KEY } from '@deepseek-ai/dsh-launch-environment'
 import LlmRuntime, { createUserMessage } from '@deepseek-ai/dsh-llm'
-import type { StreamChunk } from '@deepseek-ai/dsh-llm'
+import type { ReasoningEffortId, StreamChunk } from '@deepseek-ai/dsh-llm'
 import { SubprocessExecutableNotFoundError, SubprocessRuntime } from '@deepseek-ai/dsh-subprocess'
 import type { SubprocessHandle, SubprocessOutcome, SubprocessSpawnSpec } from '@deepseek-ai/dsh-subprocess'
 import { expect, it, onTestFinished, vi } from 'vitest'
@@ -97,16 +99,16 @@ class CliFixture extends SubprocessRuntime {
   override spawnTerminal(): never { throw new Error('unexpected terminal spawn') }
 }
 
-function cliProfile(codexCliAuth: boolean) {
+function cliProfile(codexCliAuth: boolean, model = MODEL) {
   const transport = codexCliAuth === false ? 'sse' : undefined
   return [{ id: 'llm-pi-ai', config: { providers: { [PROVIDER]: {
-    codexCliAuth, ...transport === undefined ? {} : { transport }, models: [{ id: MODEL }],
+    codexCliAuth, ...transport === undefined ? {} : { transport }, models: [{ id: model }],
   } } } }]
 }
 
 const STORED = { kind: 'grant', payload: { type: 'oauth', access: token('dsh'), refresh: 'dsh-refresh', expires: 4_102_444_800_000 } } as const
 
-async function setup(test: { onTestFinished(cleanup: () => Promise<void>): void }, replies: unknown[]) {
+async function setup(test: { onTestFinished(cleanup: () => Promise<void>): void }, replies: unknown[], model = MODEL) {
   const root = await mkdtemp(join(tmpdir(), 'dsh-codex-cli-auth-'))
   const ctx = new Context()
   test.onTestFinished(async () => {
@@ -126,7 +128,7 @@ async function setup(test: { onTestFinished(cleanup: () => Promise<void>): void 
   ]))
   const cli = new CliFixture(ctx, replies)
   await ctx.credentials.modifyRecord(RECORD, () => Promise.resolve(STORED))
-  const profile = await composeProfile(ctx, root, { profile: cliProfile(true) })
+  const profile = await composeProfile(ctx, root, { profile: cliProfile(true, model) })
   return { ctx, cli, profile }
 }
 
@@ -161,6 +163,33 @@ function inference(...replies: Array<() => Response>) {
 function request(ctx: Context, signal?: AbortSignal) {
   return assemble(ctx, { provider: PROVIDER, model: MODEL, messages: [USER], ...signal === undefined ? {} : { signal } })
 }
+
+it('sends Persistent and Max independently and preserves the initial Codex effort on replay', async (test) => {
+  const model = 'gpt-6.3-astra'
+  const { ctx } = await setup(test, [authReply('cli'), authReply('cli'), authReply('cli')], model)
+  const fetch = inference(completedResponse, completedResponse, completedResponse)
+  const info = await ctx.llm.resolveModelInfo(PROVIDER, model)
+  expect(info.reasoning?.efforts.slice(-2)).toEqual([{ id: 'max', name: 'Max' }, { id: 'persistent', name: 'Persistent' }])
+  const request = { provider: PROVIDER, model, messages: [USER] }
+  const persistent = brandString<ReasoningEffortId>('persistent')
+  const first = await assemble(ctx, { ...request, reasoningEffort: persistent })
+  expect(first.finish).toEqual({ kind: 'stop' })
+  const second = await assemble(ctx, { ...request, reasoningEffort: brandString<ReasoningEffortId>('max') })
+  expect(second.finish).toEqual({ kind: 'stop' })
+  const third = await assemble(ctx, { ...request, messages: [USER, second.message, USER], reasoningEffort: persistent })
+  expect(third.finish).toEqual({ kind: 'stop' })
+  const bodies = fetch.mock.calls.map(([, init]): unknown => {
+    const body = init?.body
+    if (typeof body === 'string') return JSON.parse(body)
+    if (!(body instanceof Uint8Array)) throw new Error('expected a JSON or zstd Codex request')
+    return JSON.parse(zstdDecompressSync(body).toString('utf8'))
+  })
+  expect(bodies[0]).toMatchObject({ model, reasoning: { effort: 'persistent' } })
+  expect(bodies[1]).toMatchObject({ model, reasoning: { effort: 'max' } })
+  expect(bodies[2]).toMatchObject({ model, reasoning: { effort: 'max' }, input: expect.arrayContaining([
+    { type: 'configuration_update', reasoning: { effort: 'persistent' } },
+  ]) })
+})
 
 it('uses the CLI bearer only when opted in and preserves the saved DSH login', async (test) => {
   const { ctx, cli, profile } = await setup(test, [authReply('cli')])

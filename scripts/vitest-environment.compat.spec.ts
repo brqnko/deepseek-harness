@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
+import zod, { z } from 'zod'
 
 describe('Vitest jsdom compatibility', () => {
+  it('preserves the named Zod namespace alongside the default export', () => {
+    expect(Object.is(z, zod)).toBe(true)
+    expect(z.string().parse('schema input')).toBe('schema input')
+  })
+
   it('provides initial ResizeObserver delivery and supports disconnecting targets', () => {
     const target = document.createElement('div')
     target.getBoundingClientRect = () => { throw new Error('the jsdom resize fallback must not measure viewport geometry') }

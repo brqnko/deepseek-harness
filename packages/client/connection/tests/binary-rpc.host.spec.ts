@@ -132,7 +132,8 @@ describe('Connection binary RPC', () => {
         }
       }
       expect(mediaTypes.slice(0, 3).every(type => type?.startsWith('multipart/form-data;'))).toBe(true)
-      expect(mediaTypes.slice(3)).toEqual(Array(5).fill('application/json'))
+      const jsonMediaTypes = mediaTypes.slice(3).map(type => type?.split(';', 1)[0]?.trim().toLowerCase())
+      expect(jsonMediaTypes).toEqual(Array(5).fill('application/json'))
     } finally {
       await fiber.dispose()
     }

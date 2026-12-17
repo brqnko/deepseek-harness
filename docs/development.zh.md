@@ -14,6 +14,7 @@
 |---|---|
 | 验证源码 CLI | `bun run dsh --version` |
 | 使用已构建的声明检查类型 | `bun --tsconfig-override tsconfig.base.json scripts/build.ts --scope check` |
+| 运行指定的单元测试套件 | `bun --bun node_modules/vitest/vitest.mjs run packages/client/connection/tests/rpc-schema.host.spec.ts` |
 | 检查 Markdown 链接 | `bun scripts/verify-md-links.ts` |
 | 检查一对文档 | `bun scripts/verify-translation-pairing.ts docs/development.md` |
 

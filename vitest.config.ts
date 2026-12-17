@@ -274,6 +274,10 @@ const testPlugins = () => [
   sourceRemotePlugin(import.meta.dirname, '@deepseek-ai/dsh-client-remote-connection'),
 ]
 
+// Bun exposes __esModule on ESM namespaces. Vitest's CommonJS fallback can then
+// substitute the default export for the module and lose named exports such as Zod's `z`.
+const dependencyInterop = { interopDefault: !('bun' in process.versions) }
+
 export default defineConfig({
   plugins: testPlugins(),
   resolve: { alias: testingAliases },
@@ -293,6 +297,7 @@ export default defineConfig({
         resolve: { alias: testingAliases },
         test: {
           name: 'thread-safe',
+          deps: dependencyInterop,
           execArgv: vitestExecArgv,
           // Node 24 has aborted in its CJS lexer (v8::ToLocalChecked Empty
           // MaybeLocal in cjs_lexer::Parse) from worker threads on macOS,
@@ -315,6 +320,7 @@ export default defineConfig({
         resolve: { alias: testingAliases },
         test: {
           name: 'process-bound',
+          deps: dependencyInterop,
           // Runner import tests require VM modules; the missing-flag test stays in thread-safe.
           execArgv: [...vitestExecArgv, '--experimental-vm-modules'],
           pool: 'forks',

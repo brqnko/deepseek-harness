@@ -35,12 +35,12 @@ kind: "package-group"
 <a id="related-documentation"></a>
 ## 相关文档
 
-先从工具子系统参考了解工具调用流水线，再看推送守卫的决策记录、重复提醒的配置与策略背后的超时库决策。
+先从工具子系统参考了解工具调用流水线，再看推送守卫的决策记录、重复提醒的配置与策略背后的超时库。
 
 - [工具子系统参考](../../docs/subsystems/tools.zh.md)——各 guard 都依赖的工具调用流水线与决策。
 - [生成配置目录](../../docs/config-catalog.zh.md#deepseek-aidsh-repeat-tool-reminder)——重复调用提醒的每个受支持字段。
 - [推送守卫 Agent Note](../../.agents/notes/implemented/feature/2026-10-26-git-push-guard.zh.md)——守卫为何确认推送，以及它看不到什么。
-- [超时截止时间库 Agent Note](../../.agents/notes/implemented/architecture/2026-07-06-timeout-deadline-library.zh.md)——`timeout-policy` 所执行的时序／终止拆分。
+- [dsh-timeout](../util/timeout/README.zh.md)——共享的超时库，以及 `timeout-policy` 所执行的时序／终止拆分。
 
 <a id="dev-note"></a>
 ## 开发备注

@@ -35,12 +35,12 @@ Three small plugins cover these behaviors; each README below explains when to ke
 <a id="related-documentation"></a>
 ## Related documentation
 
-Start with the tools subsystem reference for the tool-call pipeline, then the push guard's decision record, the reminder's configuration, and the timeout-library decision behind the policy.
+Start with the tools subsystem reference for the tool-call pipeline, then the push guard's decision record, the reminder's configuration, and the timeout library behind the policy.
 
 - [Tools subsystem reference](../../docs/subsystems/tools.md) — the tool-call pipeline and decisions the guards build on.
 - [Generated configuration catalog](../../docs/config-catalog.md#deepseek-aidsh-repeat-tool-reminder) — every accepted field of the repeat-call reminder.
 - [Push guard Agent Note](../../.agents/notes/implemented/feature/2026-10-26-git-push-guard.md) — why the guard confirms pushes, and what it cannot see.
-- [Timeout deadline library Agent Note](../../.agents/notes/implemented/architecture/2026-07-06-timeout-deadline-library.md) — the timing/termination split `timeout-policy` enforces.
+- [dsh-timeout](../util/timeout/README.md) — the shared timeout library and timing/termination split `timeout-policy` enforces.
 
 <a id="dev-note"></a>
 ## Dev Note

@@ -48,6 +48,8 @@ export const remoteDefaultResponses: RemoteTable = {
     'account/getNotifications': ok(null),
     'account/getNotificationContent': ok(null),
     'account/reportNotificationEvent': ok(true),
+    // cua reads which native Computer Use providers the Host enabled, on every Host and connection.
+    'pluginInventory/list': ok({ entries: [] }),
     // ui-git-branch composer chip for the first Session whose input bar mounts; fixture directories are not checkouts.
     'workspaceGit/status': ok({ kind: 'none' }),
     // ui-settings-models-signin lists the provider flows its Models-page section offers; the fixture composition registers none.

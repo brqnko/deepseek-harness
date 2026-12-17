@@ -107,7 +107,7 @@ kind: "package-reference"
 - [dsh-tool-web](../tool-web/README.zh.md) — 渲染这些提供方结果的面向模型 `web_search` 与 `web_fetch` 工具。
 - [dsh-client-ui-settings-web-search-ollama](../../client/ui-settings-web-search-ollama/README.zh.md) — 选中两个提供方并编辑端点的设置页。
 - [生成的配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-web-ollama-api) — 每个受支持配置字段及其来源声明。
-- [Web capability seam 决策](../../../.agents/notes/implemented/architecture/2026-06-24-web-capability-seam.zh.md) — 为何搜索与抓取共用一个提供方选择服务。
+- [Web capability seam 决策](../../../.agents/notes/archived/architecture/2026-06-24-web-capability-seam.md) — 为何搜索与抓取共用一个提供方选择服务。
 
 -----
 

@@ -11,7 +11,6 @@
         "@deepseek-ai/dsh-browser-use": "workspace:*",
         "@deepseek-ai/dsh-computer-use": "workspace:*",
         "@deepseek-ai/dsh-cua": "workspace:*",
-        "@deepseek-ai/dsh-cua-bundle": "workspace:*",
         "@deepseek-ai/dsh-cua-macos": "workspace:*",
         "@deepseek-ai/dsh-cua-windows": "workspace:*",
         "@deepseek-ai/dsh-dingtalk": "workspace:*",
@@ -120,7 +119,7 @@
     },
     "apps/cli": {
       "name": "@deepseek-ai/dsh",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "bin": {
         "dsh": "lib/bin.js",
       },
@@ -146,7 +145,6 @@
         "@deepseek-ai/dsh-compaction-basic": "workspace:*",
         "@deepseek-ai/dsh-compaction-tool-result-pruner": "workspace:*",
         "@deepseek-ai/dsh-cordis-client-runner": "workspace:*",
-        "@deepseek-ai/dsh-cua-bundle": "workspace:*",
         "@deepseek-ai/dsh-cua-mcp": "workspace:*",
         "@deepseek-ai/dsh-experimental-auto-review": "workspace:*",
         "@deepseek-ai/dsh-experimental-badge-skill-bundle": "workspace:*",
@@ -288,7 +286,7 @@
     },
     "apps/desktop": {
       "name": "@deepseek-ai/dsh-desktop",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-gateway": "workspace:*",
@@ -346,7 +344,7 @@
     },
     "apps/desktop-host": {
       "name": "@deepseek-ai/dsh-desktop-host",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh": "workspace:*",
@@ -385,7 +383,7 @@
     },
     "apps/desktop-publisher": {
       "name": "@deepseek-ai/dsh-desktop-publisher",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "cos-nodejs-sdk-v5": "3.0.0",
         "js-yaml": "^4.3.2",
@@ -397,7 +395,7 @@
     },
     "apps/plugin-market-generator": {
       "name": "@deepseek-ai/dsh-plugin-market-generator",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-plugin-market-index": "workspace:*",
         "commander": "^15.0.0",
@@ -416,7 +414,7 @@
     },
     "apps/web": {
       "name": "@deepseek-ai/dsh-web-frontend",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-message-quotes": "workspace:*",
       },
@@ -568,7 +566,7 @@
     },
     "packages/account/deepseek-account": {
       "name": "@deepseek-ai/dsh-deepseek-account",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "zod": "4.6.6",
@@ -595,7 +593,7 @@
     },
     "packages/account/deepseek-auth": {
       "name": "@deepseek-ai/dsh-deepseek-auth",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-credentials": "workspace:*",
@@ -616,7 +614,7 @@
     },
     "packages/account/deepseek-chat-import": {
       "name": "@deepseek-ai/dsh-deepseek-chat-import",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-typert-protocol": "workspace:*",
@@ -685,7 +683,7 @@
     },
     "packages/acp/acp": {
       "name": "@deepseek-ai/dsh-acp",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@agentclientprotocol/sdk": "1.4.0",
         "@deepseek-ai/dsh-brand": "workspace:*",
@@ -731,7 +729,7 @@
     },
     "packages/api/gateway": {
       "name": "@deepseek-ai/dsh-api-gateway",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-deque": "workspace:*",
         "@deepseek-ai/dsh-timeout": "workspace:*",
@@ -759,7 +757,7 @@
     },
     "packages/api/job-controller": {
       "name": "@deepseek-ai/dsh-api-job-controller",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-typert-protocol": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -786,7 +784,7 @@
     },
     "packages/api/remote-access": {
       "name": "@deepseek-ai/dsh-api-remote-access",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-typert-protocol": "workspace:*",
         "zod": "4.6.6",
@@ -806,7 +804,7 @@
     },
     "packages/api/remotes": {
       "name": "@deepseek-ai/dsh-api-remotes",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-deque": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
@@ -885,7 +883,7 @@
     },
     "packages/api/session-controller": {
       "name": "@deepseek-ai/dsh-api-session-controller",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-deque": "workspace:*",
@@ -974,7 +972,7 @@
     },
     "packages/api/settings-controller": {
       "name": "@deepseek-ai/dsh-api-settings-controller",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -1005,7 +1003,7 @@
     },
     "packages/api/terminal-controller": {
       "name": "@deepseek-ai/dsh-api-terminal-controller",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-deque": "workspace:*",
         "@deepseek-ai/dsh-lazy-require": "workspace:*",
@@ -1041,7 +1039,7 @@
     },
     "packages/api/workspace-controller": {
       "name": "@deepseek-ai/dsh-api-workspace-controller",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-deque": "workspace:*",
@@ -1080,7 +1078,7 @@
     },
     "packages/api/workspace-files": {
       "name": "@deepseek-ai/dsh-api-workspace-files",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-deque": "workspace:*",
         "@deepseek-ai/dsh-typert-protocol": "workspace:*",
@@ -1118,7 +1116,7 @@
     },
     "packages/api/workspace-git": {
       "name": "@deepseek-ai/dsh-api-workspace-git",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-typert-protocol": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -1144,7 +1142,7 @@
     },
     "packages/attachment/attachment": {
       "name": "@deepseek-ai/dsh-attachment",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-brand": "workspace:*",
@@ -1157,7 +1155,7 @@
     },
     "packages/attachment/attachment-local": {
       "name": "@deepseek-ai/dsh-attachment-local",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-lazy-require": "workspace:*",
@@ -1177,7 +1175,7 @@
     },
     "packages/boot/app-boot": {
       "name": "@deepseek-ai/dsh-app-boot",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-atomic-write": "workspace:*",
         "@deepseek-ai/dsh-native-command": "workspace:*",
@@ -1188,6 +1186,7 @@
         "node-addon-require-builtin": "^0.1.10",
         "resolve.exports": "^2.0.3",
         "semver": "^7.8.5",
+        "yaml": "^2.8.1",
       },
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
@@ -1212,7 +1211,7 @@
     },
     "packages/boot/cmdline": {
       "name": "@deepseek-ai/dsh-cmdline",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/cordis-plugin-include": "workspace:~",
@@ -1226,7 +1225,7 @@
     },
     "packages/boot/config-editor": {
       "name": "@deepseek-ai/dsh-config-editor",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-atomic-write": "workspace:*",
         "yaml": "^2.8.1",
@@ -1251,7 +1250,7 @@
     },
     "packages/boot/hmr": {
       "name": "@deepseek-ai/dsh-hmr",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@babel/code-frame": "^7.29.0",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -1282,7 +1281,7 @@
     },
     "packages/boot/plugin-manager": {
       "name": "@deepseek-ai/dsh-plugin-manager",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-app-boot": "workspace:*",
         "@deepseek-ai/dsh-atomic-write": "workspace:*",
@@ -1348,7 +1347,7 @@
     },
     "packages/boot/plugin-market": {
       "name": "@deepseek-ai/dsh-plugin-market",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-app-boot": "workspace:*",
         "@deepseek-ai/dsh-atomic-write": "workspace:*",
@@ -1403,7 +1402,7 @@
     },
     "packages/boot/remote-config": {
       "name": "@deepseek-ai/dsh-remote-config",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-anonymous-user-id": "workspace:*",
         "@deepseek-ai/dsh-timeout": "workspace:*",
@@ -1429,7 +1428,7 @@
     },
     "packages/browser-use/browser-use": {
       "name": "@deepseek-ai/dsh-browser-use",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-brand": "workspace:*",
@@ -1440,7 +1439,7 @@
     },
     "packages/bundle/acp-app": {
       "name": "@deepseek-ai/dsh-acp-app",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-acp": "workspace:*",
         "@deepseek-ai/dsh-cmdline": "workspace:*",
@@ -1456,7 +1455,7 @@
     },
     "packages/bundle/base": {
       "name": "@deepseek-ai/dsh-base",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/cordis-plugin-timer": "workspace:~",
         "@deepseek-ai/dsh-agent": "workspace:*",
@@ -1573,7 +1572,7 @@
     },
     "packages/bundle/headless": {
       "name": "@deepseek-ai/dsh-headless",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-agent-preset-registry": "workspace:*",
         "@deepseek-ai/dsh-brand": "workspace:*",
@@ -1621,7 +1620,7 @@
     },
     "packages/bundle/sdk-app": {
       "name": "@deepseek-ai/dsh-sdk-app",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-action-cards": "workspace:*",
         "@deepseek-ai/dsh-agent-preset": "workspace:*",
@@ -1660,7 +1659,7 @@
     },
     "packages/bundle/sdk-minimal": {
       "name": "@deepseek-ai/dsh-sdk-minimal",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/cordis-plugin-timer": "workspace:~",
         "@deepseek-ai/dsh-agent": "workspace:*",
@@ -1710,7 +1709,7 @@
     },
     "packages/bundle/sdk-preset": {
       "name": "@deepseek-ai/dsh-sdk-preset",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-agent-instructions": "workspace:*",
         "@deepseek-ai/dsh-agent-preset": "workspace:*",
@@ -1759,7 +1758,7 @@
     },
     "packages/bundle/web-app": {
       "name": "@deepseek-ai/dsh-web-app",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-action-cards": "workspace:*",
         "@deepseek-ai/dsh-agent-instructions": "workspace:*",
@@ -1775,6 +1774,7 @@
         "@deepseek-ai/dsh-api-workspace-files": "workspace:*",
         "@deepseek-ai/dsh-api-workspace-git": "workspace:*",
         "@deepseek-ai/dsh-app-boot": "workspace:*",
+        "@deepseek-ai/dsh-app-cast": "workspace:*",
         "@deepseek-ai/dsh-client-connection": "workspace:*",
         "@deepseek-ai/dsh-client-file-upload": "workspace:*",
         "@deepseek-ai/dsh-client-hmr": "workspace:*",
@@ -1863,16 +1863,21 @@
         "@deepseek-ai/dsh-command-goal": "workspace:*",
         "@deepseek-ai/dsh-compaction-basic": "workspace:*",
         "@deepseek-ai/dsh-compaction-tool-result-pruner": "workspace:*",
+        "@deepseek-ai/dsh-computer-use": "workspace:*",
         "@deepseek-ai/dsh-cordis-client-runner": "workspace:*",
         "@deepseek-ai/dsh-cordis-host-runner": "workspace:*",
         "@deepseek-ai/dsh-creation-recommendations": "workspace:*",
+        "@deepseek-ai/dsh-cua": "workspace:*",
+        "@deepseek-ai/dsh-cua-animations": "workspace:*",
         "@deepseek-ai/dsh-deepseek-chat-import": "workspace:*",
         "@deepseek-ai/dsh-deliverable-file-references": "workspace:*",
         "@deepseek-ai/dsh-device-hub": "workspace:*",
         "@deepseek-ai/dsh-file-reference": "workspace:*",
         "@deepseek-ai/dsh-file-reference-local": "workspace:*",
+        "@deepseek-ai/dsh-frame-forwarding": "workspace:*",
         "@deepseek-ai/dsh-git-push-guard": "workspace:*",
         "@deepseek-ai/dsh-harness-dev-context": "workspace:*",
+        "@deepseek-ai/dsh-host-authentication-token": "workspace:*",
         "@deepseek-ai/dsh-host-authentication-token": "workspace:*",
         "@deepseek-ai/dsh-host-directory-picker-auto": "workspace:*",
         "@deepseek-ai/dsh-host-directory-picker-browse": "workspace:*",
@@ -1961,6 +1966,10 @@
         "@deepseek-ai/dsh-typert-registry": "workspace:*",
         "@deepseek-ai/libreoffice-kit": "0.2.5",
       },
+      "optionalDependencies": {
+        "@deepseek-ai/dsh-cua-macos": "workspace:*",
+        "@deepseek-ai/dsh-cua-windows": "workspace:*",
+      },
       "peerDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/cordis-plugin-loader": "workspace:~",
@@ -1969,7 +1978,7 @@
     },
     "packages/client/config": {
       "name": "@deepseek-ai/dsh-client-config",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-client-store": "workspace:*",
@@ -1981,7 +1990,7 @@
     },
     "packages/client/connection": {
       "name": "@deepseek-ai/dsh-client-connection",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -2006,7 +2015,7 @@
     },
     "packages/client/file-upload": {
       "name": "@deepseek-ai/dsh-client-file-upload",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-typert-protocol": "workspace:*",
@@ -2028,7 +2037,7 @@
     },
     "packages/client/hmr": {
       "name": "@deepseek-ai/dsh-client-hmr",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-deque": "workspace:*",
         "@deepseek-ai/dsh-typert-protocol": "workspace:*",
@@ -2048,7 +2057,7 @@
     },
     "packages/client/locale": {
       "name": "@deepseek-ai/dsh-client-locale",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -2072,7 +2081,7 @@
     },
     "packages/client/modules": {
       "name": "@deepseek-ai/dsh-client-modules",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/cordis-plugin-loader": "workspace:~",
@@ -2091,7 +2100,7 @@
     },
     "packages/client/product-analytics": {
       "name": "@deepseek-ai/dsh-client-product-analytics",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-host-environment": "workspace:*",
         "@deepseek-ai/dsh-typert-protocol": "workspace:*",
@@ -2122,7 +2131,7 @@
     },
     "packages/client/remote-connection": {
       "name": "@deepseek-ai/dsh-client-remote-connection",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-typert-protocol": "workspace:*",
@@ -2168,7 +2177,7 @@
     },
     "packages/client/resources": {
       "name": "@deepseek-ai/dsh-client-resources",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-client-store": "workspace:*",
@@ -2183,7 +2192,7 @@
     },
     "packages/client/script-realm": {
       "name": "@deepseek-ai/dsh-client-script-realm",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-brand": "workspace:*",
@@ -2194,7 +2203,7 @@
     },
     "packages/client/script-realm-iframe": {
       "name": "@deepseek-ai/dsh-client-script-realm-iframe",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-client-script-realm": "workspace:*",
@@ -2205,7 +2214,7 @@
     },
     "packages/client/shortcuts": {
       "name": "@deepseek-ai/dsh-client-shortcuts",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-util-crypto": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
@@ -2226,7 +2235,7 @@
     },
     "packages/client/store": {
       "name": "@deepseek-ai/dsh-client-store",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "immer": "^10.1.1",
@@ -2238,7 +2247,7 @@
     },
     "packages/client/ui-account-notifications": {
       "name": "@deepseek-ai/dsh-client-ui-account-notifications",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -2263,7 +2272,7 @@
     },
     "packages/client/ui-action-cards": {
       "name": "@deepseek-ai/dsh-client-ui-action-cards",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-action-cards": "workspace:*",
@@ -2288,7 +2297,7 @@
     },
     "packages/client/ui-agent-preset": {
       "name": "@deepseek-ai/dsh-client-ui-agent-preset",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-agent-preset-registry": "workspace:*",
@@ -2319,7 +2328,7 @@
     },
     "packages/client/ui-agent-team": {
       "name": "@deepseek-ai/dsh-client-ui-agent-team",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-agent": "workspace:*",
@@ -2351,7 +2360,7 @@
     },
     "packages/client/ui-approval": {
       "name": "@deepseek-ai/dsh-client-ui-approval",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-remotes": "workspace:*",
@@ -2375,7 +2384,7 @@
     },
     "packages/client/ui-attachment": {
       "name": "@deepseek-ai/dsh-client-ui-attachment",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-attachment": "workspace:*",
@@ -2401,7 +2410,7 @@
     },
     "packages/client/ui-brand-official": {
       "name": "@deepseek-ai/dsh-client-ui-brand-official",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
@@ -2421,7 +2430,7 @@
     },
     "packages/client/ui-chat": {
       "name": "@deepseek-ai/dsh-client-ui-chat",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -2477,7 +2486,7 @@
     },
     "packages/client/ui-commands": {
       "name": "@deepseek-ai/dsh-client-ui-commands",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-remotes": "workspace:*",
@@ -2506,7 +2515,7 @@
     },
     "packages/client/ui-connector-account": {
       "name": "@deepseek-ai/dsh-client-ui-connector-account",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-typert-protocol": "workspace:*",
         "zod": "4.6.6",
@@ -2536,7 +2545,7 @@
     },
     "packages/client/ui-context-menu": {
       "name": "@deepseek-ai/dsh-client-ui-context-menu",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -2563,7 +2572,7 @@
     },
     "packages/client/ui-conversation": {
       "name": "@deepseek-ai/dsh-client-ui-conversation",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -2627,7 +2636,7 @@
     },
     "packages/client/ui-creation-recommendations": {
       "name": "@deepseek-ai/dsh-client-ui-creation-recommendations",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-action-cards": "workspace:*",
@@ -2650,7 +2659,7 @@
     },
     "packages/client/ui-deliverables": {
       "name": "@deepseek-ai/dsh-client-ui-deliverables",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-typert-protocol": "workspace:*",
       },
@@ -2694,7 +2703,7 @@
     },
     "packages/client/ui-device-info": {
       "name": "@deepseek-ai/dsh-client-ui-device-info",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/cordis-plugin-loader": "workspace:~",
@@ -2707,7 +2716,7 @@
     },
     "packages/client/ui-directory-picker-browse": {
       "name": "@deepseek-ai/dsh-client-ui-directory-picker-browse",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-remotes": "workspace:*",
@@ -2728,7 +2737,7 @@
     },
     "packages/client/ui-directory-picker-native": {
       "name": "@deepseek-ai/dsh-client-ui-directory-picker-native",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-remote-access": "workspace:*",
@@ -2746,7 +2755,7 @@
     },
     "packages/client/ui-dockkit": {
       "name": "@deepseek-ai/dsh-client-ui-dockkit",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-brand": "workspace:*",
@@ -2762,7 +2771,7 @@
     },
     "packages/client/ui-entry-customization": {
       "name": "@deepseek-ai/dsh-client-ui-entry-customization",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-client-locale": "workspace:*",
@@ -2788,7 +2797,7 @@
     },
     "packages/client/ui-file-actions": {
       "name": "@deepseek-ai/dsh-client-ui-file-actions",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-workspace-files": "workspace:*",
@@ -2811,7 +2820,7 @@
     },
     "packages/client/ui-file-drag": {
       "name": "@deepseek-ai/dsh-client-ui-file-drag",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-client-locale": "workspace:*",
@@ -2831,7 +2840,7 @@
     },
     "packages/client/ui-git-branch": {
       "name": "@deepseek-ai/dsh-client-ui-git-branch",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-remotes": "workspace:*",
@@ -2857,7 +2866,7 @@
     },
     "packages/client/ui-git-push-guard": {
       "name": "@deepseek-ai/dsh-client-ui-git-push-guard",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-client-locale": "workspace:*",
@@ -2879,7 +2888,7 @@
     },
     "packages/client/ui-goal": {
       "name": "@deepseek-ai/dsh-client-ui-goal",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-remotes": "workspace:*",
@@ -2907,7 +2916,7 @@
     },
     "packages/client/ui-input-trigger": {
       "name": "@deepseek-ai/dsh-client-ui-input-trigger",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-session-controller": "workspace:*",
@@ -2931,7 +2940,7 @@
     },
     "packages/client/ui-jobs": {
       "name": "@deepseek-ai/dsh-client-ui-jobs",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-job-controller": "workspace:*",
@@ -2955,7 +2964,7 @@
     },
     "packages/client/ui-layout": {
       "name": "@deepseek-ai/dsh-client-ui-layout",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-brand": "workspace:*",
@@ -2974,7 +2983,7 @@
     },
     "packages/client/ui-message-feedback": {
       "name": "@deepseek-ai/dsh-client-ui-message-feedback",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-remotes": "workspace:*",
@@ -3005,7 +3014,7 @@
     },
     "packages/client/ui-model-selection": {
       "name": "@deepseek-ai/dsh-client-ui-model-selection",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-agent": "workspace:*",
@@ -3040,7 +3049,7 @@
     },
     "packages/client/ui-open-in-app": {
       "name": "@deepseek-ai/dsh-client-ui-open-in-app",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-gateway": "workspace:*",
@@ -3078,7 +3087,7 @@
     },
     "packages/client/ui-permission-presets": {
       "name": "@deepseek-ai/dsh-client-ui-permission-presets",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-remotes": "workspace:*",
@@ -3106,7 +3115,7 @@
     },
     "packages/client/ui-plan": {
       "name": "@deepseek-ai/dsh-client-ui-plan",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-remotes": "workspace:*",
@@ -3137,7 +3146,7 @@
     },
     "packages/client/ui-plugin-manager": {
       "name": "@deepseek-ai/dsh-client-ui-plugin-manager",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-timeout": "workspace:*",
         "@deepseek-ai/dsh-typert-protocol": "workspace:*",
@@ -3177,7 +3186,7 @@
     },
     "packages/client/ui-plugin-market": {
       "name": "@deepseek-ai/dsh-client-ui-plugin-market",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-remotes": "workspace:*",
@@ -3203,7 +3212,7 @@
     },
     "packages/client/ui-plugin-recommendations": {
       "name": "@deepseek-ai/dsh-client-ui-plugin-recommendations",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-action-cards": "workspace:*",
@@ -3228,7 +3237,7 @@
     },
     "packages/client/ui-primitives": {
       "name": "@deepseek-ai/dsh-client-ui-primitives",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-client-store": "workspace:*",
@@ -3263,7 +3272,7 @@
     },
     "packages/client/ui-react": {
       "name": "@deepseek-ai/dsh-client-ui-react",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@tanstack/react-virtual": "3.14.10",
@@ -3276,7 +3285,7 @@
     },
     "packages/client/ui-reference": {
       "name": "@deepseek-ai/dsh-client-ui-reference",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-remotes": "workspace:*",
@@ -3307,7 +3316,7 @@
     },
     "packages/client/ui-renderer": {
       "name": "@deepseek-ai/dsh-client-ui-renderer",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-client-modules": "workspace:*",
@@ -3325,7 +3334,7 @@
     },
     "packages/client/ui-responsive": {
       "name": "@deepseek-ai/dsh-client-ui-responsive",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
@@ -3340,7 +3349,7 @@
     },
     "packages/client/ui-schedule": {
       "name": "@deepseek-ai/dsh-client-ui-schedule",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-remote-access": "workspace:*",
@@ -3379,7 +3388,7 @@
     },
     "packages/client/ui-secret-mask": {
       "name": "@deepseek-ai/dsh-client-ui-secret-mask",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-client-locale": "workspace:*",
@@ -3395,7 +3404,7 @@
     },
     "packages/client/ui-session": {
       "name": "@deepseek-ai/dsh-client-ui-session",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-remote-access": "workspace:*",
@@ -3414,7 +3423,7 @@
     },
     "packages/client/ui-session-panel": {
       "name": "@deepseek-ai/dsh-client-ui-session-panel",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-remotes": "workspace:*",
@@ -3446,7 +3455,7 @@
     },
     "packages/client/ui-session-status": {
       "name": "@deepseek-ai/dsh-client-ui-session-status",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-deque": "workspace:*",
         "@deepseek-ai/dsh-typert-protocol": "workspace:*",
@@ -3479,7 +3488,7 @@
     },
     "packages/client/ui-settings": {
       "name": "@deepseek-ai/dsh-client-ui-settings",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -3499,7 +3508,7 @@
     },
     "packages/client/ui-settings-account": {
       "name": "@deepseek-ai/dsh-client-ui-settings-account",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -3535,7 +3544,7 @@
     },
     "packages/client/ui-settings-agent-loop": {
       "name": "@deepseek-ai/dsh-client-ui-settings-agent-loop",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-remotes": "workspace:*",
@@ -3555,7 +3564,7 @@
     },
     "packages/client/ui-settings-general": {
       "name": "@deepseek-ai/dsh-client-ui-settings-general",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -3590,7 +3599,7 @@
     },
     "packages/client/ui-settings-models": {
       "name": "@deepseek-ai/dsh-client-ui-settings-models",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -3618,7 +3627,7 @@
     },
     "packages/client/ui-settings-models-signin": {
       "name": "@deepseek-ai/dsh-client-ui-settings-models-signin",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-typert-protocol": "workspace:*",
       },
@@ -3646,7 +3655,7 @@
     },
     "packages/client/ui-settings-session-log": {
       "name": "@deepseek-ai/dsh-client-ui-settings-session-log",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-remotes": "workspace:*",
@@ -3667,7 +3676,7 @@
     },
     "packages/client/ui-settings-shell": {
       "name": "@deepseek-ai/dsh-client-ui-settings-shell",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-remotes": "workspace:*",
@@ -3687,7 +3696,7 @@
     },
     "packages/client/ui-settings-subagent": {
       "name": "@deepseek-ai/dsh-client-ui-settings-subagent",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-remotes": "workspace:*",
@@ -3708,7 +3717,7 @@
     },
     "packages/client/ui-settings-web-search": {
       "name": "@deepseek-ai/dsh-client-ui-settings-web-search",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-remotes": "workspace:*",
@@ -3729,7 +3738,7 @@
     },
     "packages/client/ui-settings-web-search-ollama": {
       "name": "@deepseek-ai/dsh-client-ui-settings-web-search-ollama",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-remotes": "workspace:*",
@@ -3749,7 +3758,7 @@
     },
     "packages/client/ui-shortcuts": {
       "name": "@deepseek-ai/dsh-client-ui-shortcuts",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-brand": "workspace:*",
@@ -3772,7 +3781,7 @@
     },
     "packages/client/ui-sidebar": {
       "name": "@deepseek-ai/dsh-client-ui-sidebar",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-workspace-controller": "workspace:*",
@@ -3796,7 +3805,7 @@
     },
     "packages/client/ui-sidebar-browser": {
       "name": "@deepseek-ai/dsh-client-ui-sidebar-browser",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-workspace-controller": "workspace:*",
@@ -3820,7 +3829,7 @@
     },
     "packages/client/ui-sidebar-documentpreview": {
       "name": "@deepseek-ai/dsh-client-ui-sidebar-documentpreview",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -3883,7 +3892,7 @@
     },
     "packages/client/ui-sidebar-files": {
       "name": "@deepseek-ai/dsh-client-ui-sidebar-files",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-remotes": "workspace:*",
@@ -3914,7 +3923,7 @@
     },
     "packages/client/ui-sidebar-right": {
       "name": "@deepseek-ai/dsh-client-ui-sidebar-right",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-session-controller": "workspace:*",
@@ -3949,7 +3958,7 @@
     },
     "packages/client/ui-sidebar-terminal": {
       "name": "@deepseek-ai/dsh-client-ui-sidebar-terminal",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-remotes": "workspace:*",
@@ -3981,7 +3990,7 @@
     },
     "packages/client/ui-skill": {
       "name": "@deepseek-ai/dsh-client-ui-skill",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-remotes": "workspace:*",
@@ -4011,7 +4020,7 @@
     },
     "packages/client/ui-slots": {
       "name": "@deepseek-ai/dsh-client-ui-slots",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-client-store": "workspace:*",
@@ -4023,7 +4032,7 @@
     },
     "packages/client/ui-subagent": {
       "name": "@deepseek-ai/dsh-client-ui-subagent",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-session-controller": "workspace:*",
@@ -4055,7 +4064,7 @@
     },
     "packages/client/ui-theme": {
       "name": "@deepseek-ai/dsh-client-ui-theme",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -4082,7 +4091,7 @@
     },
     "packages/client/ui-tool": {
       "name": "@deepseek-ai/dsh-client-ui-tool",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-agent": "workspace:*",
@@ -4133,7 +4142,7 @@
     },
     "packages/client/ui-trajectory": {
       "name": "@deepseek-ai/dsh-client-ui-trajectory",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-typert-protocol": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -4174,7 +4183,7 @@
     },
     "packages/client/ui-user-questions": {
       "name": "@deepseek-ai/dsh-client-ui-user-questions",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-agent": "workspace:*",
@@ -4210,7 +4219,7 @@
     },
     "packages/client/ui-workflow-run": {
       "name": "@deepseek-ai/dsh-client-ui-workflow-run",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-session-controller": "workspace:*",
@@ -4236,7 +4245,7 @@
     },
     "packages/client/ui-workspace": {
       "name": "@deepseek-ai/dsh-client-ui-workspace",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -4282,7 +4291,7 @@
     },
     "packages/client/web": {
       "name": "@deepseek-ai/dsh-client-web",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/cordis-plugin-loader": "workspace:~",
@@ -4300,7 +4309,7 @@
     },
     "packages/compaction/command-compact": {
       "name": "@deepseek-ai/dsh-command-compact",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
       },
@@ -4324,7 +4333,7 @@
     },
     "packages/compaction/compaction": {
       "name": "@deepseek-ai/dsh-compaction",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
@@ -4343,7 +4352,7 @@
     },
     "packages/compaction/compaction-basic": {
       "name": "@deepseek-ai/dsh-compaction-basic",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
@@ -4388,7 +4397,7 @@
     },
     "packages/compaction/compaction-image-offload": {
       "name": "@deepseek-ai/dsh-compaction-image-offload",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-util-values": "workspace:*",
       },
@@ -4418,7 +4427,7 @@
     },
     "packages/compaction/compaction-tool-result-pruner": {
       "name": "@deepseek-ai/dsh-compaction-tool-result-pruner",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-util-values": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -4446,9 +4455,51 @@
         "@deepseek-ai/dsh-token-meter": "workspace:*",
       },
     },
+    "packages/computer-use/app-cast": {
+      "name": "@deepseek-ai/dsh-app-cast",
+      "version": "0.3.0-rc.2",
+      "dependencies": {
+        "@deepseek-ai/dsh-brand": "workspace:*",
+        "@deepseek-ai/dsh-typert-protocol": "workspace:*",
+        "@deepseek-ai/schemastery": "workspace:~",
+        "zod": "4.6.6",
+      },
+      "devDependencies": {
+        "@deepseek-ai/cordis": "workspace:~",
+        "@deepseek-ai/cordis-plugin-include": "workspace:~",
+        "@deepseek-ai/cordis-plugin-loader": "workspace:~",
+        "@deepseek-ai/dsh-agent": "workspace:*",
+        "@deepseek-ai/dsh-api-remotes": "workspace:*",
+        "@deepseek-ai/dsh-client-config": "workspace:*",
+        "@deepseek-ai/dsh-client-connection": "workspace:*",
+        "@deepseek-ai/dsh-client-locale": "workspace:*",
+        "@deepseek-ai/dsh-client-store": "workspace:*",
+        "@deepseek-ai/dsh-client-ui-layout": "workspace:*",
+        "@deepseek-ai/dsh-client-ui-plugin-manager": "workspace:*",
+        "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
+        "@deepseek-ai/dsh-client-ui-renderer": "workspace:*",
+        "@deepseek-ai/dsh-client-ui-sidebar-right": "workspace:*",
+        "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
+        "@deepseek-ai/dsh-cua": "workspace:*",
+        "@deepseek-ai/dsh-error": "workspace:*",
+        "@deepseek-ai/dsh-frame-forwarding": "workspace:*",
+        "@deepseek-ai/dsh-remote-mock": "workspace:*",
+        "@deepseek-ai/dsh-session": "workspace:*",
+        "@deepseek-ai/dsh-subprocess": "workspace:*",
+        "@deepseek-ai/dsh-util-values": "workspace:*",
+        "@deepseek-ai/libreoffice-kit": "0.2.5",
+        "@testing-library/react": "^16.3.3",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+      },
+      "peerDependencies": {
+        "@deepseek-ai/cordis": "workspace:~",
+        "@deepseek-ai/dsh-error": "workspace:*",
+      },
+    },
     "packages/computer-use/computer-use": {
       "name": "@deepseek-ai/dsh-computer-use",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-brand": "workspace:*",
@@ -4457,9 +4508,294 @@
         "@deepseek-ai/cordis": "workspace:~",
       },
     },
+    "packages/computer-use/cua": {
+      "name": "@deepseek-ai/dsh-cua",
+      "version": "0.3.0-rc.2",
+      "dependencies": {
+        "@deepseek-ai/dsh-atomic-write": "workspace:*",
+        "@deepseek-ai/dsh-brand": "workspace:*",
+        "@deepseek-ai/dsh-llm": "workspace:*",
+        "@deepseek-ai/dsh-storage-domain": "workspace:*",
+        "@deepseek-ai/dsh-typert-protocol": "workspace:*",
+        "@deepseek-ai/schemastery": "workspace:~",
+        "zod": "4.6.6",
+      },
+      "devDependencies": {
+        "@deepseek-ai/cordis": "workspace:~",
+        "@deepseek-ai/cordis-plugin-include": "workspace:~",
+        "@deepseek-ai/cordis-plugin-loader": "workspace:~",
+        "@deepseek-ai/cordis-plugin-timer": "workspace:~",
+        "@deepseek-ai/dsh-agent": "workspace:*",
+        "@deepseek-ai/dsh-agent-loop": "workspace:*",
+        "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
+        "@deepseek-ai/dsh-agent-preset-registry": "workspace:*",
+        "@deepseek-ai/dsh-api-gateway": "workspace:*",
+        "@deepseek-ai/dsh-api-remotes": "workspace:*",
+        "@deepseek-ai/dsh-app-boot": "workspace:*",
+        "@deepseek-ai/dsh-attachment": "workspace:*",
+        "@deepseek-ai/dsh-attachment-local": "workspace:*",
+        "@deepseek-ai/dsh-client-locale": "workspace:*",
+        "@deepseek-ai/dsh-client-resources": "workspace:*",
+        "@deepseek-ai/dsh-client-shortcuts": "workspace:*",
+        "@deepseek-ai/dsh-client-store": "workspace:*",
+        "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
+        "@deepseek-ai/dsh-client-ui-approval": "workspace:*",
+        "@deepseek-ai/dsh-client-ui-conversation": "workspace:*",
+        "@deepseek-ai/dsh-client-ui-layout": "workspace:*",
+        "@deepseek-ai/dsh-client-ui-plugin-manager": "workspace:*",
+        "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
+        "@deepseek-ai/dsh-client-ui-renderer": "workspace:*",
+        "@deepseek-ai/dsh-client-ui-session-panel": "workspace:*",
+        "@deepseek-ai/dsh-client-ui-settings": "workspace:*",
+        "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
+        "@deepseek-ai/dsh-client-ui-tool": "workspace:*",
+        "@deepseek-ai/dsh-client-ui-user-questions": "workspace:*",
+        "@deepseek-ai/dsh-computer-use": "workspace:*",
+        "@deepseek-ai/dsh-config-editor": "workspace:*",
+        "@deepseek-ai/dsh-error": "workspace:*",
+        "@deepseek-ai/dsh-fs-local": "workspace:*",
+        "@deepseek-ai/dsh-hmr": "workspace:*",
+        "@deepseek-ai/dsh-llm-deepseek": "workspace:*",
+        "@deepseek-ai/dsh-loader-smoke": "workspace:*",
+        "@deepseek-ai/dsh-ptc-runtime": "workspace:*",
+        "@deepseek-ai/dsh-ptc-runtime-node": "workspace:*",
+        "@deepseek-ai/dsh-sandbox-local": "workspace:*",
+        "@deepseek-ai/dsh-sandbox-policy": "workspace:*",
+        "@deepseek-ai/dsh-scope": "workspace:*",
+        "@deepseek-ai/dsh-session": "workspace:*",
+        "@deepseek-ai/dsh-session-data-persisted": "workspace:*",
+        "@deepseek-ai/dsh-session-projection": "workspace:*",
+        "@deepseek-ai/dsh-session-store": "workspace:*",
+        "@deepseek-ai/dsh-skill": "workspace:*",
+        "@deepseek-ai/dsh-storage": "workspace:*",
+        "@deepseek-ai/dsh-storage-json": "workspace:*",
+        "@deepseek-ai/dsh-subagent": "workspace:*",
+        "@deepseek-ai/dsh-subprocess": "workspace:*",
+        "@deepseek-ai/dsh-subprocess-local": "workspace:*",
+        "@deepseek-ai/dsh-system-prompt": "workspace:*",
+        "@deepseek-ai/dsh-tool-registry-native": "workspace:*",
+        "@deepseek-ai/dsh-tool-registry-ptc": "workspace:*",
+        "@deepseek-ai/dsh-tools": "workspace:*",
+        "@deepseek-ai/dsh-user-questions": "workspace:*",
+        "@deepseek-ai/dsh-util-values": "workspace:*",
+        "@deepseek-ai/dsh-working-directory": "workspace:*",
+        "@testing-library/react": "^16.1.0",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "sharp": "^0.35.3",
+      },
+      "peerDependencies": {
+        "@deepseek-ai/cordis": "workspace:~",
+        "@deepseek-ai/cordis-plugin-loader": "workspace:~",
+        "@deepseek-ai/dsh-agent": "workspace:*",
+        "@deepseek-ai/dsh-attachment": "workspace:*",
+        "@deepseek-ai/dsh-error": "workspace:*",
+        "@deepseek-ai/dsh-ptc-runtime-node": "workspace:*",
+        "@deepseek-ai/dsh-scope": "workspace:*",
+        "@deepseek-ai/dsh-tool-registry-ptc": "workspace:*",
+        "@deepseek-ai/dsh-tools": "workspace:*",
+        "@deepseek-ai/dsh-user-questions": "workspace:*",
+      },
+    },
+    "packages/computer-use/cua-animations": {
+      "name": "@deepseek-ai/dsh-cua-animations",
+      "version": "0.3.0-rc.2",
+      "dependencies": {
+        "@deepseek-ai/dsh-util-values": "workspace:*",
+        "@deepseek-ai/schemastery": "workspace:~",
+        "zod": "4.6.6",
+      },
+      "devDependencies": {
+        "@deepseek-ai/cordis": "workspace:~",
+        "@deepseek-ai/cordis-plugin-include": "workspace:~",
+        "@deepseek-ai/cordis-plugin-loader": "workspace:~",
+        "@deepseek-ai/dsh-agent": "workspace:*",
+        "@deepseek-ai/dsh-brand": "workspace:*",
+        "@deepseek-ai/dsh-cua": "workspace:*",
+        "@deepseek-ai/dsh-error": "workspace:*",
+        "@deepseek-ai/dsh-session": "workspace:*",
+        "@deepseek-ai/dsh-subprocess": "workspace:*",
+      },
+      "peerDependencies": {
+        "@deepseek-ai/cordis": "workspace:~",
+        "@deepseek-ai/dsh-error": "workspace:*",
+      },
+    },
+    "packages/computer-use/cua-macos": {
+      "name": "@deepseek-ai/dsh-cua-macos",
+      "version": "0.3.0-rc.2",
+      "dependencies": {
+        "@deepseek-ai/dsh-cua": "workspace:*",
+        "@deepseek-ai/schemastery": "workspace:~",
+        "zod": "4.6.6",
+      },
+      "devDependencies": {
+        "@deepseek-ai/cordis": "workspace:~",
+        "@deepseek-ai/cordis-plugin-include": "workspace:~",
+        "@deepseek-ai/cordis-plugin-loader": "workspace:~",
+        "@deepseek-ai/cordis-plugin-timer": "workspace:~",
+        "@deepseek-ai/dsh-agent": "workspace:*",
+        "@deepseek-ai/dsh-agent-loop": "workspace:*",
+        "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
+        "@deepseek-ai/dsh-app-boot": "workspace:*",
+        "@deepseek-ai/dsh-attachment": "workspace:*",
+        "@deepseek-ai/dsh-attachment-local": "workspace:*",
+        "@deepseek-ai/dsh-brand": "workspace:*",
+        "@deepseek-ai/dsh-computer-use": "workspace:*",
+        "@deepseek-ai/dsh-config-editor": "workspace:*",
+        "@deepseek-ai/dsh-fs-local": "workspace:*",
+        "@deepseek-ai/dsh-hmr": "workspace:*",
+        "@deepseek-ai/dsh-llm": "workspace:*",
+        "@deepseek-ai/dsh-llm-deepseek": "workspace:*",
+        "@deepseek-ai/dsh-ptc-runtime": "workspace:*",
+        "@deepseek-ai/dsh-ptc-runtime-node": "workspace:*",
+        "@deepseek-ai/dsh-sandbox-local": "workspace:*",
+        "@deepseek-ai/dsh-sandbox-policy": "workspace:*",
+        "@deepseek-ai/dsh-session": "workspace:*",
+        "@deepseek-ai/dsh-session-data-persisted": "workspace:*",
+        "@deepseek-ai/dsh-session-projection": "workspace:*",
+        "@deepseek-ai/dsh-session-store": "workspace:*",
+        "@deepseek-ai/dsh-settings": "workspace:*",
+        "@deepseek-ai/dsh-storage": "workspace:*",
+        "@deepseek-ai/dsh-storage-domain": "workspace:*",
+        "@deepseek-ai/dsh-storage-json": "workspace:*",
+        "@deepseek-ai/dsh-subagent": "workspace:*",
+        "@deepseek-ai/dsh-subagent-spawn-in-process": "workspace:*",
+        "@deepseek-ai/dsh-subprocess": "workspace:*",
+        "@deepseek-ai/dsh-subprocess-local": "workspace:*",
+        "@deepseek-ai/dsh-system-prompt": "workspace:*",
+        "@deepseek-ai/dsh-tool-registry-native": "workspace:*",
+        "@deepseek-ai/dsh-tool-registry-ptc": "workspace:*",
+        "@deepseek-ai/dsh-tool-testkit": "workspace:*",
+        "@deepseek-ai/dsh-tools": "workspace:*",
+        "@deepseek-ai/dsh-user-questions": "workspace:*",
+        "@deepseek-ai/dsh-working-directory": "workspace:*",
+        "ajv": "^8.20.0",
+        "sharp": "^0.35.3",
+      },
+      "peerDependencies": {
+        "@deepseek-ai/cordis": "workspace:~",
+        "@deepseek-ai/dsh-agent": "workspace:*",
+        "@deepseek-ai/dsh-computer-use": "workspace:*",
+        "@deepseek-ai/dsh-llm": "workspace:*",
+        "@deepseek-ai/dsh-subprocess": "workspace:*",
+        "@deepseek-ai/dsh-system-prompt": "workspace:*",
+        "@deepseek-ai/dsh-tools": "workspace:*",
+        "@deepseek-ai/dsh-user-questions": "workspace:*",
+      },
+    },
+    "packages/computer-use/cua-mcp": {
+      "name": "@deepseek-ai/dsh-cua-mcp",
+      "version": "0.3.0-rc.2",
+      "dependencies": {
+        "@deepseek-ai/dsh-agent": "workspace:*",
+        "@deepseek-ai/dsh-agent-loop": "workspace:*",
+        "@deepseek-ai/dsh-agent-preset": "workspace:*",
+        "@deepseek-ai/dsh-agent-preset-registry": "workspace:*",
+        "@deepseek-ai/dsh-attachment-local": "workspace:*",
+        "@deepseek-ai/dsh-brand": "workspace:*",
+        "@deepseek-ai/dsh-cmdline": "workspace:*",
+        "@deepseek-ai/dsh-computer-use": "workspace:*",
+        "@deepseek-ai/dsh-cua": "workspace:*",
+        "@deepseek-ai/dsh-fs-sandbox": "workspace:*",
+        "@deepseek-ai/dsh-llm": "workspace:*",
+        "@deepseek-ai/dsh-sandbox-local": "workspace:*",
+        "@deepseek-ai/dsh-sandbox-policy": "workspace:*",
+        "@deepseek-ai/dsh-session": "workspace:*",
+        "@deepseek-ai/dsh-session-data-persisted": "workspace:*",
+        "@deepseek-ai/dsh-session-persistence-jsonl": "workspace:*",
+        "@deepseek-ai/dsh-session-projection": "workspace:*",
+        "@deepseek-ai/dsh-session-store": "workspace:*",
+        "@deepseek-ai/dsh-storage": "workspace:*",
+        "@deepseek-ai/dsh-storage-domain": "workspace:*",
+        "@deepseek-ai/dsh-storage-json": "workspace:*",
+        "@deepseek-ai/dsh-subprocess-local": "workspace:*",
+        "@deepseek-ai/dsh-system-prompt": "workspace:*",
+        "@deepseek-ai/dsh-tool-registry-native": "workspace:*",
+        "@deepseek-ai/dsh-tools": "workspace:*",
+        "@deepseek-ai/dsh-user-approval": "workspace:*",
+        "@deepseek-ai/dsh-user-questions": "workspace:*",
+        "@deepseek-ai/dsh-working-directory": "workspace:*",
+        "@deepseek-ai/schemastery": "workspace:~",
+        "@modelcontextprotocol/server": "2.2.0",
+        "commander": "^15.0.0",
+      },
+      "devDependencies": {
+        "@deepseek-ai/cordis": "workspace:~",
+        "@deepseek-ai/cordis-plugin-include": "workspace:~",
+        "@deepseek-ai/cordis-plugin-loader": "workspace:~",
+        "@deepseek-ai/dsh-app-boot": "workspace:*",
+        "@deepseek-ai/dsh-attachment": "workspace:*",
+        "@deepseek-ai/dsh-fs-local": "workspace:*",
+        "@deepseek-ai/dsh-ptc-runtime-node": "workspace:*",
+        "@modelcontextprotocol/client": "2.2.0",
+      },
+      "optionalDependencies": {
+        "@deepseek-ai/dsh-cua-macos": "workspace:*",
+        "@deepseek-ai/dsh-cua-windows": "workspace:*",
+      },
+      "peerDependencies": {
+        "@deepseek-ai/cordis": "workspace:~",
+        "@deepseek-ai/dsh-app-boot": "workspace:*",
+        "@deepseek-ai/dsh-attachment": "workspace:*",
+      },
+    },
+    "packages/computer-use/cua-windows": {
+      "name": "@deepseek-ai/dsh-cua-windows",
+      "version": "0.3.0-rc.2",
+      "dependencies": {
+        "@deepseek-ai/dsh-atomic-write": "workspace:*",
+        "@deepseek-ai/dsh-cua": "workspace:*",
+        "@deepseek-ai/dsh-llm": "workspace:*",
+        "@deepseek-ai/dsh-native-command": "workspace:*",
+        "@deepseek-ai/schemastery": "workspace:~",
+        "zod": "4.6.6",
+      },
+      "devDependencies": {
+        "@deepseek-ai/cordis": "workspace:~",
+        "@deepseek-ai/cordis-plugin-include": "workspace:~",
+        "@deepseek-ai/cordis-plugin-loader": "workspace:~",
+        "@deepseek-ai/cordis-plugin-timer": "workspace:~",
+        "@deepseek-ai/dsh-agent": "workspace:*",
+        "@deepseek-ai/dsh-agent-loop": "workspace:*",
+        "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
+        "@deepseek-ai/dsh-app-boot": "workspace:*",
+        "@deepseek-ai/dsh-attachment": "workspace:*",
+        "@deepseek-ai/dsh-attachment-local": "workspace:*",
+        "@deepseek-ai/dsh-brand": "workspace:*",
+        "@deepseek-ai/dsh-computer-use": "workspace:*",
+        "@deepseek-ai/dsh-config-editor": "workspace:*",
+        "@deepseek-ai/dsh-fs-local": "workspace:*",
+        "@deepseek-ai/dsh-hmr": "workspace:*",
+        "@deepseek-ai/dsh-llm-deepseek": "workspace:*",
+        "@deepseek-ai/dsh-ptc-runtime": "workspace:*",
+        "@deepseek-ai/dsh-ptc-runtime-node": "workspace:*",
+        "@deepseek-ai/dsh-sandbox-local": "workspace:*",
+        "@deepseek-ai/dsh-sandbox-policy": "workspace:*",
+        "@deepseek-ai/dsh-session": "workspace:*",
+        "@deepseek-ai/dsh-session-projection": "workspace:*",
+        "@deepseek-ai/dsh-settings": "workspace:*",
+        "@deepseek-ai/dsh-subprocess": "workspace:*",
+        "@deepseek-ai/dsh-subprocess-local": "workspace:*",
+        "@deepseek-ai/dsh-system-prompt": "workspace:*",
+        "@deepseek-ai/dsh-tools": "workspace:*",
+        "@deepseek-ai/dsh-user-questions": "workspace:*",
+        "@deepseek-ai/dsh-working-directory": "workspace:*",
+        "sharp": "^0.35.3",
+      },
+      "peerDependencies": {
+        "@deepseek-ai/cordis": "workspace:~",
+        "@deepseek-ai/dsh-agent": "workspace:*",
+        "@deepseek-ai/dsh-computer-use": "workspace:*",
+        "@deepseek-ai/dsh-subprocess": "workspace:*",
+        "@deepseek-ai/dsh-system-prompt": "workspace:*",
+        "@deepseek-ai/dsh-tools": "workspace:*",
+        "@deepseek-ai/dsh-user-questions": "workspace:*",
+      },
+    },
     "packages/connector/cli-account": {
       "name": "@deepseek-ai/dsh-cli-account",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-timeout": "workspace:*",
@@ -4484,7 +4820,7 @@
     },
     "packages/connector/dingtalk": {
       "name": "@deepseek-ai/dsh-dingtalk",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-home-paths": "workspace:*",
         "@deepseek-ai/dsh-skill-filesystem": "workspace:*",
@@ -4514,7 +4850,7 @@
     },
     "packages/connector/feishu": {
       "name": "@deepseek-ai/dsh-feishu",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
@@ -4542,7 +4878,7 @@
     },
     "packages/connector/linear": {
       "name": "@deepseek-ai/dsh-linear",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -4565,7 +4901,7 @@
     },
     "packages/connector/notion": {
       "name": "@deepseek-ai/dsh-notion",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -4588,7 +4924,7 @@
     },
     "packages/connector/tencent-docs": {
       "name": "@deepseek-ai/dsh-tencent-docs",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -4611,7 +4947,7 @@
     },
     "packages/connector/tencent-meeting": {
       "name": "@deepseek-ai/dsh-tencent-meeting",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-util-values": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -4636,7 +4972,7 @@
     },
     "packages/connector/upstream-skills": {
       "name": "@deepseek-ai/dsh-upstream-skills",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-home-paths": "workspace:*",
         "@deepseek-ai/dsh-timeout": "workspace:*",
@@ -4656,7 +4992,7 @@
     },
     "packages/connector/wecom": {
       "name": "@deepseek-ai/dsh-wecom",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-util-values": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -4681,7 +5017,7 @@
     },
     "packages/context/agent-instructions": {
       "name": "@deepseek-ai/dsh-agent-instructions",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-util-values": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -4727,7 +5063,7 @@
     },
     "packages/context/file-reference": {
       "name": "@deepseek-ai/dsh-file-reference",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-agent": "workspace:*",
@@ -4741,7 +5077,7 @@
     },
     "packages/context/file-reference-local": {
       "name": "@deepseek-ai/dsh-file-reference-local",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -4771,7 +5107,7 @@
     },
     "packages/context/harness-dev-context": {
       "name": "@deepseek-ai/dsh-harness-dev-context",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "zod": "4.6.6",
       },
@@ -4798,7 +5134,7 @@
     },
     "packages/context/latest-reminder": {
       "name": "@deepseek-ai/dsh-latest-reminder",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -4823,7 +5159,7 @@
     },
     "packages/context/session-reference": {
       "name": "@deepseek-ai/dsh-session-reference",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-util-crypto": "workspace:*",
@@ -4882,7 +5218,7 @@
     },
     "packages/context/time-context": {
       "name": "@deepseek-ai/dsh-time-context",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-util-values": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -4921,7 +5257,7 @@
     },
     "packages/context/tmux-context": {
       "name": "@deepseek-ai/dsh-tmux-context",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "zod": "4.6.6",
@@ -4949,7 +5285,7 @@
     },
     "packages/context/working-directory-context": {
       "name": "@deepseek-ai/dsh-working-directory-context",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/cordis-plugin-include": "workspace:~",
@@ -4979,7 +5315,7 @@
     },
     "packages/core/agent": {
       "name": "@deepseek-ai/dsh-agent",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "zod": "4.6.6",
@@ -5018,7 +5354,7 @@
     },
     "packages/core/agent-default-model": {
       "name": "@deepseek-ai/dsh-agent-default-model",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-config-editor": "workspace:*",
@@ -5038,7 +5374,7 @@
     },
     "packages/core/agent-loop": {
       "name": "@deepseek-ai/dsh-agent-loop",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
@@ -5084,7 +5420,7 @@
     },
     "packages/core/agent-tool-presentation": {
       "name": "@deepseek-ai/dsh-agent-tool-presentation",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-tool-registry-native": "workspace:*",
         "@deepseek-ai/dsh-tool-registry-ptc": "workspace:*",
@@ -5109,7 +5445,7 @@
     },
     "packages/core/scope": {
       "name": "@deepseek-ai/dsh-scope",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
       },
@@ -5119,7 +5455,7 @@
     },
     "packages/core/session": {
       "name": "@deepseek-ai/dsh-session",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
@@ -5137,7 +5473,7 @@
     },
     "packages/core/session-data": {
       "name": "@deepseek-ai/dsh-session-data",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-error": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
@@ -5157,7 +5493,7 @@
     },
     "packages/core/session-store": {
       "name": "@deepseek-ai/dsh-session-store",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-llm": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
@@ -5182,7 +5518,7 @@
     },
     "packages/core/system-prompt": {
       "name": "@deepseek-ai/dsh-system-prompt",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "zod": "4.6.6",
@@ -5208,7 +5544,7 @@
     },
     "packages/core/tool-registry-native": {
       "name": "@deepseek-ai/dsh-tool-registry-native",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-tools": "workspace:*",
@@ -5220,7 +5556,7 @@
     },
     "packages/core/tool-registry-ptc": {
       "name": "@deepseek-ai/dsh-tool-registry-ptc",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
@@ -5264,7 +5600,7 @@
     },
     "packages/core/tools": {
       "name": "@deepseek-ai/dsh-tools",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-util-values": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -5299,7 +5635,7 @@
     },
     "packages/credentials/authorization": {
       "name": "@deepseek-ai/dsh-authorization",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-credentials": "workspace:*",
@@ -5313,7 +5649,7 @@
     },
     "packages/credentials/credentials": {
       "name": "@deepseek-ai/dsh-credentials",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
       },
@@ -5328,7 +5664,7 @@
     },
     "packages/credentials/credentials-local": {
       "name": "@deepseek-ai/dsh-credentials-local",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "chokidar": "5.0.0",
@@ -5351,7 +5687,7 @@
     },
     "packages/deliverables/deliverable-file-references": {
       "name": "@deepseek-ai/dsh-deliverable-file-references",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-session-data-persisted": "workspace:*",
@@ -5365,7 +5701,7 @@
     },
     "packages/deliverables/tool-present": {
       "name": "@deepseek-ai/dsh-tool-present",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -5400,7 +5736,7 @@
     },
     "packages/deliverables/workspace-changes": {
       "name": "@deepseek-ai/dsh-workspace-changes",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "diff": "^9.0.0",
@@ -5443,7 +5779,7 @@
     },
     "packages/document/office-kit": {
       "name": "@deepseek-ai/dsh-office-kit",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-home-paths": "workspace:*",
@@ -5468,7 +5804,7 @@
     },
     "packages/document/tool-document": {
       "name": "@deepseek-ai/dsh-tool-document",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -5516,7 +5852,7 @@
     },
     "packages/experimental/api-speech-to-text": {
       "name": "@deepseek-ai/dsh-experimental-api-speech-to-text",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "zod": "4.6.6",
@@ -5530,53 +5866,11 @@
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-experimental-speech-to-text": "workspace:*",
         "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-      },
-    },
-    "packages/experimental/app-cast": {
-      "name": "@deepseek-ai/dsh-app-cast",
-      "version": "0.3.0-alpha.1",
-      "dependencies": {
-        "@deepseek-ai/dsh-brand": "workspace:*",
-        "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-        "@deepseek-ai/schemastery": "workspace:~",
-        "zod": "4.6.6",
-      },
-      "devDependencies": {
-        "@deepseek-ai/cordis": "workspace:~",
-        "@deepseek-ai/cordis-plugin-include": "workspace:~",
-        "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-        "@deepseek-ai/dsh-agent": "workspace:*",
-        "@deepseek-ai/dsh-api-remotes": "workspace:*",
-        "@deepseek-ai/dsh-client-config": "workspace:*",
-        "@deepseek-ai/dsh-client-connection": "workspace:*",
-        "@deepseek-ai/dsh-client-locale": "workspace:*",
-        "@deepseek-ai/dsh-client-store": "workspace:*",
-        "@deepseek-ai/dsh-client-ui-layout": "workspace:*",
-        "@deepseek-ai/dsh-client-ui-plugin-manager": "workspace:*",
-        "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
-        "@deepseek-ai/dsh-client-ui-renderer": "workspace:*",
-        "@deepseek-ai/dsh-client-ui-sidebar-right": "workspace:*",
-        "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
-        "@deepseek-ai/dsh-cua": "workspace:*",
-        "@deepseek-ai/dsh-error": "workspace:*",
-        "@deepseek-ai/dsh-frame-forwarding": "workspace:*",
-        "@deepseek-ai/dsh-remote-mock": "workspace:*",
-        "@deepseek-ai/dsh-session": "workspace:*",
-        "@deepseek-ai/dsh-subprocess": "workspace:*",
-        "@deepseek-ai/dsh-util-values": "workspace:*",
-        "@deepseek-ai/libreoffice-kit": "0.2.5",
-        "@testing-library/react": "^16.3.3",
-        "react": "^19.3.1",
-        "react-dom": "^19.3.1",
-      },
-      "peerDependencies": {
-        "@deepseek-ai/cordis": "workspace:~",
-        "@deepseek-ai/dsh-error": "workspace:*",
       },
     },
     "packages/experimental/auto-review": {
       "name": "@deepseek-ai/dsh-experimental-auto-review",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-util-values": "workspace:*",
       },
@@ -5632,7 +5926,7 @@
     },
     "packages/experimental/badge-skill-bundle": {
       "name": "@deepseek-ai/dsh-experimental-badge-skill-bundle",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-skill-badge": "workspace:*",
       },
@@ -5645,7 +5939,7 @@
     },
     "packages/experimental/browser-use-chrome-devtools-mcp": {
       "name": "@deepseek-ai/dsh-experimental-browser-use-chrome-devtools-mcp",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-experimental-browser-use-runtime": "workspace:*",
         "chrome-devtools-mcp": "1.9.0",
@@ -5675,7 +5969,7 @@
     },
     "packages/experimental/browser-use-playwright-mcp": {
       "name": "@deepseek-ai/dsh-experimental-browser-use-playwright-mcp",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-experimental-browser-use-runtime": "workspace:*",
         "@playwright/mcp": "0.0.80",
@@ -5705,7 +5999,7 @@
     },
     "packages/experimental/browser-use-runtime": {
       "name": "@deepseek-ai/dsh-experimental-browser-use-runtime",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -5752,7 +6046,7 @@
     },
     "packages/experimental/browser-use-stagehand-native": {
       "name": "@deepseek-ai/dsh-experimental-browser-use-stagehand-native",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@browserbasehq/stagehand": "4.4.0",
         "@deepseek-ai/dsh-brand": "workspace:*",
@@ -5797,7 +6091,7 @@
     },
     "packages/experimental/claude-code-mods": {
       "name": "@deepseek-ai/dsh-experimental-claude-code-mods",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-util-crypto": "workspace:*",
@@ -5859,7 +6153,7 @@
     },
     "packages/experimental/client-ui-claude-code-mods": {
       "name": "@deepseek-ai/dsh-experimental-client-ui-claude-code-mods",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-remotes": "workspace:*",
@@ -5884,7 +6178,7 @@
     },
     "packages/experimental/client-ui-connectors": {
       "name": "@deepseek-ai/dsh-client-ui-connectors",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-typert-protocol": "workspace:*",
@@ -5925,7 +6219,7 @@
     },
     "packages/experimental/client-ui-cot-translation": {
       "name": "@deepseek-ai/dsh-experimental-client-ui-cot-translation",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-typert-protocol": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -5964,7 +6258,7 @@
     },
     "packages/experimental/client-ui-exec-host": {
       "name": "@deepseek-ai/dsh-client-ui-exec-host",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-exec-host": "workspace:*",
         "@deepseek-ai/dsh-exec-host-ssh": "workspace:*",
@@ -6004,7 +6298,7 @@
     },
     "packages/experimental/client-ui-forge": {
       "name": "@deepseek-ai/dsh-experimental-client-ui-forge",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-storage-domain": "workspace:*",
         "@deepseek-ai/dsh-typert-protocol": "workspace:*",
@@ -6079,7 +6373,7 @@
     },
     "packages/experimental/client-ui-im-connector": {
       "name": "@deepseek-ai/dsh-client-ui-im-connector",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-typert-protocol": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -6119,7 +6413,7 @@
     },
     "packages/experimental/client-ui-office-frame-forwarding": {
       "name": "@deepseek-ai/dsh-client-ui-office-frame-forwarding",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-typert-protocol": "workspace:*",
@@ -6158,7 +6452,7 @@
     },
     "packages/experimental/client-ui-read-aloud": {
       "name": "@deepseek-ai/dsh-client-ui-read-aloud",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-gateway": "workspace:*",
@@ -6186,50 +6480,9 @@
         "@deepseek-ai/cordis": "workspace:~",
       },
     },
-    "packages/experimental/client-ui-rewind": {
-      "name": "@deepseek-ai/dsh-client-ui-rewind",
-      "version": "0.3.0-alpha.1",
-      "dependencies": {
-        "@deepseek-ai/dsh-brand": "workspace:*",
-        "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-        "zod": "4.6.6",
-      },
-      "devDependencies": {
-        "@deepseek-ai/cordis": "workspace:~",
-        "@deepseek-ai/dsh-agent": "workspace:*",
-        "@deepseek-ai/dsh-agent-default-model": "workspace:*",
-        "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-        "@deepseek-ai/dsh-agent-preset-registry": "workspace:*",
-        "@deepseek-ai/dsh-api-remotes": "workspace:*",
-        "@deepseek-ai/dsh-api-session-controller": "workspace:*",
-        "@deepseek-ai/dsh-client-locale": "workspace:*",
-        "@deepseek-ai/dsh-client-store": "workspace:*",
-        "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
-        "@deepseek-ai/dsh-client-ui-chat": "workspace:*",
-        "@deepseek-ai/dsh-client-ui-layout": "workspace:*",
-        "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
-        "@deepseek-ai/dsh-client-ui-renderer": "workspace:*",
-        "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
-        "@deepseek-ai/dsh-client-ui-workspace": "workspace:*",
-        "@deepseek-ai/dsh-llm": "workspace:*",
-        "@deepseek-ai/dsh-session": "workspace:*",
-        "@deepseek-ai/dsh-session-projection": "workspace:*",
-        "@deepseek-ai/dsh-session-query": "workspace:*",
-        "@deepseek-ai/dsh-session-store": "workspace:*",
-        "@deepseek-ai/dsh-workspace": "workspace:*",
-        "@testing-library/react": "^16.3.3",
-        "react": "^19.3.1",
-        "react-dom": "^19.3.1",
-      },
-      "peerDependencies": {
-        "@deepseek-ai/cordis": "workspace:~",
-        "@deepseek-ai/dsh-agent": "workspace:*",
-        "@deepseek-ai/dsh-session-query": "workspace:*",
-      },
-    },
     "packages/experimental/client-ui-sidechat": {
       "name": "@deepseek-ai/dsh-client-ui-sidechat",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-typert-protocol": "workspace:*",
@@ -6289,7 +6542,7 @@
     },
     "packages/experimental/client-ui-slot-inspector": {
       "name": "@deepseek-ai/dsh-client-ui-slot-inspector",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-client-locale": "workspace:*",
@@ -6309,7 +6562,7 @@
     },
     "packages/experimental/client-ui-stats": {
       "name": "@deepseek-ai/dsh-experimental-client-ui-stats",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-agent-team": "workspace:*",
@@ -6343,7 +6596,7 @@
     },
     "packages/experimental/client-ui-voice-input": {
       "name": "@deepseek-ai/dsh-experimental-client-ui-voice-input",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-gateway": "workspace:*",
@@ -6373,7 +6626,7 @@
     },
     "packages/experimental/computer-use-cua-driver-mcp": {
       "name": "@deepseek-ai/dsh-experimental-computer-use-cua-driver-mcp",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-mcp-client": "workspace:*",
@@ -6404,7 +6657,7 @@
     },
     "packages/experimental/computer-use-cua-driver-native": {
       "name": "@deepseek-ai/dsh-experimental-computer-use-cua-driver-native",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-mcp-client": "workspace:*",
@@ -6443,7 +6696,7 @@
     },
     "packages/experimental/cot-translation-bundle": {
       "name": "@deepseek-ai/dsh-experimental-cot-translation-bundle",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-experimental-client-ui-cot-translation": "workspace:*",
         "@deepseek-ai/dsh-experimental-translator": "workspace:*",
@@ -6457,312 +6710,9 @@
         "@deepseek-ai/cordis": "workspace:~",
       },
     },
-    "packages/experimental/cua": {
-      "name": "@deepseek-ai/dsh-cua",
-      "version": "0.3.0-alpha.1",
-      "dependencies": {
-        "@deepseek-ai/dsh-atomic-write": "workspace:*",
-        "@deepseek-ai/dsh-brand": "workspace:*",
-        "@deepseek-ai/dsh-llm": "workspace:*",
-        "@deepseek-ai/dsh-storage-domain": "workspace:*",
-        "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-        "@deepseek-ai/schemastery": "workspace:~",
-        "zod": "4.6.6",
-      },
-      "devDependencies": {
-        "@deepseek-ai/cordis": "workspace:~",
-        "@deepseek-ai/cordis-plugin-include": "workspace:~",
-        "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-        "@deepseek-ai/cordis-plugin-timer": "workspace:~",
-        "@deepseek-ai/dsh-agent": "workspace:*",
-        "@deepseek-ai/dsh-agent-loop": "workspace:*",
-        "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-        "@deepseek-ai/dsh-agent-preset-registry": "workspace:*",
-        "@deepseek-ai/dsh-api-gateway": "workspace:*",
-        "@deepseek-ai/dsh-api-remotes": "workspace:*",
-        "@deepseek-ai/dsh-app-boot": "workspace:*",
-        "@deepseek-ai/dsh-attachment": "workspace:*",
-        "@deepseek-ai/dsh-attachment-local": "workspace:*",
-        "@deepseek-ai/dsh-client-locale": "workspace:*",
-        "@deepseek-ai/dsh-client-resources": "workspace:*",
-        "@deepseek-ai/dsh-client-store": "workspace:*",
-        "@deepseek-ai/dsh-client-test-runtime": "workspace:*",
-        "@deepseek-ai/dsh-client-ui-approval": "workspace:*",
-        "@deepseek-ai/dsh-client-ui-conversation": "workspace:*",
-        "@deepseek-ai/dsh-client-ui-layout": "workspace:*",
-        "@deepseek-ai/dsh-client-ui-plugin-manager": "workspace:*",
-        "@deepseek-ai/dsh-client-ui-primitives": "workspace:*",
-        "@deepseek-ai/dsh-client-ui-renderer": "workspace:*",
-        "@deepseek-ai/dsh-client-ui-session-panel": "workspace:*",
-        "@deepseek-ai/dsh-client-ui-settings": "workspace:*",
-        "@deepseek-ai/dsh-client-ui-slots": "workspace:*",
-        "@deepseek-ai/dsh-client-ui-tool": "workspace:*",
-        "@deepseek-ai/dsh-client-ui-user-questions": "workspace:*",
-        "@deepseek-ai/dsh-computer-use": "workspace:*",
-        "@deepseek-ai/dsh-config-editor": "workspace:*",
-        "@deepseek-ai/dsh-error": "workspace:*",
-        "@deepseek-ai/dsh-fs-local": "workspace:*",
-        "@deepseek-ai/dsh-hmr": "workspace:*",
-        "@deepseek-ai/dsh-llm-deepseek": "workspace:*",
-        "@deepseek-ai/dsh-loader-smoke": "workspace:*",
-        "@deepseek-ai/dsh-ptc-runtime": "workspace:*",
-        "@deepseek-ai/dsh-ptc-runtime-node": "workspace:*",
-        "@deepseek-ai/dsh-sandbox-local": "workspace:*",
-        "@deepseek-ai/dsh-sandbox-policy": "workspace:*",
-        "@deepseek-ai/dsh-scope": "workspace:*",
-        "@deepseek-ai/dsh-session": "workspace:*",
-        "@deepseek-ai/dsh-session-data-persisted": "workspace:*",
-        "@deepseek-ai/dsh-session-projection": "workspace:*",
-        "@deepseek-ai/dsh-session-store": "workspace:*",
-        "@deepseek-ai/dsh-skill": "workspace:*",
-        "@deepseek-ai/dsh-storage": "workspace:*",
-        "@deepseek-ai/dsh-storage-json": "workspace:*",
-        "@deepseek-ai/dsh-subagent": "workspace:*",
-        "@deepseek-ai/dsh-subprocess": "workspace:*",
-        "@deepseek-ai/dsh-subprocess-local": "workspace:*",
-        "@deepseek-ai/dsh-system-prompt": "workspace:*",
-        "@deepseek-ai/dsh-tool-registry-native": "workspace:*",
-        "@deepseek-ai/dsh-tool-registry-ptc": "workspace:*",
-        "@deepseek-ai/dsh-tools": "workspace:*",
-        "@deepseek-ai/dsh-user-questions": "workspace:*",
-        "@deepseek-ai/dsh-util-values": "workspace:*",
-        "@deepseek-ai/dsh-working-directory": "workspace:*",
-        "@testing-library/react": "^16.1.0",
-        "react": "^19.3.1",
-        "react-dom": "^19.3.1",
-        "sharp": "^0.35.3",
-      },
-      "peerDependencies": {
-        "@deepseek-ai/cordis": "workspace:~",
-        "@deepseek-ai/dsh-agent": "workspace:*",
-        "@deepseek-ai/dsh-attachment": "workspace:*",
-        "@deepseek-ai/dsh-error": "workspace:*",
-        "@deepseek-ai/dsh-ptc-runtime-node": "workspace:*",
-        "@deepseek-ai/dsh-scope": "workspace:*",
-        "@deepseek-ai/dsh-tool-registry-ptc": "workspace:*",
-        "@deepseek-ai/dsh-tools": "workspace:*",
-        "@deepseek-ai/dsh-user-questions": "workspace:*",
-      },
-    },
-    "packages/experimental/cua-animations": {
-      "name": "@deepseek-ai/dsh-cua-animations",
-      "version": "0.3.0-alpha.1",
-      "dependencies": {
-        "@deepseek-ai/dsh-util-values": "workspace:*",
-        "@deepseek-ai/schemastery": "workspace:~",
-        "zod": "4.6.6",
-      },
-      "devDependencies": {
-        "@deepseek-ai/cordis": "workspace:~",
-        "@deepseek-ai/cordis-plugin-include": "workspace:~",
-        "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-        "@deepseek-ai/dsh-agent": "workspace:*",
-        "@deepseek-ai/dsh-brand": "workspace:*",
-        "@deepseek-ai/dsh-cua": "workspace:*",
-        "@deepseek-ai/dsh-error": "workspace:*",
-        "@deepseek-ai/dsh-subprocess": "workspace:*",
-      },
-      "peerDependencies": {
-        "@deepseek-ai/cordis": "workspace:~",
-        "@deepseek-ai/dsh-error": "workspace:*",
-      },
-    },
-    "packages/experimental/cua-bundle": {
-      "name": "@deepseek-ai/dsh-cua-bundle",
-      "version": "0.3.0-alpha.1",
-      "dependencies": {
-        "@deepseek-ai/dsh-app-cast": "workspace:*",
-        "@deepseek-ai/dsh-computer-use": "workspace:*",
-        "@deepseek-ai/dsh-cua": "workspace:*",
-        "@deepseek-ai/dsh-cua-animations": "workspace:*",
-        "@deepseek-ai/dsh-frame-forwarding": "workspace:*",
-      },
-      "devDependencies": {
-        "@deepseek-ai/cordis": "workspace:~",
-        "@deepseek-ai/cordis-plugin-include": "workspace:~",
-        "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-      },
-      "optionalDependencies": {
-        "@deepseek-ai/dsh-cua-macos": "workspace:*",
-        "@deepseek-ai/dsh-cua-windows": "workspace:*",
-      },
-      "peerDependencies": {
-        "@deepseek-ai/cordis": "workspace:~",
-      },
-    },
-    "packages/experimental/cua-macos": {
-      "name": "@deepseek-ai/dsh-cua-macos",
-      "version": "0.3.0-alpha.1",
-      "dependencies": {
-        "@deepseek-ai/dsh-cua": "workspace:*",
-        "@deepseek-ai/schemastery": "workspace:~",
-        "zod": "4.6.6",
-      },
-      "devDependencies": {
-        "@deepseek-ai/cordis": "workspace:~",
-        "@deepseek-ai/cordis-plugin-include": "workspace:~",
-        "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-        "@deepseek-ai/cordis-plugin-timer": "workspace:~",
-        "@deepseek-ai/dsh-agent": "workspace:*",
-        "@deepseek-ai/dsh-agent-loop": "workspace:*",
-        "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-        "@deepseek-ai/dsh-app-boot": "workspace:*",
-        "@deepseek-ai/dsh-attachment": "workspace:*",
-        "@deepseek-ai/dsh-attachment-local": "workspace:*",
-        "@deepseek-ai/dsh-brand": "workspace:*",
-        "@deepseek-ai/dsh-computer-use": "workspace:*",
-        "@deepseek-ai/dsh-config-editor": "workspace:*",
-        "@deepseek-ai/dsh-fs-local": "workspace:*",
-        "@deepseek-ai/dsh-hmr": "workspace:*",
-        "@deepseek-ai/dsh-llm": "workspace:*",
-        "@deepseek-ai/dsh-llm-deepseek": "workspace:*",
-        "@deepseek-ai/dsh-ptc-runtime": "workspace:*",
-        "@deepseek-ai/dsh-ptc-runtime-node": "workspace:*",
-        "@deepseek-ai/dsh-sandbox-local": "workspace:*",
-        "@deepseek-ai/dsh-sandbox-policy": "workspace:*",
-        "@deepseek-ai/dsh-session": "workspace:*",
-        "@deepseek-ai/dsh-session-data-persisted": "workspace:*",
-        "@deepseek-ai/dsh-session-projection": "workspace:*",
-        "@deepseek-ai/dsh-session-store": "workspace:*",
-        "@deepseek-ai/dsh-settings": "workspace:*",
-        "@deepseek-ai/dsh-storage": "workspace:*",
-        "@deepseek-ai/dsh-storage-domain": "workspace:*",
-        "@deepseek-ai/dsh-storage-json": "workspace:*",
-        "@deepseek-ai/dsh-subprocess": "workspace:*",
-        "@deepseek-ai/dsh-subprocess-local": "workspace:*",
-        "@deepseek-ai/dsh-system-prompt": "workspace:*",
-        "@deepseek-ai/dsh-tool-registry-native": "workspace:*",
-        "@deepseek-ai/dsh-tool-registry-ptc": "workspace:*",
-        "@deepseek-ai/dsh-tool-testkit": "workspace:*",
-        "@deepseek-ai/dsh-tools": "workspace:*",
-        "@deepseek-ai/dsh-user-questions": "workspace:*",
-        "@deepseek-ai/dsh-working-directory": "workspace:*",
-        "ajv": "^8.20.0",
-        "sharp": "^0.35.3",
-      },
-      "peerDependencies": {
-        "@deepseek-ai/cordis": "workspace:~",
-        "@deepseek-ai/dsh-agent": "workspace:*",
-        "@deepseek-ai/dsh-computer-use": "workspace:*",
-        "@deepseek-ai/dsh-llm": "workspace:*",
-        "@deepseek-ai/dsh-subprocess": "workspace:*",
-        "@deepseek-ai/dsh-system-prompt": "workspace:*",
-        "@deepseek-ai/dsh-tools": "workspace:*",
-        "@deepseek-ai/dsh-user-questions": "workspace:*",
-      },
-    },
-    "packages/experimental/cua-mcp": {
-      "name": "@deepseek-ai/dsh-cua-mcp",
-      "version": "0.3.0-alpha.1",
-      "dependencies": {
-        "@deepseek-ai/dsh-agent": "workspace:*",
-        "@deepseek-ai/dsh-agent-loop": "workspace:*",
-        "@deepseek-ai/dsh-agent-preset": "workspace:*",
-        "@deepseek-ai/dsh-agent-preset-registry": "workspace:*",
-        "@deepseek-ai/dsh-attachment-local": "workspace:*",
-        "@deepseek-ai/dsh-brand": "workspace:*",
-        "@deepseek-ai/dsh-cmdline": "workspace:*",
-        "@deepseek-ai/dsh-computer-use": "workspace:*",
-        "@deepseek-ai/dsh-cua": "workspace:*",
-        "@deepseek-ai/dsh-fs-sandbox": "workspace:*",
-        "@deepseek-ai/dsh-llm": "workspace:*",
-        "@deepseek-ai/dsh-sandbox-local": "workspace:*",
-        "@deepseek-ai/dsh-sandbox-policy": "workspace:*",
-        "@deepseek-ai/dsh-session": "workspace:*",
-        "@deepseek-ai/dsh-session-data-persisted": "workspace:*",
-        "@deepseek-ai/dsh-session-persistence-jsonl": "workspace:*",
-        "@deepseek-ai/dsh-session-projection": "workspace:*",
-        "@deepseek-ai/dsh-session-store": "workspace:*",
-        "@deepseek-ai/dsh-storage": "workspace:*",
-        "@deepseek-ai/dsh-storage-domain": "workspace:*",
-        "@deepseek-ai/dsh-storage-json": "workspace:*",
-        "@deepseek-ai/dsh-subprocess-local": "workspace:*",
-        "@deepseek-ai/dsh-system-prompt": "workspace:*",
-        "@deepseek-ai/dsh-tool-registry-native": "workspace:*",
-        "@deepseek-ai/dsh-tools": "workspace:*",
-        "@deepseek-ai/dsh-user-approval": "workspace:*",
-        "@deepseek-ai/dsh-user-questions": "workspace:*",
-        "@deepseek-ai/dsh-working-directory": "workspace:*",
-        "@deepseek-ai/schemastery": "workspace:~",
-        "@modelcontextprotocol/server": "2.2.0",
-        "commander": "^15.0.0",
-      },
-      "devDependencies": {
-        "@deepseek-ai/cordis": "workspace:~",
-        "@deepseek-ai/cordis-plugin-include": "workspace:~",
-        "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-        "@deepseek-ai/dsh-app-boot": "workspace:*",
-        "@deepseek-ai/dsh-attachment": "workspace:*",
-        "@deepseek-ai/dsh-fs-local": "workspace:*",
-        "@deepseek-ai/dsh-ptc-runtime-node": "workspace:*",
-        "@modelcontextprotocol/client": "2.2.0",
-      },
-      "optionalDependencies": {
-        "@deepseek-ai/dsh-cua-macos": "workspace:*",
-        "@deepseek-ai/dsh-cua-windows": "workspace:*",
-      },
-      "peerDependencies": {
-        "@deepseek-ai/cordis": "workspace:~",
-        "@deepseek-ai/dsh-app-boot": "workspace:*",
-        "@deepseek-ai/dsh-attachment": "workspace:*",
-      },
-    },
-    "packages/experimental/cua-windows": {
-      "name": "@deepseek-ai/dsh-cua-windows",
-      "version": "0.3.0-alpha.1",
-      "dependencies": {
-        "@deepseek-ai/dsh-atomic-write": "workspace:*",
-        "@deepseek-ai/dsh-cua": "workspace:*",
-        "@deepseek-ai/dsh-llm": "workspace:*",
-        "@deepseek-ai/dsh-native-command": "workspace:*",
-        "@deepseek-ai/schemastery": "workspace:~",
-        "zod": "4.6.6",
-      },
-      "devDependencies": {
-        "@deepseek-ai/cordis": "workspace:~",
-        "@deepseek-ai/cordis-plugin-include": "workspace:~",
-        "@deepseek-ai/cordis-plugin-loader": "workspace:~",
-        "@deepseek-ai/cordis-plugin-timer": "workspace:~",
-        "@deepseek-ai/dsh-agent": "workspace:*",
-        "@deepseek-ai/dsh-agent-loop": "workspace:*",
-        "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
-        "@deepseek-ai/dsh-app-boot": "workspace:*",
-        "@deepseek-ai/dsh-attachment": "workspace:*",
-        "@deepseek-ai/dsh-attachment-local": "workspace:*",
-        "@deepseek-ai/dsh-brand": "workspace:*",
-        "@deepseek-ai/dsh-computer-use": "workspace:*",
-        "@deepseek-ai/dsh-config-editor": "workspace:*",
-        "@deepseek-ai/dsh-fs-local": "workspace:*",
-        "@deepseek-ai/dsh-hmr": "workspace:*",
-        "@deepseek-ai/dsh-llm-deepseek": "workspace:*",
-        "@deepseek-ai/dsh-ptc-runtime": "workspace:*",
-        "@deepseek-ai/dsh-ptc-runtime-node": "workspace:*",
-        "@deepseek-ai/dsh-sandbox-local": "workspace:*",
-        "@deepseek-ai/dsh-sandbox-policy": "workspace:*",
-        "@deepseek-ai/dsh-session": "workspace:*",
-        "@deepseek-ai/dsh-session-projection": "workspace:*",
-        "@deepseek-ai/dsh-settings": "workspace:*",
-        "@deepseek-ai/dsh-subprocess": "workspace:*",
-        "@deepseek-ai/dsh-subprocess-local": "workspace:*",
-        "@deepseek-ai/dsh-system-prompt": "workspace:*",
-        "@deepseek-ai/dsh-tools": "workspace:*",
-        "@deepseek-ai/dsh-user-questions": "workspace:*",
-        "@deepseek-ai/dsh-working-directory": "workspace:*",
-        "sharp": "^0.35.3",
-      },
-      "peerDependencies": {
-        "@deepseek-ai/cordis": "workspace:~",
-        "@deepseek-ai/dsh-agent": "workspace:*",
-        "@deepseek-ai/dsh-computer-use": "workspace:*",
-        "@deepseek-ai/dsh-subprocess": "workspace:*",
-        "@deepseek-ai/dsh-system-prompt": "workspace:*",
-        "@deepseek-ai/dsh-tools": "workspace:*",
-        "@deepseek-ai/dsh-user-questions": "workspace:*",
-      },
-    },
     "packages/experimental/exec-host": {
       "name": "@deepseek-ai/dsh-exec-host",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-fs": "workspace:*",
@@ -6796,7 +6746,7 @@
     },
     "packages/experimental/exec-host-local": {
       "name": "@deepseek-ai/dsh-exec-host-local",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-util-ripgrep": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -6822,7 +6772,7 @@
     },
     "packages/experimental/exec-host-ssh": {
       "name": "@deepseek-ai/dsh-exec-host-ssh",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-home-paths": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -6852,7 +6802,7 @@
     },
     "packages/experimental/exec-host-ssh-config": {
       "name": "@deepseek-ai/dsh-exec-host-ssh-config",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-home-paths": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -6881,7 +6831,7 @@
     },
     "packages/experimental/forge": {
       "name": "@deepseek-ai/dsh-experimental-forge",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-timeout": "workspace:*",
@@ -6896,7 +6846,7 @@
     },
     "packages/experimental/forge-bundle": {
       "name": "@deepseek-ai/dsh-experimental-forge-bundle",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-experimental-client-ui-forge": "workspace:*",
         "@deepseek-ai/dsh-experimental-forge": "workspace:*",
@@ -6915,7 +6865,7 @@
     },
     "packages/experimental/forge-github": {
       "name": "@deepseek-ai/dsh-experimental-forge-github",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-timeout": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
@@ -6948,7 +6898,7 @@
     },
     "packages/experimental/forge-gitlab": {
       "name": "@deepseek-ai/dsh-forge-gitlab",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-timeout": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
@@ -6983,7 +6933,7 @@
     },
     "packages/experimental/forge-session": {
       "name": "@deepseek-ai/dsh-experimental-forge-session",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-timeout": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
@@ -7041,30 +6991,9 @@
         "@deepseek-ai/dsh-tools",
       ],
     },
-    "packages/experimental/frame-forwarding": {
-      "name": "@deepseek-ai/dsh-frame-forwarding",
-      "version": "0.3.0-alpha.1",
-      "dependencies": {
-        "@deepseek-ai/dsh-brand": "workspace:*",
-        "@deepseek-ai/dsh-typert-protocol": "workspace:*",
-        "@deepseek-ai/dsh-util-values": "workspace:*",
-        "@deepseek-ai/schemastery": "workspace:~",
-        "zod": "4.6.6",
-      },
-      "devDependencies": {
-        "@deepseek-ai/cordis": "workspace:~",
-        "@deepseek-ai/dsh-api-remotes": "workspace:*",
-        "@deepseek-ai/dsh-shared-texture": "workspace:*",
-        "@deepseek-ai/libreoffice-kit": "0.2.5",
-        "node-api-headers": "1.9.0",
-      },
-      "peerDependencies": {
-        "@deepseek-ai/cordis": "workspace:~",
-      },
-    },
     "packages/experimental/hook-protocol": {
       "name": "@deepseek-ai/dsh-hook-protocol",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
@@ -7081,7 +7010,7 @@
     },
     "packages/experimental/hooks-claude-code": {
       "name": "@deepseek-ai/dsh-hooks-claude-code",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -7118,7 +7047,7 @@
     },
     "packages/experimental/hooks-codex": {
       "name": "@deepseek-ai/dsh-hooks-codex",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -7152,7 +7081,7 @@
     },
     "packages/experimental/im": {
       "name": "@deepseek-ai/dsh-im",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -7213,7 +7142,7 @@
     },
     "packages/experimental/im-bundle": {
       "name": "@deepseek-ai/dsh-im-bundle",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/cordis-plugin-http": "workspace:~",
         "@deepseek-ai/cordis-plugin-im-adapter-lark": "workspace:~",
@@ -7256,7 +7185,7 @@
     },
     "packages/experimental/im-connector": {
       "name": "@deepseek-ai/dsh-im-connector",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -7281,7 +7210,7 @@
     },
     "packages/experimental/im-connector-lark": {
       "name": "@deepseek-ai/dsh-im-connector-lark",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "zod": "4.6.6",
@@ -7307,7 +7236,7 @@
     },
     "packages/experimental/im-connector-qq": {
       "name": "@deepseek-ai/dsh-im-connector-qq",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "zod": "4.6.6",
@@ -7333,7 +7262,7 @@
     },
     "packages/experimental/im-session-commands": {
       "name": "@deepseek-ai/dsh-im-session-commands",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "zod": "4.6.6",
@@ -7359,7 +7288,7 @@
     },
     "packages/experimental/im-telegram-store": {
       "name": "@deepseek-ai/dsh-im-telegram-store",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "zod": "4.6.6",
@@ -7381,7 +7310,7 @@
     },
     "packages/experimental/inspector": {
       "name": "@deepseek-ai/dsh-experimental-inspector",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-app-boot": "workspace:*",
         "@deepseek-ai/dsh-util-crypto": "workspace:*",
@@ -7429,7 +7358,7 @@
     },
     "packages/experimental/inspector-profile": {
       "name": "@deepseek-ai/dsh-experimental-inspector-profile",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-client-ui-slot-inspector": "workspace:*",
         "@deepseek-ai/dsh-experimental-client-ui-stats": "workspace:*",
@@ -7446,7 +7375,7 @@
     },
     "packages/experimental/liveshare": {
       "name": "@deepseek-ai/dsh-experimental-liveshare",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-atomic-write": "workspace:*",
         "@deepseek-ai/dsh-brand": "workspace:*",
@@ -7559,7 +7488,7 @@
     },
     "packages/experimental/liveshare-protocol": {
       "name": "@deepseek-ai/dsh-experimental-liveshare-protocol",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
       },
@@ -7572,7 +7501,7 @@
     },
     "packages/experimental/llm-mock": {
       "name": "@deepseek-ai/dsh-llm-mock",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -7587,7 +7516,7 @@
     },
     "packages/experimental/office-frame-forwarding-bundle": {
       "name": "@deepseek-ai/dsh-office-frame-forwarding-bundle",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-client-ui-office-frame-forwarding": "workspace:*",
         "@deepseek-ai/dsh-frame-forwarding": "workspace:*",
@@ -7601,7 +7530,7 @@
     },
     "packages/experimental/plugin-market-bundle": {
       "name": "@deepseek-ai/dsh-experimental-plugin-market-bundle",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-client-ui-plugin-market": "workspace:*",
         "@deepseek-ai/dsh-plugin-market": "workspace:*",
@@ -7615,7 +7544,7 @@
     },
     "packages/experimental/ralph-bundle": {
       "name": "@deepseek-ai/dsh-experimental-ralph-bundle",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-tool-ralph": "workspace:*",
         "@deepseek-ai/dsh-workflow-ptc": "workspace:*",
@@ -7629,7 +7558,7 @@
     },
     "packages/experimental/read-aloud": {
       "name": "@deepseek-ai/dsh-read-aloud",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "zod": "4.6.6",
@@ -7657,7 +7586,7 @@
     },
     "packages/experimental/read-aloud-bundle": {
       "name": "@deepseek-ai/dsh-read-aloud-bundle",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-client-ui-read-aloud": "workspace:*",
         "@deepseek-ai/dsh-read-aloud": "workspace:*",
@@ -7675,7 +7604,7 @@
     },
     "packages/experimental/sandbox-policy-git": {
       "name": "@deepseek-ai/dsh-sandbox-policy-git",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-agent": "workspace:*",
@@ -7705,7 +7634,7 @@
     },
     "packages/experimental/session-auto-resume": {
       "name": "@deepseek-ai/dsh-session-auto-resume",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-llm": "workspace:*",
@@ -7752,7 +7681,7 @@
     },
     "packages/experimental/session-inspector": {
       "name": "@deepseek-ai/dsh-experimental-session-inspector",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-session-controller": "workspace:*",
@@ -7780,7 +7709,7 @@
     },
     "packages/experimental/session-search": {
       "name": "@deepseek-ai/dsh-experimental-session-search",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-session-query-sqlite": "workspace:*",
         "@deepseek-ai/dsh-tool-session-query": "workspace:*",
@@ -7794,7 +7723,7 @@
     },
     "packages/experimental/session-title-all-prompts-llm": {
       "name": "@deepseek-ai/dsh-session-title-all-prompts-llm",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
@@ -7822,7 +7751,7 @@
     },
     "packages/experimental/session-titles-bundle": {
       "name": "@deepseek-ai/dsh-experimental-session-titles-bundle",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-session-title-all-prompts-llm": "workspace:*",
       },
@@ -7835,7 +7764,7 @@
     },
     "packages/experimental/skill-badge": {
       "name": "@deepseek-ai/dsh-skill-badge",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-skill": "workspace:*",
@@ -7847,7 +7776,7 @@
     },
     "packages/experimental/speech-to-text": {
       "name": "@deepseek-ai/dsh-experimental-speech-to-text",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -7870,7 +7799,7 @@
     },
     "packages/experimental/speech-to-text-deepseek": {
       "name": "@deepseek-ai/dsh-speech-to-text-deepseek",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-timeout": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
@@ -7893,7 +7822,7 @@
     },
     "packages/experimental/speech-to-text-sensevoice": {
       "name": "@deepseek-ai/dsh-experimental-speech-to-text-sensevoice",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-timeout": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -7915,7 +7844,7 @@
     },
     "packages/experimental/subagent-oar": {
       "name": "@deepseek-ai/dsh-experimental-subagent-oar",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@agentclientprotocol/sdk": "^1.4.0",
         "@deepseek-ai/dsh-brand": "workspace:*",
@@ -7961,7 +7890,7 @@
     },
     "packages/experimental/terminal-bundle": {
       "name": "@deepseek-ai/dsh-experimental-terminal-bundle",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-terminal": "workspace:*",
         "@deepseek-ai/dsh-terminal-panel": "workspace:*",
@@ -7976,7 +7905,7 @@
     },
     "packages/experimental/terminal-panel": {
       "name": "@deepseek-ai/dsh-terminal-panel",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -8013,7 +7942,7 @@
     },
     "packages/experimental/text-to-speech": {
       "name": "@deepseek-ai/dsh-text-to-speech",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -8034,7 +7963,7 @@
     },
     "packages/experimental/text-to-speech-deepseek": {
       "name": "@deepseek-ai/dsh-text-to-speech-deepseek",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-timeout": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
@@ -8057,7 +7986,7 @@
     },
     "packages/experimental/timeline": {
       "name": "@deepseek-ai/dsh-timeline",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-llm": "workspace:*",
         "@deepseek-ai/dsh-util-crypto": "workspace:*",
@@ -8116,7 +8045,7 @@
     },
     "packages/experimental/tool-exec-host": {
       "name": "@deepseek-ai/dsh-tool-exec-host",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-session-store": "workspace:*",
@@ -8179,7 +8108,7 @@
     },
     "packages/experimental/tool-ralph": {
       "name": "@deepseek-ai/dsh-tool-ralph",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -8218,7 +8147,7 @@
     },
     "packages/experimental/tool-session-query": {
       "name": "@deepseek-ai/dsh-tool-session-query",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -8258,7 +8187,7 @@
     },
     "packages/experimental/tool-subagent-oar": {
       "name": "@deepseek-ai/dsh-experimental-tool-subagent-oar",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -8281,7 +8210,7 @@
     },
     "packages/experimental/tool-terminal": {
       "name": "@deepseek-ai/dsh-tool-terminal",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -8327,7 +8256,7 @@
     },
     "packages/experimental/tool-worktree": {
       "name": "@deepseek-ai/dsh-experimental-tool-worktree",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-experimental-worktree": "workspace:*",
       },
@@ -8364,7 +8293,7 @@
     },
     "packages/experimental/translator": {
       "name": "@deepseek-ai/dsh-experimental-translator",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -8409,7 +8338,7 @@
     },
     "packages/experimental/voice-input-bundle": {
       "name": "@deepseek-ai/dsh-experimental-voice-input-bundle",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-experimental-api-speech-to-text": "workspace:*",
         "@deepseek-ai/dsh-experimental-client-ui-voice-input": "workspace:*",
@@ -8428,7 +8357,7 @@
     },
     "packages/experimental/webhook": {
       "name": "@deepseek-ai/dsh-webhook",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
@@ -8460,7 +8389,7 @@
     },
     "packages/experimental/webhook-github": {
       "name": "@deepseek-ai/dsh-webhook-github",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
@@ -8486,7 +8415,7 @@
     },
     "packages/experimental/webworker-packer": {
       "name": "@deepseek-ai/dsh-experimental-webworker-packer",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "bin": {
         "dsh-pack-vfs-image": "./bin.js",
       },
@@ -8511,7 +8440,7 @@
     },
     "packages/experimental/webworker-runtime": {
       "name": "@deepseek-ai/dsh-experimental-webworker-runtime",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-client-web": "workspace:*",
         "@deepseek-ai/dsh-util-crypto": "workspace:*",
@@ -8562,7 +8491,7 @@
     },
     "packages/experimental/worktree": {
       "name": "@deepseek-ai/dsh-experimental-worktree",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-sandbox-policy-git": "workspace:*",
         "@deepseek-ai/dsh-timeout": "workspace:*",
@@ -8615,7 +8544,7 @@
     },
     "packages/extensions/cordis-client-runner": {
       "name": "@deepseek-ai/dsh-cordis-client-runner",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/cordis-plugin-loader": "workspace:~",
@@ -8634,7 +8563,7 @@
     },
     "packages/extensions/cordis-host-runner": {
       "name": "@deepseek-ai/dsh-cordis-host-runner",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
@@ -8676,7 +8605,7 @@
     },
     "packages/extensions/creation-recommendations": {
       "name": "@deepseek-ai/dsh-creation-recommendations",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-action-cards": "workspace:*",
         "@deepseek-ai/dsh-brand": "workspace:*",
@@ -8715,7 +8644,7 @@
     },
     "packages/extensions/plugin-recommendations": {
       "name": "@deepseek-ai/dsh-plugin-recommendations",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-action-cards": "workspace:*",
         "@deepseek-ai/dsh-client-ui-action-cards": "workspace:*",
@@ -8750,7 +8679,7 @@
     },
     "packages/extensions/tool-cordis": {
       "name": "@deepseek-ai/dsh-tool-cordis",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-agent": "workspace:*",
@@ -8769,7 +8698,7 @@
     },
     "packages/extensions/ui-cordis": {
       "name": "@deepseek-ai/dsh-client-ui-cordis",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-remotes": "workspace:*",
@@ -8793,7 +8722,7 @@
     },
     "packages/feedback/command-feedback": {
       "name": "@deepseek-ai/dsh-command-feedback",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "zod": "4.6.6",
@@ -8822,7 +8751,7 @@
     },
     "packages/feedback/message-feedback": {
       "name": "@deepseek-ai/dsh-message-feedback",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "zod": "4.6.6",
@@ -8853,7 +8782,7 @@
     },
     "packages/fs/fs": {
       "name": "@deepseek-ai/dsh-fs",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-fs-patch": "workspace:*",
       },
@@ -8871,7 +8800,7 @@
     },
     "packages/fs/fs-exec-host": {
       "name": "@deepseek-ai/dsh-fs-exec-host",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-util-file-operations": "workspace:*",
         "zod": "4.6.6",
@@ -8891,7 +8820,7 @@
     },
     "packages/fs/fs-local": {
       "name": "@deepseek-ai/dsh-fs-local",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-fs-patch": "workspace:*",
         "@deepseek-ai/dsh-util-file-operations": "workspace:*",
@@ -8912,7 +8841,7 @@
     },
     "packages/fs/fs-observation-policy": {
       "name": "@deepseek-ai/dsh-fs-observation-policy",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-brand": "workspace:*",
@@ -8926,7 +8855,7 @@
     },
     "packages/fs/fs-patch": {
       "name": "@deepseek-ai/dsh-fs-patch",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
       },
@@ -8936,7 +8865,7 @@
     },
     "packages/fs/fs-sandbox": {
       "name": "@deepseek-ai/dsh-fs-sandbox",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-agent-loop-testkit": "workspace:*",
@@ -8960,7 +8889,7 @@
     },
     "packages/fs/tool-fs": {
       "name": "@deepseek-ai/dsh-tool-fs",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-fs-exec-host": "workspace:*",
@@ -9020,7 +8949,7 @@
     },
     "packages/fs/tool-fs-search": {
       "name": "@deepseek-ai/dsh-tool-fs-search",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-util-ripgrep": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -9064,7 +8993,7 @@
     },
     "packages/fs/tool-str-replace-editor": {
       "name": "@deepseek-ai/dsh-tool-str-replace-editor",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -9101,7 +9030,7 @@
     },
     "packages/goal/command-goal": {
       "name": "@deepseek-ai/dsh-command-goal",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
       },
@@ -9128,7 +9057,7 @@
     },
     "packages/goal/goal": {
       "name": "@deepseek-ai/dsh-goal",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -9164,7 +9093,7 @@
     },
     "packages/goal/goal-round-driver": {
       "name": "@deepseek-ai/dsh-goal-round-driver",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-agent": "workspace:*",
@@ -9193,7 +9122,7 @@
     },
     "packages/goal/tool-goal": {
       "name": "@deepseek-ai/dsh-tool-goal",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -9229,7 +9158,7 @@
     },
     "packages/guard/git-push-guard": {
       "name": "@deepseek-ai/dsh-git-push-guard",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-home-paths": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -9262,7 +9191,7 @@
     },
     "packages/guard/repeat-tool-reminder": {
       "name": "@deepseek-ai/dsh-repeat-tool-reminder",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -9286,7 +9215,7 @@
     },
     "packages/guard/timeout-policy": {
       "name": "@deepseek-ai/dsh-tool-call-timeout-policy",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-brand": "workspace:*",
@@ -9307,7 +9236,7 @@
     },
     "packages/host/authentication-desktop": {
       "name": "@deepseek-ai/dsh-host-authentication-desktop",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-client-connection": "workspace:*",
@@ -9320,7 +9249,7 @@
     },
     "packages/host/authentication-token": {
       "name": "@deepseek-ai/dsh-host-authentication-token",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-credentials": "workspace:*",
@@ -9351,7 +9280,7 @@
     },
     "packages/host/device-hub": {
       "name": "@deepseek-ai/dsh-device-hub",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-typert-protocol": "workspace:*",
@@ -9383,7 +9312,7 @@
     },
     "packages/host/directory-picker": {
       "name": "@deepseek-ai/dsh-host-directory-picker",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
       },
@@ -9393,7 +9322,7 @@
     },
     "packages/host/directory-picker-auto": {
       "name": "@deepseek-ai/dsh-host-directory-picker-auto",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-launch-environment": "workspace:*",
       },
@@ -9424,7 +9353,7 @@
     },
     "packages/host/directory-picker-browse": {
       "name": "@deepseek-ai/dsh-host-directory-picker-browse",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-host-directory-picker": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -9438,7 +9367,7 @@
     },
     "packages/host/directory-picker-native": {
       "name": "@deepseek-ai/dsh-host-directory-picker-native",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-host-directory-picker": "workspace:*",
         "@deepseek-ai/dsh-native-command": "workspace:*",
@@ -9454,7 +9383,7 @@
     },
     "packages/host/frontend-static": {
       "name": "@deepseek-ai/dsh-host-frontend-static",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -9474,7 +9403,7 @@
     },
     "packages/host/open-in-app": {
       "name": "@deepseek-ai/dsh-host-open-in-app",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-launch-environment": "workspace:*",
         "@deepseek-ai/dsh-native-command": "workspace:*",
@@ -9493,7 +9422,7 @@
     },
     "packages/host/plugin-inventory": {
       "name": "@deepseek-ai/dsh-host-plugin-inventory",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "zod": "4.6.6",
       },
@@ -9519,7 +9448,7 @@
     },
     "packages/host/product-telemetry-otel": {
       "name": "@deepseek-ai/dsh-host-product-telemetry-otel",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "@opentelemetry/api-logs": "0.222.0",
@@ -9540,7 +9469,7 @@
     },
     "packages/host/webserver": {
       "name": "@deepseek-ai/dsh-host-webserver",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "compression": "^1.8.1",
@@ -9560,7 +9489,7 @@
     },
     "packages/identity/anonymous-user-id": {
       "name": "@deepseek-ai/dsh-anonymous-user-id",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-brand": "workspace:*",
@@ -9574,7 +9503,7 @@
     },
     "packages/interaction/action-cards": {
       "name": "@deepseek-ai/dsh-action-cards",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -9607,7 +9536,7 @@
     },
     "packages/interaction/commands": {
       "name": "@deepseek-ai/dsh-commands",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-util-crypto": "workspace:*",
@@ -9636,7 +9565,7 @@
     },
     "packages/interaction/permission-presets": {
       "name": "@deepseek-ai/dsh-permission-presets",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -9672,7 +9601,7 @@
     },
     "packages/interaction/tool-ask-user": {
       "name": "@deepseek-ai/dsh-tool-ask-user",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -9699,7 +9628,7 @@
     },
     "packages/interaction/user-approval": {
       "name": "@deepseek-ai/dsh-user-approval",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -9729,7 +9658,7 @@
     },
     "packages/interaction/user-questions": {
       "name": "@deepseek-ai/dsh-user-questions",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -9762,7 +9691,7 @@
     },
     "packages/jobs/jobs": {
       "name": "@deepseek-ai/dsh-jobs",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-agent": "workspace:*",
@@ -9784,7 +9713,7 @@
     },
     "packages/jobs/jobs-local": {
       "name": "@deepseek-ai/dsh-jobs-local",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -9812,7 +9741,7 @@
     },
     "packages/jobs/tool-jobs": {
       "name": "@deepseek-ai/dsh-tool-jobs",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -9845,7 +9774,7 @@
     },
     "packages/llm/deepseek-llm-api-extensions": {
       "name": "@deepseek-ai/dsh-deepseek-llm-api-extensions",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
       },
@@ -9855,7 +9784,7 @@
     },
     "packages/llm/llm": {
       "name": "@deepseek-ai/dsh-llm",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-timeout": "workspace:*",
@@ -9878,7 +9807,7 @@
     },
     "packages/llm/llm-deepseek": {
       "name": "@deepseek-ai/dsh-llm-deepseek",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/cosmokit": "workspace:~",
         "@deepseek-ai/dsh-brand": "workspace:*",
@@ -9944,7 +9873,7 @@
     },
     "packages/llm/llm-deepseek-account": {
       "name": "@deepseek-ai/dsh-llm-deepseek-account",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/cosmokit": "workspace:~",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -9980,7 +9909,7 @@
     },
     "packages/llm/llm-deepseek-api-key": {
       "name": "@deepseek-ai/dsh-llm-deepseek-api-key",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -10008,7 +9937,7 @@
     },
     "packages/llm/llm-pi-ai": {
       "name": "@deepseek-ai/dsh-llm-pi-ai",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-sdk-protocol": "workspace:*",
@@ -10062,7 +9991,7 @@
     },
     "packages/llm/llm-retry": {
       "name": "@deepseek-ai/dsh-llm-retry",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -10102,7 +10031,7 @@
     },
     "packages/llm/plugin-package-inventory-deepseek": {
       "name": "@deepseek-ai/dsh-plugin-package-inventory-deepseek",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -10134,7 +10063,7 @@
     },
     "packages/llm/token-meter": {
       "name": "@deepseek-ai/dsh-token-meter",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-util-values": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -10166,7 +10095,7 @@
     },
     "packages/lsp/lsp": {
       "name": "@deepseek-ai/dsh-lsp",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-brand": "workspace:*",
@@ -10179,7 +10108,7 @@
     },
     "packages/lsp/lsp-stdio": {
       "name": "@deepseek-ai/dsh-lsp-stdio",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
@@ -10210,7 +10139,7 @@
     },
     "packages/lsp/tool-lsp": {
       "name": "@deepseek-ai/dsh-tool-lsp",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-util-values": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -10248,7 +10177,7 @@
     },
     "packages/mcp/mcp-account": {
       "name": "@deepseek-ai/dsh-mcp-account",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
@@ -10266,7 +10195,7 @@
     },
     "packages/mcp/mcp-client": {
       "name": "@deepseek-ai/dsh-mcp-client",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
@@ -10334,7 +10263,7 @@
     },
     "packages/mcp/mcp-manager": {
       "name": "@deepseek-ai/dsh-mcp-manager",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-timeout": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -10371,7 +10300,7 @@
     },
     "packages/mcp/mcp-resources": {
       "name": "@deepseek-ai/dsh-mcp-resources",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-util-values": "workspace:*",
       },
@@ -10403,7 +10332,7 @@
     },
     "packages/plan/plan-mode": {
       "name": "@deepseek-ai/dsh-plan-mode",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "zod": "4.6.6",
@@ -10448,7 +10377,7 @@
     },
     "packages/preset/agent-preset": {
       "name": "@deepseek-ai/dsh-agent-preset",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -10471,7 +10400,7 @@
     },
     "packages/preset/agent-preset-registry": {
       "name": "@deepseek-ai/dsh-agent-preset-registry",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-app-boot": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -10525,7 +10454,7 @@
     },
     "packages/preset/persona": {
       "name": "@deepseek-ai/dsh-persona",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -10543,7 +10472,7 @@
     },
     "packages/ptc-runtime/ptc-runtime": {
       "name": "@deepseek-ai/dsh-ptc-runtime",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-attachment": "workspace:*",
@@ -10559,7 +10488,7 @@
     },
     "packages/ptc-runtime/ptc-runtime-node": {
       "name": "@deepseek-ai/dsh-ptc-runtime-node",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-util-values": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -10599,7 +10528,7 @@
     },
     "packages/sandbox/sandbox": {
       "name": "@deepseek-ai/dsh-sandbox",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-util-values": "workspace:*",
       },
@@ -10618,7 +10547,7 @@
     },
     "packages/sandbox/sandbox-local": {
       "name": "@deepseek-ai/dsh-sandbox-local",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-sandbox-windows-acl": "workspace:*",
         "@deepseek-ai/dsh-util-bwrap": "workspace:*",
@@ -10642,7 +10571,7 @@
     },
     "packages/sandbox/sandbox-policy": {
       "name": "@deepseek-ai/dsh-sandbox-policy",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "zod": "4.6.6",
@@ -10674,7 +10603,7 @@
     },
     "packages/sandbox/sandbox-windows-acl": {
       "name": "@deepseek-ai/dsh-sandbox-windows-acl",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-lazy-require": "workspace:*",
         "@deepseek-ai/dsh-win32-process": "workspace:*",
@@ -10699,7 +10628,7 @@
     },
     "packages/schedule/schedule": {
       "name": "@deepseek-ai/dsh-schedule",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -10770,7 +10699,7 @@
     },
     "packages/schedule/tool-schedule": {
       "name": "@deepseek-ai/dsh-tool-schedule",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
       },
@@ -10800,7 +10729,7 @@
     },
     "packages/sdk/client": {
       "name": "@deepseek-ai/dsh-sdk-client",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh": "workspace:*",
         "@deepseek-ai/dsh-brand": "workspace:*",
@@ -10825,7 +10754,7 @@
     },
     "packages/sdk/protocol": {
       "name": "@deepseek-ai/dsh-sdk-protocol",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-commands": "workspace:*",
@@ -10845,7 +10774,7 @@
     },
     "packages/sdk/server": {
       "name": "@deepseek-ai/dsh-sdk-jsonrpc-server",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-timeout": "workspace:*",
@@ -10920,7 +10849,7 @@
     },
     "packages/session-query/session-log-export": {
       "name": "@deepseek-ai/dsh-session-log-export",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-session-format": "workspace:*",
@@ -10960,7 +10889,7 @@
     },
     "packages/session-query/session-query": {
       "name": "@deepseek-ai/dsh-session-query",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-session-format-catalog": "workspace:*",
         "zod": "4.6.6",
@@ -10996,7 +10925,7 @@
     },
     "packages/session-query/session-query-sqlite": {
       "name": "@deepseek-ai/dsh-session-query-sqlite",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -11025,7 +10954,7 @@
     },
     "packages/session-query/tool-session-list": {
       "name": "@deepseek-ai/dsh-tool-session-list",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-agent": "workspace:*",
@@ -11064,7 +10993,7 @@
     },
     "packages/session/message-quotes": {
       "name": "@deepseek-ai/dsh-message-quotes",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-api-session-controller": "workspace:*",
@@ -11084,7 +11013,7 @@
     },
     "packages/session/session-checkpoint-policy": {
       "name": "@deepseek-ai/dsh-session-checkpoint-policy",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/cordis-plugin-loader": "workspace:~",
@@ -11115,7 +11044,7 @@
     },
     "packages/session/session-data-persisted": {
       "name": "@deepseek-ai/dsh-session-data-persisted",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-brand": "workspace:*",
@@ -11140,7 +11069,7 @@
     },
     "packages/session/session-format": {
       "name": "@deepseek-ai/dsh-session-format",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-util-values": "workspace:*",
       },
@@ -11153,7 +11082,7 @@
     },
     "packages/session/session-format-catalog": {
       "name": "@deepseek-ai/dsh-session-format-catalog",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-compaction-image-offload": "workspace:*",
@@ -11177,7 +11106,7 @@
     },
     "packages/session/session-format-v0-to-v1": {
       "name": "@deepseek-ai/dsh-session-format-v0-to-v1",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-session-format": "workspace:*",
         "@deepseek-ai/dsh-util-time": "workspace:*",
@@ -11193,7 +11122,7 @@
     },
     "packages/session/session-format-v1-to-v2": {
       "name": "@deepseek-ai/dsh-session-format-v1-to-v2",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-llm": "workspace:*",
         "@deepseek-ai/dsh-session-format": "workspace:*",
@@ -11210,7 +11139,7 @@
     },
     "packages/session/session-format-v2-to-v3": {
       "name": "@deepseek-ai/dsh-session-format-v2-to-v3",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-session-format": "workspace:*",
         "@deepseek-ai/dsh-session-format-v0-to-v1": "workspace:*",
@@ -11225,7 +11154,7 @@
     },
     "packages/session/session-format-v3-to-v4": {
       "name": "@deepseek-ai/dsh-session-format-v3-to-v4",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-session-format": "workspace:*",
         "@deepseek-ai/dsh-session-format-v2-to-v3": "workspace:*",
@@ -11243,7 +11172,7 @@
     },
     "packages/session/session-log-deepseek": {
       "name": "@deepseek-ai/dsh-session-log-deepseek",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-host-environment": "workspace:*",
@@ -11283,7 +11212,7 @@
     },
     "packages/session/session-persistence": {
       "name": "@deepseek-ai/dsh-session-persistence",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-util-values": "workspace:*",
       },
@@ -11304,7 +11233,7 @@
     },
     "packages/session/session-persistence-jsonl": {
       "name": "@deepseek-ai/dsh-session-persistence-jsonl",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-llm": "workspace:*",
@@ -11333,7 +11262,7 @@
     },
     "packages/session/session-persistence-sqlite": {
       "name": "@deepseek-ai/dsh-session-persistence-sqlite",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-llm": "workspace:*",
@@ -11364,7 +11293,7 @@
     },
     "packages/session/session-projection": {
       "name": "@deepseek-ai/dsh-session-projection",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "zod": "4.6.6",
       },
@@ -11387,7 +11316,7 @@
     },
     "packages/session/session-projection-cache": {
       "name": "@deepseek-ai/dsh-session-projection-cache",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-util-values": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -11417,7 +11346,7 @@
     },
     "packages/session/session-stats": {
       "name": "@deepseek-ai/dsh-session-stats",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "zod": "4.6.6",
       },
@@ -11442,7 +11371,7 @@
     },
     "packages/session/session-telemetry": {
       "name": "@deepseek-ai/dsh-session-telemetry",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-agent": "workspace:*",
@@ -11460,7 +11389,7 @@
     },
     "packages/session/session-telemetry-otel": {
       "name": "@deepseek-ai/dsh-session-telemetry-otel",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-host-environment": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -11503,7 +11432,7 @@
     },
     "packages/session/session-title": {
       "name": "@deepseek-ai/dsh-session-title",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-util-values": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -11532,7 +11461,7 @@
     },
     "packages/session/session-title-first-prompt-llm": {
       "name": "@deepseek-ai/dsh-session-title-first-prompt-llm",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
@@ -11566,7 +11495,7 @@
     },
     "packages/session/session-title-llm": {
       "name": "@deepseek-ai/dsh-session-title-llm",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-util-values": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -11591,7 +11520,7 @@
     },
     "packages/session/session-turn-outline": {
       "name": "@deepseek-ai/dsh-session-turn-outline",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "zod": "4.6.6",
       },
@@ -11616,7 +11545,7 @@
     },
     "packages/session/tool-session-control": {
       "name": "@deepseek-ai/dsh-tool-session-control",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-agent": "workspace:*",
@@ -11646,7 +11575,7 @@
     },
     "packages/session/working-directory": {
       "name": "@deepseek-ai/dsh-working-directory",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "zod": "4.6.6",
@@ -11675,7 +11604,7 @@
     },
     "packages/settings/settings": {
       "name": "@deepseek-ai/dsh-settings",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/cordis-plugin-loader": "workspace:~",
         "@deepseek-ai/cosmokit": "workspace:~",
@@ -11701,9 +11630,30 @@
         "@deepseek-ai/schemastery": "workspace:~",
       },
     },
+    "packages/shared-texture/frame-forwarding": {
+      "name": "@deepseek-ai/dsh-frame-forwarding",
+      "version": "0.3.0-rc.2",
+      "dependencies": {
+        "@deepseek-ai/dsh-brand": "workspace:*",
+        "@deepseek-ai/dsh-typert-protocol": "workspace:*",
+        "@deepseek-ai/dsh-util-values": "workspace:*",
+        "@deepseek-ai/schemastery": "workspace:~",
+        "zod": "4.6.6",
+      },
+      "devDependencies": {
+        "@deepseek-ai/cordis": "workspace:~",
+        "@deepseek-ai/dsh-api-remotes": "workspace:*",
+        "@deepseek-ai/dsh-shared-texture": "workspace:*",
+        "@deepseek-ai/libreoffice-kit": "0.2.5",
+        "node-api-headers": "1.9.0",
+      },
+      "peerDependencies": {
+        "@deepseek-ai/cordis": "workspace:~",
+      },
+    },
     "packages/shared-texture/shared-texture": {
       "name": "@deepseek-ai/dsh-shared-texture",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
       },
@@ -11713,7 +11663,7 @@
     },
     "packages/shell/bash-local": {
       "name": "@deepseek-ai/dsh-bash-local",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -11733,7 +11683,7 @@
     },
     "packages/shell/bash-sandbox": {
       "name": "@deepseek-ai/dsh-bash-sandbox",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-bash-local": "workspace:*",
@@ -11757,7 +11707,7 @@
     },
     "packages/shell/pwsh-local": {
       "name": "@deepseek-ai/dsh-pwsh-local",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -11777,7 +11727,7 @@
     },
     "packages/shell/pwsh-sandbox": {
       "name": "@deepseek-ai/dsh-pwsh-sandbox",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-pwsh-local": "workspace:*",
@@ -11799,7 +11749,7 @@
     },
     "packages/shell/shell": {
       "name": "@deepseek-ai/dsh-shell",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-sandbox": "workspace:*",
@@ -11813,7 +11763,7 @@
     },
     "packages/shell/shell-env": {
       "name": "@deepseek-ai/dsh-shell-env",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -11839,7 +11789,7 @@
     },
     "packages/shell/tool-bash": {
       "name": "@deepseek-ai/dsh-tool-bash",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "zod": "4.6.6",
@@ -11894,7 +11844,7 @@
     },
     "packages/shell/tool-bash-persistent": {
       "name": "@deepseek-ai/dsh-tool-bash-persistent",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -11935,7 +11885,7 @@
     },
     "packages/shell/tool-pwsh": {
       "name": "@deepseek-ai/dsh-tool-pwsh",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -11987,7 +11937,7 @@
     },
     "packages/shell/tool-pwsh-persistent": {
       "name": "@deepseek-ai/dsh-tool-pwsh-persistent",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -12029,7 +11979,7 @@
     },
     "packages/skill/skill": {
       "name": "@deepseek-ai/dsh-skill",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-util-values": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -12049,7 +11999,7 @@
     },
     "packages/skill/skill-filesystem": {
       "name": "@deepseek-ai/dsh-skill-filesystem",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-fs-exec-host": "workspace:*",
         "@deepseek-ai/dsh-util-file-operations": "workspace:*",
@@ -12078,7 +12028,7 @@
     },
     "packages/skill/skill-office": {
       "name": "@deepseek-ai/dsh-skill-office",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "yaml": "^2.4.2",
@@ -12102,7 +12052,7 @@
     },
     "packages/skill/tool-skill": {
       "name": "@deepseek-ai/dsh-tool-skill",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -12135,7 +12085,7 @@
     },
     "packages/skill/tool-workspace-dependencies": {
       "name": "@deepseek-ai/dsh-tool-workspace-dependencies",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -12161,7 +12111,7 @@
     },
     "packages/spill/spill": {
       "name": "@deepseek-ai/dsh-spill",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-brand": "workspace:*",
@@ -12176,7 +12126,7 @@
     },
     "packages/spill/spill-local": {
       "name": "@deepseek-ai/dsh-spill-local",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -12196,7 +12146,7 @@
     },
     "packages/spill/spill-policy": {
       "name": "@deepseek-ai/dsh-spill-policy",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -12246,7 +12196,7 @@
     },
     "packages/ssh/fs-ssh": {
       "name": "@deepseek-ai/dsh-fs-ssh",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "zod": "4.6.6",
@@ -12269,7 +12219,7 @@
     },
     "packages/ssh/sandbox-ssh": {
       "name": "@deepseek-ai/dsh-sandbox-ssh",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "zod": "4.6.6",
@@ -12287,7 +12237,7 @@
     },
     "packages/ssh/ssh": {
       "name": "@deepseek-ai/dsh-ssh",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "zod": "4.6.6",
@@ -12331,7 +12281,7 @@
     },
     "packages/ssh/ssh-helper-runtime": {
       "name": "@deepseek-ai/dsh-ssh-helper-runtime",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/cosmokit": "workspace:~",
@@ -12378,7 +12328,7 @@
     },
     "packages/ssh/subprocess-ssh": {
       "name": "@deepseek-ai/dsh-subprocess-ssh",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "zod": "4.6.6",
@@ -12398,7 +12348,7 @@
     },
     "packages/storage/storage": {
       "name": "@deepseek-ai/dsh-storage",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
       },
@@ -12408,7 +12358,7 @@
     },
     "packages/storage/storage-domain": {
       "name": "@deepseek-ai/dsh-storage-domain",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "zod": "4.6.6",
@@ -12424,7 +12374,7 @@
     },
     "packages/storage/storage-json": {
       "name": "@deepseek-ai/dsh-storage-json",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -12439,7 +12389,7 @@
     },
     "packages/storage/storage-sqlite": {
       "name": "@deepseek-ai/dsh-storage-sqlite",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -12454,7 +12404,7 @@
     },
     "packages/subagent/subagent": {
       "name": "@deepseek-ai/dsh-subagent",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-chunked-list": "workspace:*",
@@ -12530,7 +12480,7 @@
     },
     "packages/subagent/subagent-acp": {
       "name": "@deepseek-ai/dsh-subagent-acp",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@agentclientprotocol/sdk": "1.4.0",
         "@deepseek-ai/dsh-brand": "workspace:*",
@@ -12567,7 +12517,7 @@
     },
     "packages/subagent/subagent-claude-code": {
       "name": "@deepseek-ai/dsh-subagent-claude-code",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@anthropic-ai/claude-agent-sdk": "0.3.263",
         "@anthropic-ai/sdk": "0.93.0",
@@ -12609,7 +12559,7 @@
     },
     "packages/subagent/subagent-codex": {
       "name": "@deepseek-ai/dsh-subagent-codex",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-sdk-protocol": "workspace:*",
@@ -12650,7 +12600,7 @@
     },
     "packages/subagent/subagent-dsh-sdk": {
       "name": "@deepseek-ai/dsh-subagent-dsh-sdk",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -12690,7 +12640,7 @@
     },
     "packages/subagent/subagent-fork-in-process": {
       "name": "@deepseek-ai/dsh-subagent-fork-in-process",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -12715,7 +12665,7 @@
     },
     "packages/subagent/subagent-spawn-in-process": {
       "name": "@deepseek-ai/dsh-subagent-spawn-in-process",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -12747,7 +12697,7 @@
     },
     "packages/subagent/tool-subagent": {
       "name": "@deepseek-ai/dsh-tool-subagent",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -12788,7 +12738,7 @@
     },
     "packages/subagent/tool-subagent-control": {
       "name": "@deepseek-ai/dsh-tool-subagent-control",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-util-values": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -12829,7 +12779,7 @@
     },
     "packages/subprocess/subprocess": {
       "name": "@deepseek-ai/dsh-subprocess",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-error": "workspace:*",
@@ -12844,7 +12794,7 @@
     },
     "packages/subprocess/subprocess-local": {
       "name": "@deepseek-ai/dsh-subprocess-local",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-lazy-require": "workspace:*",
         "@deepseek-ai/dsh-win32-process": "workspace:*",
@@ -12865,7 +12815,7 @@
     },
     "packages/subprocess/win32-process": {
       "name": "@deepseek-ai/dsh-win32-process",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-lazy-require": "workspace:*",
         "koffi": "3.1.1",
@@ -12881,7 +12831,7 @@
     },
     "packages/team/agent-team": {
       "name": "@deepseek-ai/dsh-agent-team",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -12919,7 +12869,7 @@
     },
     "packages/team/tool-agent-team": {
       "name": "@deepseek-ai/dsh-tool-agent-team",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -12957,7 +12907,7 @@
     },
     "packages/telemetry/host-environment": {
       "name": "@deepseek-ai/dsh-host-environment",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "zod": "4.6.6",
       },
@@ -12970,7 +12920,7 @@
     },
     "packages/telemetry/otel": {
       "name": "@deepseek-ai/dsh-otel",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "@opentelemetry/api": "^1.9.1",
@@ -13005,7 +12955,7 @@
     },
     "packages/terminal/terminal": {
       "name": "@deepseek-ai/dsh-terminal",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
       },
@@ -13026,7 +12976,7 @@
     },
     "packages/terminal/terminal-bash": {
       "name": "@deepseek-ai/dsh-terminal-bash",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-lazy-require": "workspace:*",
         "@deepseek-ai/dsh-pwsh-local": "workspace:*",
@@ -13062,7 +13012,7 @@
     },
     "packages/test-support/agent-loop-testkit": {
       "name": "@deepseek-ai/dsh-agent-loop-testkit",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-session-data-persisted": "workspace:*",
         "@deepseek-ai/dsh-tool-registry-native": "workspace:*",
@@ -13105,7 +13055,7 @@
     },
     "packages/test-support/client-runtime": {
       "name": "@deepseek-ai/dsh-client-test-runtime",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@tanstack/react-virtual": "3.14.10",
         "@testing-library/dom": "^10.4.1",
@@ -13183,7 +13133,7 @@
     },
     "packages/test-support/llm-mock-server": {
       "name": "@deepseek-ai/dsh-llm-mock-server",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
       },
@@ -13193,7 +13143,7 @@
     },
     "packages/test-support/llm-replay": {
       "name": "@deepseek-ai/dsh-llm-replay",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-session-format-catalog": "workspace:*",
@@ -13219,7 +13169,7 @@
     },
     "packages/test-support/loader-smoke": {
       "name": "@deepseek-ai/dsh-loader-smoke",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "execa": "^10.0.1",
         "tsx": "^4.23.13",
@@ -13244,7 +13194,7 @@
     },
     "packages/test-support/remote-mock": {
       "name": "@deepseek-ai/dsh-remote-mock",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@vitest/spy": "^4.1.11",
       },
@@ -13262,7 +13212,7 @@
     },
     "packages/test-support/session-snapshot": {
       "name": "@deepseek-ai/dsh-session-snapshot",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@agentclientprotocol/sdk": "1.4.0",
         "@deepseek-ai/cordis-plugin-include": "workspace:~",
@@ -13301,7 +13251,7 @@
     },
     "packages/test-support/tool-testkit": {
       "name": "@deepseek-ai/dsh-tool-testkit",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-brand": "workspace:*",
@@ -13319,7 +13269,7 @@
     },
     "packages/todo/tool-todo": {
       "name": "@deepseek-ai/dsh-tool-todo",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "zod": "4.6.6",
@@ -13354,7 +13304,7 @@
     },
     "packages/typert/generator": {
       "name": "@deepseek-ai/dsh-typert-generator",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@jridgewell/gen-mapping": "^0.3.13",
         "typescript": "^6.0.3",
@@ -13372,7 +13322,7 @@
     },
     "packages/typert/loader": {
       "name": "@deepseek-ai/dsh-typert-loader",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -13393,7 +13343,7 @@
     },
     "packages/typert/protocol": {
       "name": "@deepseek-ai/dsh-typert-protocol",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
@@ -13410,7 +13360,7 @@
     },
     "packages/typert/registry": {
       "name": "@deepseek-ai/dsh-typert-registry",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "zod": "4.6.6",
       },
@@ -13424,7 +13374,7 @@
     },
     "packages/util/atomic-write": {
       "name": "@deepseek-ai/dsh-atomic-write",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-error": "workspace:*",
@@ -13436,7 +13386,7 @@
     },
     "packages/util/brand": {
       "name": "@deepseek-ai/dsh-brand",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
       },
@@ -13446,7 +13396,7 @@
     },
     "packages/util/bwrap": {
       "name": "@deepseek-ai/dsh-util-bwrap",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-sandbox": "workspace:*",
@@ -13458,7 +13408,7 @@
     },
     "packages/util/chunked-list": {
       "name": "@deepseek-ai/dsh-chunked-list",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "zod": "4.6.6",
       },
@@ -13471,7 +13421,7 @@
     },
     "packages/util/code-language": {
       "name": "@deepseek-ai/dsh-util-code-language",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
       },
@@ -13481,7 +13431,7 @@
     },
     "packages/util/crypto": {
       "name": "@deepseek-ai/dsh-util-crypto",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
       },
@@ -13491,7 +13441,7 @@
     },
     "packages/util/deque": {
       "name": "@deepseek-ai/dsh-deque",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
       },
@@ -13501,7 +13451,7 @@
     },
     "packages/util/error": {
       "name": "@deepseek-ai/dsh-error",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
       },
@@ -13511,7 +13461,7 @@
     },
     "packages/util/file-drag": {
       "name": "@deepseek-ai/dsh-util-file-drag",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "mime": "^4.1.1",
       },
@@ -13525,7 +13475,7 @@
     },
     "packages/util/file-operations": {
       "name": "@deepseek-ai/dsh-util-file-operations",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-fs-patch": "workspace:*",
       },
@@ -13540,7 +13490,7 @@
     },
     "packages/util/home-paths": {
       "name": "@deepseek-ai/dsh-home-paths",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
       },
@@ -13550,7 +13500,7 @@
     },
     "packages/util/http-proxy": {
       "name": "@deepseek-ai/dsh-http-proxy",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "undici": "8.12.4",
       },
@@ -13563,7 +13513,7 @@
     },
     "packages/util/launch-environment": {
       "name": "@deepseek-ai/dsh-launch-environment",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
       },
@@ -13573,7 +13523,7 @@
     },
     "packages/util/lazy-require": {
       "name": "@deepseek-ai/dsh-lazy-require",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
       },
@@ -13583,7 +13533,7 @@
     },
     "packages/util/native-command": {
       "name": "@deepseek-ai/dsh-native-command",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
       },
@@ -13593,7 +13543,7 @@
     },
     "packages/util/official-bundles": {
       "name": "@deepseek-ai/dsh-official-bundles",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-package-manifest": "workspace:*",
       },
@@ -13606,7 +13556,7 @@
     },
     "packages/util/output-retention": {
       "name": "@deepseek-ai/dsh-output-retention",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
       },
@@ -13616,7 +13566,7 @@
     },
     "packages/util/package-manifest": {
       "name": "@deepseek-ai/dsh-package-manifest",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
       },
@@ -13626,7 +13576,7 @@
     },
     "packages/util/plugin-detail": {
       "name": "@deepseek-ai/dsh-plugin-detail",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
       },
@@ -13636,7 +13586,7 @@
     },
     "packages/util/plugin-market-index": {
       "name": "@deepseek-ai/dsh-plugin-market-index",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-package-manifest": "workspace:*",
         "semver": "^7.8.5",
@@ -13651,7 +13601,7 @@
     },
     "packages/util/ripgrep": {
       "name": "@deepseek-ai/dsh-util-ripgrep",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@vscode/ripgrep": "^1.18.0",
       },
@@ -13666,7 +13616,7 @@
     },
     "packages/util/text-search": {
       "name": "@deepseek-ai/dsh-util-text-search",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-package-manifest": "workspace:*",
         "fuzzysort": "4.0.2",
@@ -13680,7 +13630,7 @@
     },
     "packages/util/time": {
       "name": "@deepseek-ai/dsh-util-time",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@js-temporal/polyfill": "0.5.1",
         "rrule": "2.8.1",
@@ -13694,7 +13644,7 @@
     },
     "packages/util/timeout": {
       "name": "@deepseek-ai/dsh-timeout",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
       },
@@ -13704,7 +13654,7 @@
     },
     "packages/util/values": {
       "name": "@deepseek-ai/dsh-util-values",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
       },
@@ -13714,7 +13664,7 @@
     },
     "packages/util/workspace-path": {
       "name": "@deepseek-ai/dsh-util-workspace-path",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
       },
@@ -13724,7 +13674,7 @@
     },
     "packages/web/tool-web": {
       "name": "@deepseek-ai/dsh-tool-web",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-output-retention": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
@@ -13770,7 +13720,7 @@
     },
     "packages/web/web": {
       "name": "@deepseek-ai/dsh-web",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-package-manifest": "workspace:*",
         "@deepseek-ai/dsh-typert-protocol": "workspace:*",
@@ -13787,7 +13737,7 @@
     },
     "packages/web/web-deepseek-api": {
       "name": "@deepseek-ai/dsh-web-deepseek-api",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -13826,7 +13776,7 @@
     },
     "packages/web/web-fetch-http": {
       "name": "@deepseek-ai/dsh-web-fetch-http",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "undici": "8.12.4",
@@ -13845,7 +13795,7 @@
     },
     "packages/web/web-ollama-api": {
       "name": "@deepseek-ai/dsh-web-ollama-api",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -13866,7 +13816,7 @@
     },
     "packages/web/web-search-deepseek": {
       "name": "@deepseek-ai/dsh-web-search-deepseek",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -13900,7 +13850,7 @@
     },
     "packages/workflow/tool-workflow": {
       "name": "@deepseek-ai/dsh-tool-workflow",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -13938,7 +13888,7 @@
     },
     "packages/workflow/workflow": {
       "name": "@deepseek-ai/dsh-workflow",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "devDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/dsh-agent": "workspace:*",
@@ -13955,7 +13905,7 @@
     },
     "packages/workflow/workflow-ptc": {
       "name": "@deepseek-ai/dsh-workflow-ptc",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/dsh-util-values": "workspace:*",
@@ -14007,7 +13957,7 @@
     },
     "packages/workspace/workspace": {
       "name": "@deepseek-ai/dsh-workspace",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-rc.2",
       "dependencies": {
         "@deepseek-ai/dsh-brand": "workspace:*",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -14204,7 +14154,7 @@
     },
     "vendor/cordis": {
       "name": "@deepseek-ai/cordis",
-      "version": "4.2.0-alpha.4",
+      "version": "4.2.0",
       "bin": "bin.js",
       "dependencies": {
         "@deepseek-ai/cosmokit": "workspace:~",
@@ -14221,18 +14171,18 @@
     },
     "vendor/cosmokit": {
       "name": "@deepseek-ai/cosmokit",
-      "version": "1.10.0-alpha.4",
+      "version": "1.10.0",
     },
     "vendor/element": {
       "name": "@deepseek-ai/cordis-element",
-      "version": "0.3.1-alpha.4",
+      "version": "0.3.1",
       "dependencies": {
         "@deepseek-ai/cosmokit": "workspace:~",
       },
     },
     "vendor/fetch-file": {
       "name": "@deepseek-ai/cordis-fetch-file",
-      "version": "1.0.4-alpha.4",
+      "version": "1.0.4",
       "dependencies": {
         "@deepseek-ai/cosmokit": "workspace:~",
         "file-type": "^20.4.1",
@@ -14244,7 +14194,7 @@
     },
     "vendor/group": {
       "name": "@deepseek-ai/cordis-plugin-group",
-      "version": "1.2.0-alpha.4",
+      "version": "1.2.0",
       "peerDependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/cordis-plugin-loader": "workspace:~",
@@ -14252,7 +14202,7 @@
     },
     "vendor/hmr": {
       "name": "@deepseek-ai/cordis-plugin-hmr",
-      "version": "1.2.0-alpha.4",
+      "version": "1.2.0",
       "dependencies": {
         "@babel/code-frame": "^7.29.0",
         "@deepseek-ai/cosmokit": "workspace:~",
@@ -14272,7 +14222,7 @@
     },
     "vendor/http": {
       "name": "@deepseek-ai/cordis-plugin-http",
-      "version": "1.6.1-alpha.4",
+      "version": "1.6.1",
       "dependencies": {
         "@deepseek-ai/cordis-fetch-file": "workspace:~",
         "@deepseek-ai/cosmokit": "workspace:~",
@@ -14289,7 +14239,7 @@
     },
     "vendor/im/adapter-lark": {
       "name": "@deepseek-ai/cordis-plugin-im-adapter-lark",
-      "version": "4.0.1-alpha.4",
+      "version": "4.0.1",
       "dependencies": {
         "@deepseek-ai/cordis-plugin-im-markdown": "workspace:~",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -14313,7 +14263,7 @@
     },
     "vendor/im/adapter-qq": {
       "name": "@deepseek-ai/cordis-plugin-im-adapter-qq",
-      "version": "4.0.1-alpha.4",
+      "version": "4.0.1",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
       },
@@ -14332,7 +14282,7 @@
     },
     "vendor/im/adapter-telegram": {
       "name": "@deepseek-ai/cordis-plugin-im-adapter-telegram",
-      "version": "4.0.1-alpha.4",
+      "version": "4.0.1",
       "dependencies": {
         "@deepseek-ai/schemastery": "workspace:~",
         "@fuman/node": "0.0.23",
@@ -14354,7 +14304,7 @@
     },
     "vendor/im/core": {
       "name": "@deepseek-ai/cordis-plugin-im-core",
-      "version": "5.0.1-alpha.4",
+      "version": "5.0.1",
       "dependencies": {
         "@deepseek-ai/cordis": "workspace:~",
         "@deepseek-ai/cosmokit": "workspace:~",
@@ -14372,7 +14322,7 @@
     },
     "vendor/im/element": {
       "name": "@deepseek-ai/satori-element",
-      "version": "4.0.1-alpha.4",
+      "version": "4.0.1",
       "dependencies": {
         "@deepseek-ai/cordis-element": "workspace:~",
         "@deepseek-ai/cosmokit": "workspace:~",
@@ -14380,7 +14330,7 @@
     },
     "vendor/im/markdown": {
       "name": "@deepseek-ai/cordis-plugin-im-markdown",
-      "version": "4.0.1-alpha.4",
+      "version": "4.0.1",
       "dependencies": {
         "hast-util-raw": "~9.1.1",
         "mdast-util-from-markdown": "^2.0.3",
@@ -14403,7 +14353,7 @@
     },
     "vendor/include": {
       "name": "@deepseek-ai/cordis-plugin-include",
-      "version": "1.2.0-alpha.4",
+      "version": "1.2.0",
       "dependencies": {
         "@deepseek-ai/cosmokit": "workspace:~",
         "yaml": "^2.9.0",
@@ -14415,7 +14365,7 @@
     },
     "vendor/loader": {
       "name": "@deepseek-ai/cordis-plugin-loader",
-      "version": "1.2.0-alpha.4",
+      "version": "1.2.0",
       "dependencies": {
         "@deepseek-ai/cosmokit": "workspace:~",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -14430,7 +14380,7 @@
     },
     "vendor/logger-console": {
       "name": "@deepseek-ai/cordis-plugin-logger-console",
-      "version": "1.2.0-alpha.4",
+      "version": "1.2.0",
       "dependencies": {
         "@deepseek-ai/cosmokit": "workspace:~",
         "@deepseek-ai/schemastery": "workspace:~",
@@ -14442,7 +14392,7 @@
     },
     "vendor/schemastery": {
       "name": "@deepseek-ai/schemastery",
-      "version": "3.20.0-alpha.4",
+      "version": "3.20.0",
       "dependencies": {
         "@deepseek-ai/cosmokit": "workspace:~",
         "@standard-schema/spec": "^1.1.0",
@@ -14450,7 +14400,7 @@
     },
     "vendor/timer": {
       "name": "@deepseek-ai/cordis-plugin-timer",
-      "version": "1.3.0-alpha.4",
+      "version": "1.3.0",
       "dependencies": {
         "@deepseek-ai/cosmokit": "workspace:~",
       },
@@ -14809,7 +14759,7 @@
 
     "@deepseek-ai/dsh-app-boot": ["@deepseek-ai/dsh-app-boot@workspace:packages/boot/app-boot"],
 
-    "@deepseek-ai/dsh-app-cast": ["@deepseek-ai/dsh-app-cast@workspace:packages/experimental/app-cast"],
+    "@deepseek-ai/dsh-app-cast": ["@deepseek-ai/dsh-app-cast@workspace:packages/computer-use/app-cast"],
 
     "@deepseek-ai/dsh-atomic-write": ["@deepseek-ai/dsh-atomic-write@workspace:packages/util/atomic-write"],
 
@@ -14955,8 +14905,6 @@
 
     "@deepseek-ai/dsh-client-ui-responsive": ["@deepseek-ai/dsh-client-ui-responsive@workspace:packages/client/ui-responsive"],
 
-    "@deepseek-ai/dsh-client-ui-rewind": ["@deepseek-ai/dsh-client-ui-rewind@workspace:packages/experimental/client-ui-rewind"],
-
     "@deepseek-ai/dsh-client-ui-schedule": ["@deepseek-ai/dsh-client-ui-schedule@workspace:packages/client/ui-schedule"],
 
     "@deepseek-ai/dsh-client-ui-secret-mask": ["@deepseek-ai/dsh-client-ui-secret-mask@workspace:packages/client/ui-secret-mask"],
@@ -15059,17 +15007,15 @@
 
     "@deepseek-ai/dsh-credentials-local": ["@deepseek-ai/dsh-credentials-local@workspace:packages/credentials/credentials-local"],
 
-    "@deepseek-ai/dsh-cua": ["@deepseek-ai/dsh-cua@workspace:packages/experimental/cua"],
+    "@deepseek-ai/dsh-cua": ["@deepseek-ai/dsh-cua@workspace:packages/computer-use/cua"],
 
-    "@deepseek-ai/dsh-cua-animations": ["@deepseek-ai/dsh-cua-animations@workspace:packages/experimental/cua-animations"],
+    "@deepseek-ai/dsh-cua-animations": ["@deepseek-ai/dsh-cua-animations@workspace:packages/computer-use/cua-animations"],
 
-    "@deepseek-ai/dsh-cua-bundle": ["@deepseek-ai/dsh-cua-bundle@workspace:packages/experimental/cua-bundle"],
+    "@deepseek-ai/dsh-cua-macos": ["@deepseek-ai/dsh-cua-macos@workspace:packages/computer-use/cua-macos"],
 
-    "@deepseek-ai/dsh-cua-macos": ["@deepseek-ai/dsh-cua-macos@workspace:packages/experimental/cua-macos"],
+    "@deepseek-ai/dsh-cua-mcp": ["@deepseek-ai/dsh-cua-mcp@workspace:packages/computer-use/cua-mcp"],
 
-    "@deepseek-ai/dsh-cua-mcp": ["@deepseek-ai/dsh-cua-mcp@workspace:packages/experimental/cua-mcp"],
-
-    "@deepseek-ai/dsh-cua-windows": ["@deepseek-ai/dsh-cua-windows@workspace:packages/experimental/cua-windows"],
+    "@deepseek-ai/dsh-cua-windows": ["@deepseek-ai/dsh-cua-windows@workspace:packages/computer-use/cua-windows"],
 
     "@deepseek-ai/dsh-deepseek-account": ["@deepseek-ai/dsh-deepseek-account@workspace:packages/account/deepseek-account"],
 
@@ -15191,7 +15137,7 @@
 
     "@deepseek-ai/dsh-forge-gitlab": ["@deepseek-ai/dsh-forge-gitlab@workspace:packages/experimental/forge-gitlab"],
 
-    "@deepseek-ai/dsh-frame-forwarding": ["@deepseek-ai/dsh-frame-forwarding@workspace:packages/experimental/frame-forwarding"],
+    "@deepseek-ai/dsh-frame-forwarding": ["@deepseek-ai/dsh-frame-forwarding@workspace:packages/shared-texture/frame-forwarding"],
 
     "@deepseek-ai/dsh-fs": ["@deepseek-ai/dsh-fs@workspace:packages/fs/fs"],
 

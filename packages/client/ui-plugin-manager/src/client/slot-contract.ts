@@ -164,6 +164,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
      * `plugins.bundle.config` or `plugins.row.config` instead.
      */
     'plugins.item': { kind: 'list'; scope: 'root'; owner: PluginConfigViewProps }
+    /** Optional control shared by a built-in item's card and detail header, keyed by its registration id. */
+    'plugins.item.control': { kind: 'keyed'; scope: 'root'; owner: {} }
     /**
      * One Shiguredo-built-in plugin the Plugins page lists in its own settings
      * group after the Experimental group: `label` is the card's title and

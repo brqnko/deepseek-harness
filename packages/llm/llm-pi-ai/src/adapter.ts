@@ -69,6 +69,7 @@ import { idleWatchdog, timeoutOf } from '@deepseek-ai/dsh-timeout'
 import { credentialRef } from '@deepseek-ai/dsh-credentials'
 import type { CredentialRef } from '@deepseek-ai/dsh-credentials'
 import type { OAuthRefreshOutcome } from './auth.ts'
+import { bundledBadge } from './bundled-catalog.ts'
 import { catalogModels, catalogProvider } from './catalog.ts'
 import { codexCliAccountId, fetchWithCodexCliAuth } from './codex-cli-auth.ts'
 import { catalogAlternateProfile } from './config.ts'
@@ -652,11 +653,13 @@ export class PiAiAdapter extends LlmAdapter {
       }
       return snapshot.models.getModels(provider).map((model) => {
         const routing = routingOf(profile, model.id)
+        const badge = bundledBadge(provider, model.id)
         return {
           provider,
           id: model.id,
           name: model.name,
           inputModalities: [...model.input],
+          ...badge === undefined ? {} : { badge },
           ...routing === undefined ? {} : { routing },
         }
       })

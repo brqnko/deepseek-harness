@@ -22,6 +22,7 @@
  * @module dsh-llm-pi-ai/bundled-catalog
  */
 
+import type { LlmModelBadge } from '@deepseek-ai/dsh-llm'
 import type { Api, Model, ModelCost, ModelThinkingLevel, ThinkingLevelMap } from '@earendil-works/pi-ai'
 import type { PiAiPeakDay } from './peak.ts'
 
@@ -90,6 +91,12 @@ export interface BundledModel {
   readonly id: string
   /** Display name for selectors. */
   readonly name: string
+  /**
+   * Snapshot label shown beside the model name in selectors, stated the way
+   * the provider publishes it for its own listing. Absent for a model whose
+   * snapshot has no label.
+   */
+  readonly badge?: LlmModelBadge
   /** Maximum combined request and response context in tokens. */
   readonly contextWindow: number
   /**
@@ -167,7 +174,8 @@ const OLLAMA_CLOUD: BundledProvider = {
   api: 'openai-responses',
   models: [
     { id: 'beam', name: 'Beam', contextWindow: 1_048_576, maxTokens: 131_072, input: ['text'], reasoning: true, supportsOff: false },
-    { id: 'deepseek-v4.1-flash:1017', name: 'DeepSeek-V4.1-Flash', contextWindow: 1_048_576, maxTokens: 393_216, input: ['text', 'image'], reasoning: true, supportsOff: true, peakWindow: OLLAMA_PEAK },
+    { id: 'deepseek-v4.1-flash:1017', name: 'DeepSeek-V4.1-Flash', badge: { text: '1017', tone: 'info' }, contextWindow: 1_048_576, maxTokens: 393_216, input: ['text', 'image'], reasoning: true, supportsOff: true, peakWindow: OLLAMA_PEAK },
+    { id: 'deepseek-v4.1-flash:1214', name: 'DeepSeek-V4.1-Flash', badge: { text: '1214', tone: 'info' }, contextWindow: 1_048_576, maxTokens: 393_216, input: ['text', 'image'], reasoning: true, supportsOff: true, peakWindow: OLLAMA_PEAK },
     { id: 'deepseek-v4-pro:0813', name: 'DeepSeek V4 Pro', contextWindow: 1_048_576, maxTokens: 65_536, input: ['text'], reasoning: true, supportsOff: true, peakWindow: OLLAMA_PEAK },
     { id: 'ergo', name: 'Ergo', contextWindow: 1_048_576, maxTokens: 131_072, input: ['text'], reasoning: true, supportsOff: false },
     { id: 'gemma4:31b', name: 'Gemma 4 31B', contextWindow: 262_144, maxTokens: 262_144, input: ['text', 'image'], reasoning: true, supportsOff: true },
@@ -208,6 +216,16 @@ const BY_ID: ReadonlyMap<string, BundledProvider> = new Map(BUNDLED_PROVIDERS.ma
  */
 export function bundledPeakWindow(provider: string, model: string): BundledPeakWindow | undefined {
   return BY_ID.get(provider)?.models.find(entry => entry.id === model)?.peakWindow
+}
+
+/**
+ * The selector badge of one bundled model.
+ * @param provider - provider route key.
+ * @param model - model id on that route.
+ * @returns the badge, or `undefined` when this build ships none for that model.
+ */
+export function bundledBadge(provider: string, model: string): LlmModelBadge | undefined {
+  return BY_ID.get(provider)?.models.find(entry => entry.id === model)?.badge
 }
 
 /**

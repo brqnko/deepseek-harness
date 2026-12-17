@@ -49,7 +49,29 @@ describe('bundled catalog', () => {
     const models = await ctx.llm.listModels('ollama-cloud')
 
     expect(models.map(model => model.id)).toContain('deepseek-v4.1-flash:1017')
+    expect(models.map(model => model.id)).toContain('deepseek-v4.1-flash:1214')
     expect(models.map(model => model.id)).toContain('kimi-k3')
+  })
+
+  it('serves the 1214 snapshot beside the pinned 1017 build', async () => {
+    const ctx = await harness({ providers: { 'ollama-cloud': { apiKeyEnv: KEY_ENV } } })
+    const info = await ctx.llm.resolveModelInfo('ollama-cloud', 'deepseek-v4.1-flash:1214')
+
+    expect(info.name).toBe('DeepSeek-V4.1-Flash')
+    expect(info.badge).toBeUndefined()
+    expect(info.context?.contextWindow).toBe(1_048_576)
+    expect(info.inputModalities).toEqual(['text', 'image'])
+    expect(info.reasoning?.efforts.map(effort => effort.id)).toContain('off')
+
+    const resolved = resolveProfiles({ 'ollama-cloud': { apiKeyEnv: KEY_ENV } }).get('ollama-cloud')!
+    const model = resolved.piProvider?.getModels().find(entry => entry.id === 'deepseek-v4.1-flash:1214')
+    expect(model?.maxTokens).toBe(393_216)
+    const listed = await ctx.llm.listModels('ollama-cloud')
+    expect(listed.map(entry => entry.id)).toContain('deepseek-v4.1-flash:1017')
+    expect(listed.find(entry => entry.id === 'deepseek-v4.1-flash:1017')?.badge)
+      .toEqual({ text: '1017', tone: 'info' })
+    expect(listed.find(entry => entry.id === 'deepseek-v4.1-flash:1214')?.badge)
+      .toEqual({ text: '1214', tone: 'info' })
   })
 
   it('serves the pinned 1017 build under DeepSeek\'s own name and no untagged entry', async () => {

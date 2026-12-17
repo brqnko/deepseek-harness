@@ -107,7 +107,7 @@ Read these pages when the package-level contract is not enough. They move from t
 - [dsh-tool-web](../tool-web/README.md) — the model-facing `web_search` and `web_fetch` tools that render these providers' results.
 - [dsh-client-ui-settings-web-search-ollama](../../client/ui-settings-web-search-ollama/README.md) — the settings page that selects both providers and edits the endpoints.
 - [Generated configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-web-ollama-api) — every accepted config field and its source declaration.
-- [Web capability seam decision](../../../.agents/notes/implemented/architecture/2026-06-24-web-capability-seam.md) — why search and fetch share one provider-selection service.
+- [Web capability seam decision](../../../.agents/notes/archived/architecture/2026-06-24-web-capability-seam.md) — why search and fetch share one provider-selection service.
 
 -----
 

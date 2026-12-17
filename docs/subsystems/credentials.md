@@ -266,8 +266,8 @@ One attempt per provider is enough for one surface: the authorization seam alrea
 
 ```ts cordis-catalog
 /**
- * List every provider sign-in this composition offers.
- * @returns one entry per registered flow, with its methods and whether a credential is stored.
+ * List the ChatGPT-plan sign-ins this composition offers.
+ * @returns one entry per registered plan flow, with its methods and whether a credential is stored.
  */
 @Remote async list(): Promise<SignInFlowView[]>
 

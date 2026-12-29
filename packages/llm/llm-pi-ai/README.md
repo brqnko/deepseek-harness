@@ -207,7 +207,7 @@ The reported identity does not change: the configured provider, model id, reason
 
 ### Run with reasoning and wire compatibility
 
-For `gpt-6.3-astra` on the built-in `openai-codex` endpoint, the adapter adds `persistent` to the inherited levels. Selecting it sends `persistent` as the Codex reasoning effort, including in mid-conversation updates. Selecting `max` still sends `max`. An explicit `reasoningEfforts` declaration replaces the inherited levels. The profile's `reasoning` field and `reasoningEfforts` keys accept only pi-ai levels, not `persistent`.
+For `gpt-6.3-astra` on the built-in `openai-codex` endpoint, the adapter adds `persistent` to the inherited levels. Codex uses `disabled` for Persistent in both `reasoning.effort` and mid-conversation `configuration_update` items. Max sends `max`. An explicit `reasoningEfforts` declaration replaces the inherited levels. The profile's `reasoning` field and `reasoningEfforts` keys accept only pi-ai levels, not `persistent`.
 
 `reasoningEfforts` declares a model's selectable thinking levels: each key is a level selectors offer, its value the spelling dispatch sends on the wire, so `max: ultra` renames a level for a gateway with its own vocabulary. Declaring `off` states that the model can turn reasoning off; its value may stay empty, and pi-ai then sends the protocol's own instruction: `reasoning.effort: "none"` on the Responses protocols, `thinking: {type: disabled}` on Anthropic Messages, and nothing on Chat Completions unless `compat.thinkingFormat` selects a vendor form. Without `off`, the Responses protocols and Anthropic Messages send no reasoning parameter; the `deepseek` and `openrouter` forms send nothing either, while the `zai`, `qwen`, and `qwen-chat-template` forms still send their off field, and Gemini sends a zero thinking budget or, for a model that takes levels, the lowest level. Omitting the field keeps the installed catalog entry's capability; `false` declares a non-reasoning model. `compat` switches reshape the request for endpoints pi-ai cannot recognize — which role carries the system prompt, which field caps output, how a thinking level travels — configurable per route and per model. A model neither the entry nor the installed catalog sizes takes the route's `defaultContextWindow` and `defaultMaxTokens` fallbacks.
 
@@ -334,6 +334,20 @@ Read these pages when the package-level contract is not enough. They move from t
 
 <a id="model-experience"></a>
 ## Model Experience
+
+### Codex Persistent mode
+
+#### What the model sees
+
+GPT-6.3 Astra receives developer instructions to keep working within the user's scope and verify the result. The adapter supplies a 24-hour advisory deadline per turn and renews it after 12 hours of continued tool use. Selecting a fixed effort withdraws these instructions.
+
+#### Token effect
+
+Each request in this mode adds a time reminder. Mode changes and new deadlines add separate messages.
+
+#### KV Cache effect
+
+Replay uses the recorded request times so earlier reminders and deadlines stay unchanged when new messages arrive.
 
 ### Provider request through pi-ai
 

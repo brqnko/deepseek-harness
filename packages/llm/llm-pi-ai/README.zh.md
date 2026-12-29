@@ -207,7 +207,7 @@ providers:
 
 ### 带推理（reasoning）与协议兼容运行
 
-对于内置 `openai-codex` 端点上的 `gpt-6.3-astra`，适配器在继承的等级中加入 `persistent`。选择该等级时，适配器向 Codex 发送的推理强度为 `persistent`，对话中途切换时也一样。选择 `max` 仍发送 `max`。显式声明的 `reasoningEfforts` 会替换继承的等级。profile 的 `reasoning` 字段和 `reasoningEfforts` 的键仅接受 pi-ai 等级，不接受 `persistent`。
+对于内置 `openai-codex` 端点上的 `gpt-6.3-astra`，适配器在继承的等级中加入 `persistent`。Codex 在 `reasoning.effort` 和对话中途的 `configuration_update` 中都用 `disabled` 表示 Persistent。选择 Max 时发送 `max`。显式声明的 `reasoningEfforts` 会替换继承的等级。profile 的 `reasoning` 字段和 `reasoningEfforts` 的键仅接受 pi-ai 等级，不接受 `persistent`。
 
 `reasoningEfforts` 声明模型可选择的 thinking 等级：每个键都是选择器提供的等级，其值是分派时在协议中发送的拼写，因此 `max: ultra` 可以为拥有自有词汇的网关重命名等级。声明 `off` 表示该模型支持关闭思考；其值可以留空，此时 pi-ai 发送协议自己的指令：Responses 协议为 `reasoning.effort: "none"`，Anthropic Messages 为 `thinking: {type: disabled}`，Chat Completions 不发送任何内容，除非 `compat.thinkingFormat` 选择了厂商格式。未声明 `off` 时，Responses 协议与 Anthropic Messages 不带任何推理参数；`deepseek` 与 `openrouter` 格式同样不发送，`zai`、`qwen` 与 `qwen-chat-template` 格式仍会发送各自的关闭字段，Gemini 则发送为零的思考预算，对按等级思考的模型发送最低等级。省略该字段时保留已安装目录条目的能力；`false` 声明非推理模型。对于 pi-ai 无法识别的端点，`compat` 开关重塑请求——哪个角色携带系统提示词、哪个字段限制输出、thinking 等级如何传递——可逐路由、逐模型配置。条目与已安装目录都没有尺寸的模型，会采用路由的 `defaultContextWindow` 与 `defaultMaxTokens` 回退值。
 
@@ -334,6 +334,20 @@ Anthropic 可以将每个已签名 thinking 块绑定到生成它时的请求前
 
 <a id="model-experience"></a>
 ## 模型体验
+
+### Codex Persistent 模式
+
+#### 模型看到什么
+
+GPT-6.3 Astra 会收到开发者指令，要求它在用户指定的范围内持续推进任务并验证结果。适配器为每轮对话设定 24 小时的参考期限，同一轮的工具调用持续 12 小时后会更新期限。切换到固定推理等级时，适配器会撤销这些指令。
+
+#### Token 影响
+
+此模式下的每个请求都会增加一条当前时间提醒。切换模式和设定新期限时会分别增加消息。
+
+#### KV Cache 影响
+
+回放时使用记录的请求时间，新增消息不会改变先前的时间提醒和期限。
 
 ### 经 pi-ai 的提供方请求
 

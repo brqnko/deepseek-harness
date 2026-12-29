@@ -52,6 +52,7 @@ import type { OAuthRefreshOutcome } from './auth.ts'
 import { bundledBadge } from './bundled-catalog.ts'
 import { catalogModels, catalogProvider } from './catalog.ts'
 import { codexCliAccountId, fetchWithCodexCliAuth } from './codex-cli-auth.ts'
+import { CODEX_PERSISTENT_EFFORT, codexPersistentContext } from './codex-persistent.ts'
 import { catalogAlternateProfile } from './config.ts'
 import type { ResolvedPiAiProviderProfile } from './config.ts'
 import { requestImageTarget, toPiContext } from './context.ts'
@@ -142,7 +143,7 @@ export interface PiAiAdapterOptions {
    * @returns the access token for this inference attempt; failures must not carry credential material.
    */
   readCodexCliToken?: (timeoutMs: number, signal: AbortSignal, rejectedToken?: string) => Promise<string>
-  /** Clock the peak windows read; defaults to `Date.now`. */
+  /** Clock for peak windows and Codex turn budgets; defaults to `Date.now`. */
   now?: () => number
   /**
    * How every collection this adapter builds resolves auth the request-level
@@ -350,13 +351,15 @@ function impliedReasoningLevel(model: Model<Api>): ModelThinkingLevel | undefine
 function resolveReasoningLevel(
   model: Model<Api>,
   effort: ReasoningEffortIdType | ModelThinkingLevel | undefined,
-): { model: Model<Api>; reasoning: ModelThinkingLevel | undefined } {
+): { model: Model<Api>; reasoning: ModelThinkingLevel | undefined; persistent?: true } {
   if (effort === undefined) return { model, reasoning: undefined }
   const level = getSupportedThinkingLevels(model).find(candidate => candidate === effort)
   if (level === 'persistent') {
-    // pi-ai clamps unknown levels. Its Codex serializer uses this wire mapping
-    // for both the initial request and in-history effort updates.
-    return { model: { ...model, thinkingLevelMap: { ...model.thinkingLevelMap, max: level } }, reasoning: 'max' }
+    // Use a request-local pi-ai slot so its initial effort and configuration updates agree.
+    return {
+      model: { ...model, thinkingLevelMap: { ...model.thinkingLevelMap, max: CODEX_PERSISTENT_EFFORT } },
+      reasoning: 'max', persistent: true,
+    }
   }
   if (level !== undefined) return { model, reasoning: level }
   throw new LlmError(
@@ -759,7 +762,7 @@ export class PiAiAdapter extends LlmAdapter {
     // mid-request builds a separate snapshot, so this request finishes under
     // the one it started with and the next call picks up the new one.
     const profile = effective.profile
-    const { model, reasoning } = resolveReasoningLevel(
+    const { model, reasoning, persistent } = resolveReasoningLevel(
       effective.model,
       options.reasoningEffort ?? profile.reasoning ?? profile.defaultReasoningEffort.get(effective.model.id),
     )
@@ -811,9 +814,15 @@ export class PiAiAdapter extends LlmAdapter {
         }, onReplayDegrade, updates.systemPromptUpdate === 'in-history', prefixDigests)
       const manualThinking = model.reasoning && reasoning !== undefined && reasoning !== 'off'
         && (model as Model<'anthropic-messages'>).compat?.forceAdaptiveThinking !== true
-      const { context, digest } = bindThinkingToPrefix(converted, model.api, prefixDigests, manualThinking, (count) => {
+      const persistentAt = persistent ? this.now() : undefined
+      const prepared = codexPersistentContext(converted, model, persistentAt)
+      const { context, digest } = bindThinkingToPrefix(prepared, model.api, prefixDigests, manualThinking, (count) => {
         this.config.onThinkingOmitted?.({ provider: options.provider, model: options.model, count })
       })
+      const replay = {
+        ...digest === undefined ? {} : { prefixDigest: digest },
+        ...persistentAt === undefined ? {} : { codexPersistentAt: persistentAt },
+      }
       const headers = requestHeaders(profile.headers, options, model.baseUrl, this.config.prepareHeaders)
       let cli: { bearer: string; initialBearer: string; read: NonNullable<typeof readCliToken> } | undefined
       if (readCliToken !== undefined) {
@@ -843,7 +852,7 @@ export class PiAiAdapter extends LlmAdapter {
         }
         if (cli !== undefined) Object.assign(streamOptions, codexCliStreamOptions(cli.bearer))
         const events = snapshot.models.streamSimple(model, context, streamOptions)
-        const chunks = toStreamChunks(events, model.contextWindow, options.signal, model.id, digest, () => attempt.response)
+        const chunks = toStreamChunks(events, model.contextWindow, options.signal, model.id, replay, () => attempt.response)
         const iterator = chunks[Symbol.asyncIterator]()
         let exhausted = false
         let retry = false

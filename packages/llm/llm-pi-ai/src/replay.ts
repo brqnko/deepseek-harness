@@ -11,6 +11,7 @@
 import { LlmError } from '@deepseek-ai/dsh-llm'
 import type { AssistantMessage as HarnessAssistantMessage, ModelMessageSource, ReplayEnvelope } from '@deepseek-ai/dsh-llm'
 import type { Api, AssistantMessage, ToolCall, Usage as PiUsage } from '@earendil-works/pi-ai'
+import { validPersistentTime } from './codex-persistent.ts'
 import type { PrefixDigests } from './prefix-binding.ts'
 
 /** Per-block half of the pi-ai replay envelope, one entry per content block. */
@@ -32,10 +33,15 @@ export interface PiAiReplayResponse {
   responseId?: string
   /** Provider-native effort for historical replay; absence is preserved. */
   providerThinkingLevel?: string
+  /** Epoch milliseconds used to render Codex Persistent time and deadline notices. */
+  codexPersistentAt?: number
   stopReason: AssistantMessage['stopReason']
   /** Digest of the request context this response was generated from; see `prefix-binding.ts`. */
   prefixDigest?: string
 }
+
+/** Request facts needed for replay that pi-ai cannot infer from the completed response. */
+export type PiAiReplayRequest = Pick<PiAiReplayResponse, 'prefixDigest' | 'codexPersistentAt'>
 
 /** The validated halves of one pi-ai replay envelope. */
 interface PiAiReplayState {
@@ -76,10 +82,12 @@ function emptyPiUsage(): PiUsage {
  * removes one.
  * @param message - completed native pi-ai assistant response.
  * @param requestedModel - request identity stored in the assistant source; defaults to the native model.
- * @param prefixDigest - digest of the request context, recorded when the protocol binds thinking to it.
+ * @param request - protocol-specific facts captured before sending this request.
  * @returns the versioned lossless-JSON replay projection.
  */
-export function toPiReplayState(message: AssistantMessage, requestedModel = message.model, prefixDigest?: string): ReplayEnvelope {
+export function toPiReplayState(
+  message: AssistantMessage, requestedModel = message.model, request: PiAiReplayRequest = {},
+): ReplayEnvelope {
   const response: PiAiReplayResponse = {
     kind: 'pi-ai',
     version: 2,
@@ -90,7 +98,7 @@ export function toPiReplayState(message: AssistantMessage, requestedModel = mess
     ...message.responseId === undefined ? {} : { responseId: message.responseId },
     ...message.providerThinkingLevel === undefined ? {} : { providerThinkingLevel: message.providerThinkingLevel },
     stopReason: message.stopReason,
-    ...prefixDigest === undefined ? {} : { prefixDigest },
+    ...request,
   }
   return {
     response,
@@ -137,6 +145,8 @@ function readReplayState(value: unknown): PiAiReplayState {
   if (response['responseModel'] !== undefined && typeof response['responseModel'] !== 'string') return invalidReplay('responseModel must be a string')
   if (response['responseId'] !== undefined && typeof response['responseId'] !== 'string') return invalidReplay('responseId must be a string')
   if (response['providerThinkingLevel'] !== undefined && typeof response['providerThinkingLevel'] !== 'string') return invalidReplay('providerThinkingLevel must be a string')
+  const at = response['codexPersistentAt']
+  if (at !== undefined && !validPersistentTime(at)) return invalidReplay('codexPersistentAt must be a valid request time')
   if (response['prefixDigest'] !== undefined && typeof response['prefixDigest'] !== 'string') return invalidReplay('prefixDigest must be a string')
   const blocks = envelope['blocks']
   if (!Array.isArray(blocks)) return invalidReplay('blocks must be an array')
@@ -239,7 +249,7 @@ function replayedAssistant(
     ...state.response.providerThinkingLevel === undefined ? {} : { providerThinkingLevel: state.response.providerThinkingLevel },
     usage: emptyPiUsage(),
     stopReason: state.response.stopReason,
-    timestamp: 0,
+    timestamp: state.response.codexPersistentAt ?? 0,
   }
   if (state.response.prefixDigest !== undefined) prefixDigests?.set(assistant, state.response.prefixDigest)
   return assistant

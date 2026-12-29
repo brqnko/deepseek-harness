@@ -42,8 +42,8 @@
   en: 3ef49f6c8bccad9b
   zh: b2fc12b687fd92c3
 /deepseek-ai-dsh-llm-pi-ai/use-this-package/run-with-reasoning-and-wire-compatibility:
-  en: 2536f5e75e33a86d
-  zh: 5e8ac3ad30977950
+  en: c16c336ec9ee8acc
+  zh: f86d4e961859d2aa
 /deepseek-ai-dsh-llm-pi-ai/use-this-package/change-configuration-at-runtime:
   en: 841bbf7d06489b57
   zh: 93e6bfa1dcb694a6
@@ -80,6 +80,18 @@
 /deepseek-ai-dsh-llm-pi-ai/model-experience:
   en: 215e7ba838619b7b
   zh: a311da3843709f90
+/deepseek-ai-dsh-llm-pi-ai/model-experience/codex-persistent-mode:
+  en: c086807dea8bec92
+  zh: 38ef25a0bd7d6343
+/deepseek-ai-dsh-llm-pi-ai/model-experience/codex-persistent-mode/what-the-model-sees:
+  en: bcb60818b422f459
+  zh: 9bb44e61ba5ae127
+/deepseek-ai-dsh-llm-pi-ai/model-experience/codex-persistent-mode/token-effect:
+  en: 9f088fd44b964434
+  zh: 794dd83d0dc3b0d0
+/deepseek-ai-dsh-llm-pi-ai/model-experience/codex-persistent-mode/kv-cache-effect:
+  en: 4a8d35150884087f
+  zh: dedb344fc015b379
 /deepseek-ai-dsh-llm-pi-ai/model-experience/provider-request-through-pi-ai:
   en: e7348db3f7115960
   zh: 5fd5fb09d7d09982

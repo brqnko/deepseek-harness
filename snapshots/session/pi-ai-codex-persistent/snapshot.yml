@@ -1,0 +1,9 @@
+version: 1
+scenario: pi-ai-codex-persistent
+profile: headless
+composition: default
+recording: authored
+header:
+  class: pi-ai-codex-persistent
+  pin: true
+  toolSchemasSource: text-turn

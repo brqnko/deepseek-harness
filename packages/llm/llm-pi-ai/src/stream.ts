@@ -13,7 +13,7 @@ import { CONTEXT_WINDOW_EXCEEDED_CODE, EMPTY_RESPONSE_CODE, isContextWindowExcee
 import type { BuiltinLlmFailureCode, FinishReason, LlmFailure, ProviderRequestId, StreamChunk, TokenUsage, ToolCallId } from '@deepseek-ai/dsh-llm'
 import { isContextOverflow } from '@earendil-works/pi-ai/utils/overflow'
 import type { AssistantMessage, AssistantMessageEvent, ProviderResponse, Usage as PiUsage } from '@earendil-works/pi-ai'
-import { toPiReplayState } from './replay.ts'
+import { toPiReplayState, type PiAiReplayRequest } from './replay.ts'
 
 /**
  * Map pi-ai usage (reasoning folded into output by pi-ai).
@@ -240,7 +240,7 @@ export function mapStopReason(message: AssistantMessage, contextWindow?: number,
  * @param callerSignal - caller cancellation state; an aborted caller makes any
  *   in-band terminal error an aborted finish.
  * @param requestedModel - request model identity recorded for durable replay.
- * @param prefixDigest - request-context digest recorded for durable replay.
+ * @param replay - request facts to store alongside provider response metadata.
  * @param lastResponse - reads the last HTTP response pi-ai reported for this
  *   call when the stream ends in an error; see {@link mapStopReason}.
  * @returns the harness chunks, ending with `usage` then `finish`; throws
@@ -253,7 +253,7 @@ export async function* toStreamChunks(
   contextWindow?: number,
   callerSignal?: AbortSignal,
   requestedModel?: string,
-  prefixDigest?: string,
+  replay?: PiAiReplayRequest,
   lastResponse?: () => ProviderResponse | undefined,
 ): AsyncGenerator<StreamChunk> {
   // pi-ai contentIndex ↔ our block index map 1:1 (both count blocks from 0
@@ -329,7 +329,7 @@ export async function* toStreamChunks(
         yield {
           type: 'finish',
           reason: mapStopReason(event.message, contextWindow),
-          replayState: toPiReplayState(event.message, requestedModel, prefixDigest),
+          replayState: toPiReplayState(event.message, requestedModel, replay),
         }
         return
       case 'error':

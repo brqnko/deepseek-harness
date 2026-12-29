@@ -1,0 +1,18 @@
+- id: llm-pi-ai
+  config:
+    providers:
+      openai-codex:
+        apiKeyEnv: DSH_SNAPSHOT_CODEX_KEY
+        models:
+          - id: gpt-6.3-astra
+
+- id: agent-default-model
+  config:
+    provider: !!js process.env.DSH_SNAPSHOT_PROVIDER
+    model: !!js process.env.DSH_SNAPSHOT_MODEL
+    reasoningEffort: persistent
+
+# Resolve the catalog and effort through pi-ai, replay the recorded stream without a login.
+- id: llm-replay
+  config:
+    providers: []

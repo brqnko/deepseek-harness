@@ -164,31 +164,58 @@ function request(ctx: Context, signal?: AbortSignal) {
   return assemble(ctx, { provider: PROVIDER, model: MODEL, messages: [USER], ...signal === undefined ? {} : { signal } })
 }
 
-it('sends Persistent and Max independently and preserves the initial Codex effort on replay', async (test) => {
+it('uses the Codex Persistent wire mode on entry and replay, independently of Max', async (test) => {
   const model = 'gpt-6.3-astra'
-  const { ctx } = await setup(test, [authReply('cli'), authReply('cli'), authReply('cli')], model)
-  const fetch = inference(completedResponse, completedResponse, completedResponse)
+  const { ctx } = await setup(test, Array.from({ length: 6 }, () => authReply('cli')), model)
+  const fetch = inference(...Array.from({ length: 6 }, () => completedResponse))
   const info = await ctx.llm.resolveModelInfo(PROVIDER, model)
   expect(info.reasoning?.efforts.slice(-2)).toEqual([{ id: 'max', name: 'Max' }, { id: 'persistent', name: 'Persistent' }])
   const request = { provider: PROVIDER, model, messages: [USER] }
   const persistent = brandString<ReasoningEffortId>('persistent')
   const first = await assemble(ctx, { ...request, reasoningEffort: persistent })
   expect(first.finish).toEqual({ kind: 'stop' })
-  const second = await assemble(ctx, { ...request, reasoningEffort: brandString<ReasoningEffortId>('max') })
+  const max = brandString<ReasoningEffortId>('max')
+  const second = await assemble(ctx, { ...request, reasoningEffort: max })
   expect(second.finish).toEqual({ kind: 'stop' })
   const third = await assemble(ctx, { ...request, messages: [USER, second.message, USER], reasoningEffort: persistent })
   expect(third.finish).toEqual({ kind: 'stop' })
+  const fourth = await assemble(ctx, { ...request, messages: [USER, first.message, USER], reasoningEffort: max })
+  expect(fourth.finish).toEqual({ kind: 'stop' })
+  const fifth = await assemble(ctx, {
+    ...request, messages: [USER, first.message, USER, fourth.message, USER], reasoningEffort: persistent,
+  })
+  expect(fifth.finish).toEqual({ kind: 'stop' })
+  const saved = JSON.parse(JSON.stringify(first.message)) as typeof first.message
+  const nextTurn = await assemble(ctx, { ...request, messages: [USER, saved, USER], reasoningEffort: persistent })
+  expect(nextTurn.finish).toEqual({ kind: 'stop' })
   const bodies = fetch.mock.calls.map(([, init]): unknown => {
     const body = init?.body
     if (typeof body === 'string') return JSON.parse(body)
     if (!(body instanceof Uint8Array)) throw new Error('expected a JSON or zstd Codex request')
     return JSON.parse(zstdDecompressSync(body).toString('utf8'))
   })
-  expect(bodies[0]).toMatchObject({ model, reasoning: { effort: 'persistent' } })
+  expect(bodies[0]).toMatchObject({ model, reasoning: { effort: 'disabled' } })
+  expect(JSON.stringify(bodies[0])).toContain('<persistent_mode>')
+  expect(JSON.stringify(bodies[0])).toContain('The task deadline is ')
+  expect(JSON.stringify(bodies[0])).toContain('<current_time_reminder>')
   expect(bodies[1]).toMatchObject({ model, reasoning: { effort: 'max' } })
+  expect(JSON.stringify(bodies[1])).not.toContain('persistent_mode')
   expect(bodies[2]).toMatchObject({ model, reasoning: { effort: 'max' }, input: expect.arrayContaining([
-    { type: 'configuration_update', reasoning: { effort: 'persistent' } },
+    { type: 'configuration_update', reasoning: { effort: 'disabled' } },
   ]) })
+  expect(bodies[3]).toMatchObject({ model, reasoning: { effort: 'disabled' }, input: expect.arrayContaining([
+    { type: 'configuration_update', reasoning: { effort: 'max' } },
+  ]) })
+  expect(JSON.stringify(bodies[3])).toContain('no longer apply')
+  expect(bodies[4]).toMatchObject({ model, reasoning: { effort: 'disabled' }, input: expect.arrayContaining([
+    { type: 'configuration_update', reasoning: { effort: 'max' } },
+    { type: 'configuration_update', reasoning: { effort: 'disabled' } },
+  ]) })
+  const continued = JSON.stringify(bodies[5])
+  expect(continued.match(/<persistent_mode>/g)).toHaveLength(1)
+  expect(continued.match(/The task deadline is /g)).toHaveLength(2)
+  expect(continued).not.toContain('configuration_update')
+  expect(JSON.stringify(bodies)).not.toContain('"effort":"persistent"')
 })
 
 it('uses the CLI bearer only when opted in and preserves the saved DSH login', async (test) => {

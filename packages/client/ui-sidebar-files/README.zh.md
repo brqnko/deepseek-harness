@@ -56,7 +56,7 @@ kind: "package-reference"
 <a id="the-tree"></a>
 ## 树
 
-根是会话的工作目录，用 `selectSessionDirectory` 从列表快照选出：投影的 `workingDirectory`，否则为 header 目录。`/` 和 Windows 盘根等文件系统根路径均可作为树的根。每一层以绝对路径为键；子路径是父路径以 `/` 拼上条目名。一层在首次展开时经 `@deepseek-ai/dsh-api-workspace-files` 命名空间的 `remote.workspaceFiles.list(sessionId, absolutePath)` 列出。各行由[目录树 Factory](#tree-factory) 绘制并排序；`workspace-tree.ts` 传入每个已列出的条目，名字取目录列表中的拼写，类型作为 `meta.kind`，根的键去掉末尾分隔符，并传入已本地化的失败行。Factory 自行从 files locale 读取文案。名称以 `.` 开头的条目，在读者[显示隐藏条目](#search)之前不显示。
+文件树通过 `useProjection('workingDirectoryHost')` 与 `useProjection('workingDirectory')` 订阅当前 Session 的活动执行主机和本机目录作为根。未选择执行主机且投影未提供字符串时，回退到 `useSession(s => s.cwd)` 读取的原始项目目录。`/` 和 Windows 盘根等文件系统根路径均可作为树的根。每一层以绝对路径为键；子路径是父路径以 `/` 拼上条目名。一层在首次展开时经 `@deepseek-ai/dsh-api-workspace-files` 命名空间的 `remote.workspaceFiles.list(sessionId, { path, hostId? }, signal)` 列出。各行由[目录树 Factory](#tree-factory) 绘制并排序；`workspace-tree.ts` 传入每个已列出的条目，名字取目录列表中的拼写，类型作为 `meta.kind`，根的键去掉末尾分隔符，并传入已本地化的失败行。Factory 自行从 files locale 读取文案。名称以 `.` 开头的条目，在读者[显示隐藏条目](#search)之前不显示。
 
 | 条目类型 | 行 |
 |---|---|
@@ -116,7 +116,7 @@ kind: "package-reference"
 ## 已知限制与暂缓事项
 
 <a id="known-limitations-and-deferred-work"></a>
-- **仅删除文件。**不支持从回收站恢复、删除目录、内容搜索、产物过滤、拖拽或重命名。
+- **仅可在本地修改。**远程目录树不提供新建或删除操作。不支持从回收站恢复、内容搜索、产物过滤、拖拽或重命名。
 - **隐藏条目不显示时，隐藏的当前文件定位不到。**目录树不显示它，因此在睁开眼睛之前无法标出该行或把它滚动到可见区域。
 - **Windows 上搜索比目录树隐藏得更多。**目录树只把 `.` 开头的名称当作隐藏项，而 Windows 上 Host 的搜索还会略去带隐藏文件属性的条目，因此眼睛关闭时，这类条目在树中可见，却搜索不到。
 - **含 `/` 的查询不会跨名称高亮。**每个名称单独高亮，因此跨越 `/` 的查询不会在任何行上标出。

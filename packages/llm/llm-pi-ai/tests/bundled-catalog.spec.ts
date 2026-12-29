@@ -44,6 +44,77 @@ describe('bundled catalog', () => {
     expect(resolved.piProvider?.id).toBe('ollama-cloud')
   })
 
+  it('describes Akamai Inference with its endpoint, protocol and current chat models', () => {
+    const resolved = resolveProfiles({ akamai: { apiKeyEnv: KEY_ENV } }).get('akamai')!
+
+    expect(resolved.catalogError).toBeUndefined()
+    expect(resolved.modelErrors.size).toBe(0)
+    expect(resolved.api).toBe('openai-completions')
+    expect(resolved.baseURL).toBe('https://api.akamai-inference.com/v1')
+    expect(resolved.piProvider?.id).toBe('akamai')
+    expect(resolved.piProvider?.getModels().map(model => model.id)).toEqual([
+      'deepseek-v4.1-flash',
+      'deepseek-v4.1-flash-1017',
+      'gemma-4-26b-a4b-it',
+      'glm-5.3',
+      'glm-5.3-flash',
+      'gpt-oss-120b',
+      'kimi-k3',
+      'kimi-k3.1-pro',
+      'nvidia-nemotron-3.5-super-vl',
+      'qwen3-5-9b',
+      'qwen3-8-27b',
+    ])
+  })
+
+  it('serves Akamai models with their documented capacities and reasoning controls', async () => {
+    const ctx = await harness({ providers: { akamai: { apiKeyEnv: KEY_ENV } } })
+    const deepseek = await ctx.llm.resolveModelInfo('akamai', 'deepseek-v4.1-flash-1017')
+    expect(deepseek.name).toBe('DeepSeek V4.1 Flash 1017')
+    expect(deepseek.context?.contextWindow).toBe(1_048_576)
+    expect(deepseek.inputModalities).toEqual(['text', 'image'])
+    expect(deepseek.reasoning?.efforts.map(effort => effort.id)).toContain('off')
+
+    const kimi = await ctx.llm.resolveModelInfo('akamai', 'kimi-k3.1-pro')
+    expect(kimi.context?.contextWindow).toBe(1_048_576)
+    expect(kimi.reasoning?.efforts.map(effort => effort.id)).not.toContain('off')
+
+    const resolved = resolveProfiles({ akamai: { apiKeyEnv: KEY_ENV } }).get('akamai')!
+    const outputLimits: Readonly<Record<string, number>> = {
+      'deepseek-v4.1-flash': 384_000,
+      'deepseek-v4.1-flash-1017': 262_144,
+      'gemma-4-26b-a4b-it': 32_768,
+      'glm-5.3': 128_000,
+      'glm-5.3-flash': 128_000,
+      'gpt-oss-120b': 131_072,
+      'kimi-k3': 262_144,
+      'kimi-k3.1-pro': 1_048_576,
+      'nvidia-nemotron-3.5-super-vl': 1_048_576,
+      'qwen3-5-9b': 81_920,
+      'qwen3-8-27b': 131_072,
+    }
+    for (const [id, maxTokens] of Object.entries(outputLimits)) {
+      expect(resolved.piProvider?.getModels().find(model => model.id === id)?.maxTokens, id).toBe(maxTokens)
+    }
+    expect(resolved.piProvider?.getModels().find(model => model.id === 'glm-5.3-flash')).toMatchObject({
+      contextWindow: 1_048_576,
+      input: ['text', 'image'],
+    })
+    expect(resolved.piProvider?.getModels().find(model => model.id === 'gpt-oss-120b')).toMatchObject({
+      contextWindow: 131_072,
+      maxTokens: 131_072,
+      input: ['text'],
+    })
+    // The service retired these on Dec 21, 2026 and does not serve the embedding model as chat.
+    const listed = await ctx.llm.listModels('akamai')
+    for (const retired of [
+      'deepseek-v4-flash-0731',
+      'deepseek-v4-pro-0813',
+      'nvidia-nemotron-3-ultra',
+      'qwen3-embedding-8b',
+    ]) expect(listed.map(model => model.id)).not.toContain(retired)
+  })
+
   it('serves the bundled models with their real capacities instead of the route defaults', async () => {
     const ctx = await harness({ providers: { 'ollama-cloud': { apiKeyEnv: KEY_ENV } } })
     const models = await ctx.llm.listModels('ollama-cloud')
@@ -235,10 +306,18 @@ describe('bundled catalog', () => {
       'mimo-v2.6-flash',
       'mimo-v2.6-pro',
     ]))
-    // The service retired these models; the bundle follows its current listing.
+    // The service retired these models and lists two decision-only entries;
+    // the bundle follows its current chat listing.
     for (const retired of ['minimax-m2.7', 'mistral-large-3:675b', 'nemotron-3-nano:30b']) {
       expect(listed.map(model => model.id)).not.toContain(retired)
     }
+    for (const excluded of ['clef:27b', 'clef-2:35b-a3b']) {
+      expect(listed.map(model => model.id)).not.toContain(excluded)
+    }
+    const minimax = await ctx.llm.resolveModelInfo('ollama-cloud', 'minimax-m3.1-flash')
+    expect(minimax.reasoning?.efforts.map(effort => effort.id)).toContain('off')
+    const minimaxM3 = await ctx.llm.resolveModelInfo('ollama-cloud', 'minimax-m3')
+    expect(minimaxM3.reasoning?.efforts.map(effort => effort.id)).toContain('off')
     const inkling = await ctx.llm.resolveModelInfo('ollama-cloud', 'inkling-2-small')
     expect(inkling.context?.contextWindow).toBe(1_048_576)
     expect(inkling.inputModalities).toEqual(['text', 'image'])

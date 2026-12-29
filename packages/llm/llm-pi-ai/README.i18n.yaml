@@ -9,8 +9,8 @@
   en: 33763dd0a848143d
   zh: 82743942bc6df660
 /deepseek-ai-dsh-llm-pi-ai/summary:
-  en: 9fe23886519d67a1
-  zh: a491670cefb87d05
+  en: a26809c1282c3912
+  zh: 71bf2dc83ec4fb5a
 /deepseek-ai-dsh-llm-pi-ai/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
@@ -21,17 +21,17 @@
   en: f3b761c7c7ecb82f
   zh: e10d999aa348ef86
 /deepseek-ai-dsh-llm-pi-ai/use-this-package/routes-this-build-bundles:
-  en: b081d233b49b7344
-  zh: 040eaab4c5963200
+  en: 25435450d8578d9a
+  zh: f3bb2710ad96eb66
 /deepseek-ai-dsh-llm-pi-ai/use-this-package/configure-provider-routes:
-  en: dfbaeaca5a43e3af
-  zh: 9c852c203d0d3b2f
+  en: 081a1eaf2255077f
+  zh: 94ffaf9194094f5a
 /deepseek-ai-dsh-llm-pi-ai/use-this-package/add-a-route-from-another-composition-layer:
   en: 78c8cd4f901dedbc
   zh: ea57ceceb461f934
 /deepseek-ai-dsh-llm-pi-ai/use-this-package/sign-in-to-a-provider:
-  en: 5d55af0e3492605b
-  zh: 832f73ce76f44835
+  en: 54b5b579d072b461
+  zh: 8604069609dedc0d
 /deepseek-ai-dsh-llm-pi-ai/use-this-package/reuse-a-codex-cli-sign-in:
   en: 767f38d5d1ab653d
   zh: 5faba293cb2a7a5c
@@ -42,8 +42,8 @@
   en: 3ef49f6c8bccad9b
   zh: b2fc12b687fd92c3
 /deepseek-ai-dsh-llm-pi-ai/use-this-package/run-with-reasoning-and-wire-compatibility:
-  en: 84f2741785bb9538
-  zh: 77b5f5a3441bfbad
+  en: 2536f5e75e33a86d
+  zh: 5e8ac3ad30977950
 /deepseek-ai-dsh-llm-pi-ai/use-this-package/change-configuration-at-runtime:
   en: 841bbf7d06489b57
   zh: 93e6bfa1dcb694a6
@@ -63,14 +63,14 @@
   en: 615ca9834bf6544f
   zh: 2d70b548f99000d1
 /deepseek-ai-dsh-llm-pi-ai/understand-the-implementation/source-map:
-  en: 5d47247c10e61e73
-  zh: 37709adec0658d4e
+  en: bfb2655c765ab007
+  zh: 2c7e75273b4cb525
 /deepseek-ai-dsh-llm-pi-ai/understand-the-implementation/registration-and-directory:
   en: 7bc5027db2a479c4
   zh: 58eb5560c90e98bf
 /deepseek-ai-dsh-llm-pi-ai/understand-the-implementation/generated-provider-metadata:
-  en: 477d277e9ac35c8f
-  zh: 96870ca333fb6510
+  en: 3a5236715214f455
+  zh: b8fc03a29380fd22
 /deepseek-ai-dsh-llm-pi-ai/understand-the-implementation/replay-and-vocabulary:
   en: e68f92d78150d341
   zh: 45850c739a7329d3
@@ -105,8 +105,8 @@
   en: b6bd570c0159ba08
   zh: 7d2d91eea6a8d830
 /deepseek-ai-dsh-llm-pi-ai/known-limitations-and-deferred-work:
-  en: e406463a52e37a09
-  zh: 402467fa8a2b36c9
+  en: dcb5b5d8c6bf5432
+  zh: 78336202ff473cce
 /deepseek-ai-dsh-llm-pi-ai/known-limitations-and-deferred-work/dev-note:
   en: 3678dd0f6642c2a5
   zh: 75cbdd064cc64282

@@ -50,6 +50,12 @@ export interface DocumentBodyOwner {
 
 /** Navigation a virtualized renderer performs itself because the owner cannot see its unmounted rows. */
 export interface DocumentScrollNavigation {
+  /** Optional source whose selections can span lines outside the DOM. */
+  readonly source?: {
+    readonly element: HTMLElement
+    /** @param range - selection within the source. @returns selected text, or null for an invalid range. */
+    readText(range: Range): string | null
+  }
   /** Reveal and highlight a 1-based loaded line. */
   readonly revealLine: (line: number) => void
   /** Restore a vertical offset in pixels after the renderer measures its layout. */
@@ -80,6 +86,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
       owner: {
         /** Absolute path in the file's execution environment; native actions must verify a Host mapping. */
         readonly absolutePath: string
+        /** Non-local execution host identifier; absent for the local filesystem. */
+        readonly hostId?: string
       }
     }
     /**
@@ -92,6 +100,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
       owner: {
         /** Absolute path in the file's execution environment; native actions must verify a Host mapping. */
         readonly absolutePath: string
+        /** Non-local execution host identifier; absent for the local filesystem. */
+        readonly hostId?: string
       }
     }
     /** Renderer-specific controls before the document toolbar's reload button. */

@@ -7,7 +7,7 @@ import LocalCredentialProvider from '@deepseek-ai/dsh-credentials-local'
 import { credentialKey, credentialRef } from '@deepseek-ai/dsh-credentials'
 import { createLaunchEnvironmentSnapshot, DSH_LAUNCH_ENVIRONMENT_KEY } from '@deepseek-ai/dsh-launch-environment'
 import type { CredentialStore, OAuthAuth, OAuthCredential } from '@earendil-works/pi-ai'
-import { authContextFrom, credentialStoreFrom, recordKeyFor, refreshRejectedOAuth } from '../src/auth.ts'
+import { authContextFrom, credentialStoreFrom, recordKeyFor, refreshExpiringOAuth, refreshRejectedOAuth } from '../src/auth.ts'
 
 const home = vi.hoisted(() => ({ unavailable: false }))
 
@@ -358,5 +358,68 @@ describe('forced refresh of a rejected OAuth sign-in', () => {
       'openai-codex',
       oauthWithRefresh(credential => Promise.resolve({ ...credential, access: 'new' })),
     )).resolves.toBe('failed')
+  })
+})
+
+describe('background refresh of a due OAuth sign-in', () => {
+  it('stores the exchanged grant and reports the exchange', async () => {
+    const store = credentialStoreFrom(await stored())
+    await storeGrant(store, 'old')
+    const refresh = vi.fn((credential: OAuthCredential) =>
+      Promise.resolve({ ...credential, access: 'new', refresh: 'rt-new', expires: 9 }))
+
+    await expect(refreshExpiringOAuth(
+      store,
+      'openai-codex',
+      oauthWithRefresh(refresh),
+      { type: 'oauth', access: 'old', refresh: 'rt-old', expires: 1 },
+    )).resolves.toBe('refreshed')
+    expect(refresh).toHaveBeenCalledTimes(1)
+    await expect(store.read('openai-codex')).resolves.toMatchObject({
+      type: 'oauth', access: 'new', refresh: 'rt-new', expires: 9,
+    })
+  })
+
+  it.each([
+    ['no stored grant', undefined],
+    ['an api-key record', { type: 'api_key' as const, key: 'k' }],
+    ['a different access token', { type: 'oauth' as const, access: 'other', refresh: 'rt-old', expires: 1 }],
+    ['a different expiry', { type: 'oauth' as const, access: 'old', refresh: 'rt-old', expires: 2 }],
+  ])('skips without exchanging when the lock finds %s', async (_case, current) => {
+    const base = credentialStoreFrom(await stored())
+    if (current !== undefined) await base.modify('openai-codex', () => Promise.resolve(current))
+    const refresh = vi.fn((credential: OAuthCredential) => Promise.resolve(credential))
+    const store: CredentialStore = {
+      read: (providerId, options) => base.read(providerId, options),
+      list: options => base.list(options),
+      modify: async (providerId, mutate, options) => {
+        if (current === undefined) await base.delete('openai-codex')
+        return base.modify(providerId, mutate, options)
+      },
+      delete: (providerId, options) => base.delete(providerId, options),
+    }
+
+    await expect(refreshExpiringOAuth(
+      store,
+      'openai-codex',
+      oauthWithRefresh(refresh),
+      { type: 'oauth', access: 'old', refresh: 'rt-old', expires: 1 },
+    )).resolves.toBe('skipped')
+    expect(refresh).not.toHaveBeenCalled()
+  })
+
+  it('reports failure and leaves the grant in place when the exchange throws', async () => {
+    const store = credentialStoreFrom(await stored())
+    await storeGrant(store, 'old')
+    const refresh = vi.fn(() => Promise.reject(new Error('invalid_grant')))
+
+    await expect(refreshExpiringOAuth(
+      store,
+      'openai-codex',
+      oauthWithRefresh(refresh),
+      { type: 'oauth', access: 'old', refresh: 'rt-old', expires: 1 },
+    )).resolves.toBe('failed')
+    expect(refresh).toHaveBeenCalledTimes(1)
+    await expect(store.read('openai-codex')).resolves.toMatchObject({ type: 'oauth', access: 'old', expires: 1 })
   })
 })

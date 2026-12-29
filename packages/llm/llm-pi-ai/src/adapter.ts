@@ -1,28 +1,8 @@
 /**
- * Generic pi-ai-backed implementation of the Harness LLM seam.
- *
- * Each resolution produces one **immutable** snapshot — the profiles plus a
- * `Models` collection holding the `Provider` each route built — and an
- * operation captures a whole snapshot before its first `await`. A
- * configuration change builds a *new* collection rather than mutating the one
- * in use, because `Models.streamSimple()` is lazy: it resolves the provider
- * when the stream is first consumed, which is after the credential await, so a
- * mutated collection would let a request that started under one configuration
- * finish under another — or fail with a provider that no longer exists. This is
- * what makes the seam's per-step call freeze (`llm.prepareCall()`) hold all the
- * way down: switching models mid-reply takes effect on the next step, never
- * inside the one in flight.
- *
- * A route naming a credential reference still resolves it through the harness
- * seam and passes it as the request's `apiKey` option, which pi-ai treats as
- * the highest-priority auth override — that is what keeps the fail-loud
- * reference semantics. Everything that override does not cover reaches pi-ai
- * through the collection's own auth: the credential store holds the records a
- * login wrote and a refresh rotates, and the auth context answers the ambient
- * questions a provider asks while resolving. Both are stable across snapshots,
- * so a configuration change rebuilds the collection without forgetting who is
- * signed in.
- *
+ * Capture an immutable profile and Models snapshot before awaiting credentials. Lazy streams resolve
+ * providers on first consumption, so mutating that collection could switch routes mid-step. Share sign-in
+ * state across snapshots and give explicit credential references priority.
+ * @see [Understand the implementation](../README.md#understand-the-implementation)
  * @module dsh-llm-pi-ai/adapter
  */
 
@@ -340,14 +320,8 @@ function codexCliFinish(
 }
 
 /**
- * The profile default this exact model can actually take, for DESCRIBING it.
- * A configured level the model does not support yields none rather than
- * throwing: `resolveModel` builds the model catalog, and a catalog that fails
- * takes its whole provider out of every picker — so one mis-set profile field
- * would hide every model on the route, including the ones that support the
- * level. The request path still refuses, which is where a bad configuration
- * belongs: describing what a model can do must not fail because a deployment
- * asked it for something it cannot.
+ * Omit unsupported defaults from model descriptions so one invalid choice cannot hide the entire
+ * provider catalog. Request resolution still rejects that choice.
  * @param model - the resolved model descriptor.
  * @param effort - the profile's configured level.
  * @returns the level when this model supports it, otherwise undefined.
@@ -360,11 +334,11 @@ function describableReasoningLevel(
 }
 
 /**
- * The level a request that names no effort runs at, when the profile
- * configures none. pi-ai has no level for "the provider's own default": it
- * treats a request without an effort as `off`, and each protocol decides what
- * that sends, as the profile's `reasoningEfforts` field documents. A model
- * without `off` has no such level to report and so has no default.
+ * The level a request that names no effort runs at, when neither the profile
+ * nor the model configures one. pi-ai has no level for "the provider's own
+ * default": it treats a request without an effort as `off`, and each protocol
+ * decides what that sends, as the profile's `reasoningEfforts` field documents.
+ * A model without `off` has no such level to report and so has no default.
  * @param model - the resolved model descriptor.
  * @returns `off` when this model supports it, otherwise undefined.
  */
@@ -392,17 +366,9 @@ function resolveReasoningLevel(
 }
 
 /**
- * Selectable reasoning efforts for one model, or nothing at all.
- *
- * A model that carries no reasoning metadata — every hand-declared one, and
- * every catalog model pi-ai marks as non-reasoning — is reported by pi-ai as
- * supporting the single level `off`. Passing that through would offer a control
- * that cannot do what it says: `off` is translated to *omitting* the reasoning
- * option, which for such a model is byte-for-byte the same request as naming no
- * effort — so a provider whose own default is to think would keep thinking with
- * `off` selected. Omitting `reasoning` entirely is the seam's way of saying the
- * capability is unavailable, which leaves the surface offering only the
- * provider's default.
+ * Omit reasoning controls when the model only reports a synthetic off level. Omitting a wire option
+ * can leave provider defaults enabled, so advertising off would promise a change the route cannot
+ * make.
  * @param model - the resolved model descriptor.
  * @param defaultLevel - the profile's configured effort, or the level a request that names none runs at.
  * @returns the `reasoning` field, or an empty object when none can be offered.
@@ -698,10 +664,14 @@ export class PiAiAdapter extends LlmAdapter {
     routing: LlmModelRouting | undefined,
   ): LlmResolvedModelInfo {
     // A configured level this model cannot take describes as no default, so
-    // the request path still refuses it instead of running at `off`.
-    const defaultLevel = profile.reasoning === undefined
-      ? impliedReasoningLevel(descriptor)
-      : describableReasoningLevel(descriptor, profile.reasoning)
+    // the request path still refuses it instead of running at `off`. The
+    // route's configured level wins over the model's own, matching dispatch.
+    const modelDefault = profile.defaultReasoningEffort.get(descriptor.id)
+    const defaultLevel = profile.reasoning !== undefined
+      ? describableReasoningLevel(descriptor, profile.reasoning)
+      : modelDefault !== undefined
+        ? describableReasoningLevel(descriptor, modelDefault)
+        : impliedReasoningLevel(descriptor)
     return {
       provider,
       id: model,
@@ -789,7 +759,10 @@ export class PiAiAdapter extends LlmAdapter {
     // mid-request builds a separate snapshot, so this request finishes under
     // the one it started with and the next call picks up the new one.
     const profile = effective.profile
-    const { model, reasoning } = resolveReasoningLevel(effective.model, options.reasoningEffort ?? profile.reasoning)
+    const { model, reasoning } = resolveReasoningLevel(
+      effective.model,
+      options.reasoningEffort ?? profile.reasoning ?? profile.defaultReasoningEffort.get(effective.model.id),
+    )
     const updates = conversationUpdates(model)
     // pi-ai collapses Anthropic tool updates without an initially active declaration.
     const tools = options.tools ?? []

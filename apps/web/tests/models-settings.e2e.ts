@@ -313,7 +313,7 @@ describe('web e2e: Models settings page configures a dormant provider', () => {
     )
 
     const search = picker.getByRole('searchbox', { name: '搜索模型' })
-    await search.fill('highspeed')
+    await search.fill('M2.7-highspeed')
     await expect.poll(async () => boxes.count()).toBe(1)
     await picker.getByRole('button', { name: '取消全选' }).click()
     expect(await boxes.evaluateAll(nodes => nodes.map(node => (node as HTMLInputElement).checked))).toEqual(
@@ -387,6 +387,10 @@ describe('web e2e: Models settings page configures a dormant provider', () => {
     const reasoning = custom.getByRole('group', { name: '推理等级 1' })
     await reasoning.getByRole('switch', { name: '推理等级 1' }).click()
     await reasoning.getByRole('button', { name: '删除档位 medium', exact: true }).click()
+    // Off carries the value this gateway takes to turn reasoning off.
+    await reasoning.getByRole('button', { name: '添加档位', exact: true }).click()
+    await reasoning.getByRole('combobox', { name: '档位 3' }).selectOption('off')
+    await reasoning.getByLabel('off API 参数值').fill('none')
     await custom.getByRole('button', { name: '创建提供商', exact: true }).click()
 
     const row = dialog.getByText('Acme Gateway', { exact: true }).first()
@@ -394,10 +398,11 @@ describe('web e2e: Models settings page configures a dormant provider', () => {
     const document = await readFile(join(scaffold.harnessHome, 'profiles', 'scaffold', 'cordis.patch.yml'), 'utf8')
     expect(document).toContain('acme-gateway:')
     expect(document).toContain('reasoningEfforts:')
+    expect(document).toContain('off: none')
     await expect(scaffold.ctx.llm.resolveModelInfo('acme-gateway', 'acme-large')).resolves.toMatchObject({
       context: { contextWindow: 1_000_000 },
       inputModalities: ['text', 'image'],
-      reasoning: { efforts: [{ id: 'low', name: 'Low' }, { id: 'high', name: 'High' }] },
+      reasoning: { efforts: [{ id: 'off', name: 'Off' }, { id: 'low', name: 'Low' }, { id: 'high', name: 'High' }] },
     })
 
     // The tag follows the adapter's installed catalog: this route is in no
@@ -428,9 +433,14 @@ describe('web e2e: Models settings page configures a dormant provider', () => {
     expect(await dialog.getByRole('group', { name: '输入类型 1' }).getByRole('checkbox', { name: '图片' }).isChecked()).toBe(true)
     // The stored levels come back as rows beside the values they send.
     const reasoning = dialog.getByRole('group', { name: '推理等级 1' })
-    expect(await reasoning.getByRole('combobox').evaluateAll(selects => selects.map(select => (select as HTMLSelectElement).value)))
-      .toEqual(['low', 'high'])
+    // The default-effort select belongs to the same group; the level rows are
+    // the remaining selects.
+    expect(await reasoning.locator('select:not([aria-label="默认推理强度 1"])')
+      .evaluateAll(selects => selects.map(select => (select as HTMLSelectElement).value)))
+      .toEqual(['low', 'high', 'off'])
+    expect(await reasoning.getByRole('combobox', { name: '默认推理强度 1' }).inputValue()).toBe('')
     expect(await reasoning.getByLabel('high API 参数值').inputValue()).toBe('high')
+    expect(await reasoning.getByLabel('off API 参数值').inputValue()).toBe('none')
     await assertModelInputLayout(page, dialog)
     const snapshot = await captureStableAria(page, '[role="dialog"]', scaffold.workspaceCwd)
     await compareOrRefreshGolden(DECLARED_EDIT_EXPECTED, snapshot, MODE)
@@ -457,7 +467,7 @@ describe('web e2e: Models settings page configures a dormant provider', () => {
     // The level keeps its id and name; only its wire spelling changed.
     await expect(scaffold.ctx.llm.resolveModelInfo('acme-gateway', 'acme-large')).resolves.toMatchObject({
       inputModalities: ['text'],
-      reasoning: { efforts: [{ id: 'low' }, { id: 'high', name: 'High' }] },
+      reasoning: { efforts: [{ id: 'off' }, { id: 'low' }, { id: 'high', name: 'High' }] },
     })
     expect(tripwire.pageErrors).toEqual([])
   }, 60_000)
@@ -586,7 +596,13 @@ describe('web e2e: Models settings page configures a dormant provider', () => {
       const picker = page.getByRole('dialog', { name: '选择模型' })
       await picker.getByRole('button', { name: '取消全选' }).click()
       await picker.getByRole('searchbox', { name: '搜索模型' }).fill('gpt-6-astra')
-      await picker.getByRole('checkbox', { name: 'gpt-6-astra', exact: true }).check()
+      // Named rows lead with their display name and keep the exact model id on
+      // the line beneath, so pick the row by that id text rather than by its
+      // whole accessible name.
+      const astra = picker.getByRole('listitem').filter({
+        has: page.getByText('gpt-6-astra', { exact: true }),
+      })
+      await astra.getByRole('checkbox').check()
       await picker.getByRole('button', { name: '更新列表' }).click()
       await dialog.getByRole('button', { name: '模型选项 1' }).click()
       expect(await image.isChecked()).toBe(true)
@@ -597,6 +613,38 @@ describe('web e2e: Models settings page configures a dormant provider', () => {
       await scaffold.ctx.settings.mutate('llm-pi-ai', [{ op: 'unset', path: ['providers', 'openai'] }])
       await edit.waitFor({ state: 'detached' })
       await page.getByRole('dialog', { name: '选择模型' }).waitFor({ state: 'detached' })
+    }
+    expect(tripwire.pageErrors).toEqual([])
+  }, 60_000)
+
+  it('sets a model default reasoning effort from its row and reopens with it selected', async () => {
+    onTestFailed(() => saveFailureShot(page, 'web-e2e-models-default-effort'))
+    await scaffold.ctx.settings.mutate('llm-pi-ai', [{
+      op: 'set', path: ['providers', 'openai'], value: { models: [{ id: 'gpt-6-astra', name: 'GPT-6 Astra' }] },
+    }])
+    const dialog = page.getByRole('dialog', { name: '设置' })
+    if (await dialog.count() === 0) {
+      await openSettings(page, 'zh')
+      await dialog.getByRole('button', { name: '模型', exact: true }).click()
+    }
+    const edit = dialog.getByRole('button', { name: '编辑 openai', exact: true })
+    try {
+      await edit.click()
+      await dialog.getByRole('button', { name: '模型选项 1' }).click()
+      const picker = dialog.getByRole('combobox', { name: '默认推理强度 1' })
+      await picker.selectOption('high')
+      await dialog.getByRole('button', { name: '保存', exact: true }).click()
+      await dialog.getByText('已保存 openai。', { exact: true }).waitFor({ timeout: 10_000 })
+      await expect(scaffold.ctx.llm.resolveModelInfo('openai', 'gpt-6-astra')).resolves.toMatchObject({
+        reasoning: { defaultEffort: 'high' },
+      })
+      await edit.click()
+      await dialog.getByRole('button', { name: '模型选项 1' }).click()
+      expect(await dialog.getByRole('combobox', { name: '默认推理强度 1' }).inputValue()).toBe('high')
+      await dialog.getByRole('button', { name: '取消', exact: true }).click()
+    } finally {
+      await scaffold.ctx.settings.mutate('llm-pi-ai', [{ op: 'unset', path: ['providers', 'openai'] }])
+      await edit.waitFor({ state: 'detached' })
     }
     expect(tripwire.pageErrors).toEqual([])
   }, 60_000)
@@ -700,7 +748,7 @@ describe('web e2e: Models settings page configures a dormant provider', () => {
       'acme-gateway': { models: [
         { id: 'order-second', name: 'order-second' },
         { id: 'order-third', name: 'order-third' },
-        { id: 'acme-large', input: ['image'], reasoningEfforts: { low: 'low', high: 'deep' } },
+        { id: 'acme-large', input: ['image'], reasoningEfforts: { low: 'low', high: 'deep', off: 'none' } },
       ] },
       'minimax-cn': { apiKeyEnv: 'MINIMAX_CN_API_KEY', baseURL: 'https://gateway.minimax.example/v1' },
     } })

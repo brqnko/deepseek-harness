@@ -35,9 +35,10 @@ function confirmButton(kind: 'file' | 'directory' = 'file'): HTMLButtonElement {
 }
 
 it('requires a separate confirmation before deleting the captured file and version', async () => {
-  const { flow, deleteFile, deleted } = mount()
+  const { flow, stat, deleteFile, deleted } = mount()
   act(() => { flow.request(target) })
   await waitFor(() => { expect(confirmButton().disabled).toBe(false) })
+  expect(stat).toHaveBeenCalledExactlyOnceWith(target.sessionId, { path: target.path }, expect.any(AbortSignal))
   expect(screen.getByRole('dialog').textContent).toContain(target.path)
   expect(deleteFile).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole('button', { name: en['delete.cancel'] }))

@@ -7,7 +7,7 @@ import { createUserTextFixture } from './user-text-component-fixture.client.tsx'
 import { registerComposerKeymap } from '../src/client/input/editor/keymap.ts'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
-import type { CommandContribution, CommandUiContract } from '@deepseek-ai/dsh-client-ui-commands/client'
+import type { CommandContribution, CommandUi } from '@deepseek-ai/dsh-client-commands/client'
 import type { SessionRequestId } from '@deepseek-ai/dsh-api-session-controller/types'
 import type { ISession, SessionReference } from '@deepseek-ai/dsh-api-session-controller/client'
 import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
@@ -27,7 +27,7 @@ import { createConversationStore } from '../src/client/stores.ts'
 import type { SessionInputShell } from '../src/client/input/facade.ts'
 import { RemoteError } from '@deepseek-ai/dsh-client-test-runtime'
 import { SessionSeq } from '@deepseek-ai/dsh-session/types'
-import { createUserMessage } from '@deepseek-ai/dsh-llm'
+import { createUserMessage } from '@deepseek-ai/dsh-llm/src/message.ts'
 import type { InboxWireState } from '@deepseek-ai/dsh-agent/types'
 import { continuationTurn } from './continuation-fixture.ts'
 
@@ -49,10 +49,14 @@ function sessionFakeFor() {
     loadOlder: vi.fn<ISession['loadOlder']>(() => Promise.resolve()),
     prompt: vi.fn<ISession['prompt']>(() => Promise.resolve({ ok: true, value: { accepted: true } })),
     cancel: vi.fn<ISession['cancel']>(() => Promise.resolve({ ok: true, value: { accepted: true } })),
+    resumeQueue: vi.fn<ISession['resumeQueue']>(() => Promise.resolve({ ok: true, value: { accepted: true } })),
   } satisfies SessionBehaviorOverrides
 }
 
-async function bench(quoteView: 'none' | 'transcript' | 'document' = 'none') {
+async function bench(
+  quoteView: 'none' | 'transcript' | 'document' = 'none',
+  readSourceText?: (source: HTMLElement, range: Range) => string | null | undefined,
+) {
   const runtime = await SlotTestRuntime.create()
   const rootUpload = vi.fn(() => Promise.resolve({
     ok: true as const,
@@ -120,7 +124,7 @@ async function bench(quoteView: 'none' | 'transcript' | 'document' = 'none') {
       {quoteView === 'transcript' ? renderFactorySlot('conversation.user.text', { text: '> @literal /review', facts: {} }) : (
         <div data-text-interaction-area="" style={{ position: 'relative' }}>
           <p data-text-interaction-source="">before preview excerpt after</p>
-          {renderFactorySlot('conversation.text-interaction', { area: 'document' })}
+          {renderFactorySlot('conversation.text-interaction', { area: 'document', readSourceText })}
         </div>
       )}
     </SessionProvider>
@@ -177,7 +181,11 @@ async function bench(quoteView: 'none' | 'transcript' | 'document' = 'none') {
 }
 
 describe('Conversation inject API', () => {
-  it('renders the shared action for a document selection and quotes it into its Session draft', async () => {
+  it.each([
+    { renderer: 'DOM', text: undefined, expected: 'preview excerpt' },
+    { renderer: 'virtualized', text: 'preview\nfull line\nexcerpt', expected: 'preview\nfull line\nexcerpt' },
+    { renderer: 'detached', text: null, expected: null },
+  ])('quotes a $renderer document selection only into its own Session draft', async ({ text, expected }) => {
     const bounds = new DOMRect(10, 10, 200, 100)
     const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(bounds)
     const rangeRect = Object.getOwnPropertyDescriptor(Range.prototype, 'getBoundingClientRect')
@@ -186,7 +194,7 @@ describe('Conversation inject API', () => {
     Object.defineProperty(Range.prototype, 'getClientRects', { configurable: true, value: () => [bounds] })
     const selection = window.getSelection()!
     try {
-      const b = await bench('document')
+      const b = await bench('document', () => text)
       try {
         const { view } = b
         const source = view.getByText('before preview excerpt after')
@@ -196,10 +204,10 @@ describe('Conversation inject API', () => {
         selection.removeAllRanges()
         selection.addRange(range)
         fireEvent(document, new Event('selectionchange'))
-        const quote = await view.findByRole('button', { name: '引用文本' })
-        fireEvent.click(quote)
+        if (expected === null) expect(view.queryByRole('button', { name: '引用文本' })).toBeNull()
+        else fireEvent.click(await view.findByRole('button', { name: '引用文本' }))
         const shell = b.inputApi(ROOT).actions as SessionInputShell
-        expect(shell.draftSnapshot.quotes?.[0]?.text).toBe('preview excerpt')
+        expect(shell.draftSnapshot.quotes?.[0]?.text ?? null).toBe(expected)
         expect(b.sessionFake.prompt).not.toHaveBeenCalled()
       } finally {
         cleanup()
@@ -214,6 +222,16 @@ describe('Conversation inject API', () => {
       else Object.defineProperty(Range.prototype, 'getClientRects', rangeRects)
     }
   })
+
+  it('forwards composer resumeQueue to the scoped session and omits it without a session', async () => {
+    const b = await bench()
+    onTestFinished(() => b.runtime.dispose())
+    expect(b.composerApi(undefined).resumeQueue).toBeUndefined()
+    const composer = b.composerApi(ROOT)
+    await composer.resumeQueue!()
+    expect(b.sessionFake.resumeQueue).toHaveBeenCalledOnce()
+  })
+
   it.each(['zh', 'en'])('submits empty continuation input in the %s locale', async (locale) => {
     const b = await bench()
     onTestFinished(() => b.runtime.dispose())
@@ -353,7 +371,7 @@ describe('Conversation inject API', () => {
         contributions.set(contribution.name, contribution)
         return () => { contributions.delete(contribution.name) }
       },
-    } satisfies Pick<CommandUiContract, 'register'>
+    } satisfies Pick<CommandUi, 'register'>
     b.runtime.ctx.provide('commandUi', registry)
     await vi.waitFor(() => { expect(contributions.has('file')).toBe(true) })
     const file = contributions.get('file')!

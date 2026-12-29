@@ -50,6 +50,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
       owner: {
         /** Absolute directory path displayed by the file tree. */
         readonly absolutePath: string
+        /** Non-local execution host identifier; absent for the local filesystem. */
+        readonly hostId?: string
       }
     }
   }
@@ -76,7 +78,7 @@ const NS = 'sidebarFiles'
  * Required browser services: the tab registry, the keyed seat, the Remote
  * carrier and its namespace, and copy.
  */
-export const inject = ['slots', 'locale', 'sidebarRightTabs', 'sidebarRight', 'remote', 'remote.workspaceFiles']
+export const inject = ['slots', 'locale', 'sidebarRightTabs', 'sidebarRight', 'remote', 'remote:workspaceFiles']
 
 /**
  * Client plugin body: register the type, its shortcut, its dictionaries, the
@@ -108,7 +110,7 @@ export function apply(ctx: ClientContext): void {
         return () => { active = false; unsubscribe() }
       }, 'ui-sidebar-files: tab navigation'),
     }
-  }, createSearch(ctx.remote), preferences)
+  }, createSearch(ctx.remote), preferences, visibleTrees)
   // A Factory runs its inject per occurrence, so each store instance gets its
   // one face when it is minted. The shortcut, which acts outside any body, finds
   // the face placed beside the target tab; a tab's loading and loaded drawings
@@ -138,21 +140,7 @@ export function apply(ctx: ClientContext): void {
       const instance = handle.create(scopeKey)
       if (scopeKey === undefined) return instance
       const sessionId = scopeKey as SessionId
-      const bound = face(sessionId, instance, place(sessionId))
-      faces.set(instance.actions, {
-        ...bound,
-        hold(paneId, root) {
-          const release = bound.hold(paneId, root)
-          const refresh = (): void => { bound.refresh(paneId) }
-          const active = visibleTrees.get(root) ?? new Set<() => void>()
-          active.add(refresh)
-          visibleTrees.set(root, active)
-          return () => {
-            release()
-            if (active.delete(refresh) && active.size === 0) visibleTrees.delete(root)
-          }
-        },
-      })
+      faces.set(instance.actions, face(sessionId, instance, place(sessionId)))
       return instance
     },
   }

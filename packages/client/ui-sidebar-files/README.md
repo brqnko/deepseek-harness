@@ -56,7 +56,7 @@ The tree marks the row of the current file with `aria-current`, and a directory 
 <a id="the-tree"></a>
 ## The tree
 
-The root is the session's working directory, selected with `selectSessionDirectory` from the list snapshot: the projected `workingDirectory`, else the header directory. Filesystem roots such as `/` and Windows drive roots are valid tree roots. Every level is keyed by absolute path; a child's path is its parent's joined with the entry name by `/`. A level is listed when it is first expanded, through `remote.workspaceFiles.list(sessionId, absolutePath)` on the `@deepseek-ai/dsh-api-workspace-files` namespace. The rows are drawn by the [tree Factory](#tree-factory), which orders them; `workspace-tree.ts` passes every listed entry with its listing's name and type as `meta.kind`, the root key without trailing separators, and localized failure lines. The Factory reads its own copy from the files locale. Entries whose name starts with `.` are left out until the reader [shows hidden entries](#search).
+The tree subscribes to the current Session’s active execution host (`useProjection('workingDirectoryHost')`) and local directory (`useProjection('workingDirectory')`). When no execution host is active and the projection has no string value, it uses the original project directory from `useSession(s => s.cwd)`. Filesystem roots such as `/` and Windows drive roots are valid tree roots. Every level is keyed by absolute path; a child's path is its parent's joined with the entry name by `/`. A level is listed when it is first expanded, through `remote.workspaceFiles.list(sessionId, { path, hostId? }, signal)` on the `@deepseek-ai/dsh-api-workspace-files` namespace. The rows are drawn by the [tree Factory](#tree-factory), which orders them; `workspace-tree.ts` passes every listed entry with its listing's name and type as `meta.kind`, the root key without trailing separators, and localized failure lines. The Factory reads its own copy from the files locale. Entries whose name starts with `.` are left out until the reader [shows hidden entries](#search).
 
 | Entry type | Row |
 |---|---|
@@ -116,7 +116,7 @@ None; directory listings and searches travel over the Remote and assemble no mod
 ## Known Limitations and Deferred Work
 
 <a id="known-limitations-and-deferred-work"></a>
-- **File-only deletion.** No trash recovery, directory deletion, content search, artifact filter, drag-and-drop, or rename.
+- **Local mutations only.** Remote trees do not offer creation or deletion. No trash recovery, content search, artifact filter, drag-and-drop, or rename.
 - **A hidden current file is not located while hidden entries are hidden.** The tree leaves it out, so its row cannot be marked or scrolled into view until the eye is opened.
 - **Windows hides more in the search than in the tree.** The tree treats only names starting with `.` as hidden, while the Host's search on Windows also leaves out entries with the hidden file attribute, so such an entry is drawn in the tree but not found while the eye is closed.
 - **A query with `/` highlights nothing across names.** Each name is highlighted on its own, so a query that spans a `/` marks no row.

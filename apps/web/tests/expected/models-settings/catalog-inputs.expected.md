@@ -61,6 +61,17 @@
           - text: 推理等级
           - button "推理等级说明": "?"
           - switch "推理等级 1"
+          - text: 默认推理强度
+          - combobox "默认推理强度 1":
+            - option "未设置" [selected]
+            - option "off"
+            - option "minimal"
+            - option "low"
+            - option "medium"
+            - option "high"
+            - option "xhigh"
+            - option "max"
+          - text: 会话尚未选择推理强度时使用。路由的推理强度设置优先；两者都未设置时，提供 Off 的模型从 Off 开始。
         - button "添加模型"
       - region "高级设置":
         - button "高级设置"
@@ -71,3 +82,9 @@
       - button "编辑 Acme 网关 (acme-gateway)": 编辑
       - button "删除 Acme 网关 (acme-gateway)": 删除
   - button "添加模型提供商"
+  - region "辅助模型":
+    - heading "辅助模型" [level=3]
+    - paragraph: 辅助模型用于生成会话标题、自动审查等任务。你可以在对应插件的设置里为某项任务单独选模型。
+    - text: 默认辅助模型
+    - button "默认辅助模型": 自动
+    - button "默认辅助模型 · 推理等级" [disabled]: 默认

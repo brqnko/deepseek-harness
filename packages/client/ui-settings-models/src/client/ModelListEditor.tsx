@@ -1,22 +1,8 @@
 /**
- * The model list of one pi-ai provider profile, plus the action that asks the
- * provider what it serves.
- *
- * The list is the profile's `models` array as the card holds it: an empty list
- * means "serve this route's built-in catalog", and any entry replaces that
- * catalog, so a row is only ever added deliberately. Fetching asks the endpoint
- * **the form currently shows** — including a key typed but not yet saved — so
- * adding a provider is one pass instead of save-then-return; the reply is
- * candidates the user picks from, never configuration written behind them. The
- * picker opens with the configured models checked, so confirming it adds the
- * newly checked candidates and removes the unchecked configured ones in the
- * draft; configured rows the reply does not list are kept, and a confirmation
- * that would empty the list is refused.
- *
- * A provider that cannot be interrogated (an unreachable endpoint, a protocol
- * with no readable listing) is not a dead end: the failure is shown under the
- * section heading, beside the action that asked and whether or not the list is
- * folded, above the rows the user can still fill in by hand.
+ * Discovers models using the current draft, including unsaved credentials. Preserve configured rows absent
+ * from discovery and reject an empty picker confirmation because an empty list restores the built-in
+ * catalog. Manual entry remains available after failure.
+ * @see [Editing a provider](../../README.md#editing-a-provider)
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -199,7 +185,7 @@ function adopt(candidate: LlmDiscoveredModel): ModelDraft {
 /** One drafted row of the list, with its edits bound to that row's position. */
 function ModelRowItem({
   index, model, rowKey, order, expanded, failures, inputFallback, inputLoading,
-  reasoningLevels, reasoningLevelsOnly, disabled, t, models, onChange, patch, rowState,
+  reasoningLevels, reasoningLevelsOnly, inheritsCatalog, disabled, t, models, onChange, patch, rowState,
   capacityPlaceholders, routingProviders, onRoutingChange,
 }: {
   readonly index: number
@@ -213,6 +199,7 @@ function ModelRowItem({
   readonly inputLoading: boolean
   readonly reasoningLevels: readonly string[] | undefined
   readonly reasoningLevelsOnly: boolean | undefined
+  readonly inheritsCatalog: boolean
   readonly disabled: boolean
   readonly t: (key: keyof typeof en) => string
   /** The drafted rows this row writes into. */
@@ -263,6 +250,7 @@ function ModelRowItem({
       inputLoading={inputLoading}
       reasoningLevels={reasoningLevels}
       reasoningLevelsOnly={reasoningLevelsOnly}
+      inheritsCatalog={inheritsCatalog}
       expanded={expanded}
       failures={failures}
       disabled={disabled}
@@ -542,6 +530,7 @@ export function ModelListEditor(props: ModelListEditorProps): ReactNode {
             inputLoading={catalogProvider !== undefined && catalog === undefined}
             reasoningLevels={props.reasoningLevels}
             reasoningLevelsOnly={props.reasoningLevelsOnly}
+            inheritsCatalog={catalogProvider !== undefined}
             disabled={disabled}
             t={t}
             capacityPlaceholders={{
@@ -599,6 +588,7 @@ export function ModelListEditor(props: ModelListEditorProps): ReactNode {
           <Button
             variant="ghost"
             size="sm"
+            className={styles['candidateToggle']}
             disabled={visibleCandidates.length === 0}
             onClick={toggleVisibleCandidates}
           >
@@ -609,20 +599,43 @@ export function ModelListEditor(props: ModelListEditorProps): ReactNode {
           ? <p className={styles['candidateEmpty']} role="status">{t('fetchNoMatches')}</p>
           : (
             <ul className={styles['candidateList']}>
-              {visibleCandidates.map(candidate => (
-                <li key={candidate.id} className={styles['candidate']}>
-                  <label className={styles['candidateLabel']}>
-                    <input
-                      type="checkbox"
-                      checked={isPicked(candidate.id)}
-                      onChange={() => { toggle(candidate.id) }}
-                    />
-                    <span className={styles['candidateId']} title={candidate.name ?? candidate.id}>
-                      {candidate.id}
-                    </span>
-                  </label>
-                </li>
-              ))}
+              {visibleCandidates.map((candidate) => {
+                const name = candidate.name?.trim()
+                // Picker rows lead with the endpoint's display name so a
+                // catalog entry reads by model rather than by route prefix;
+                // the raw id follows as the exact handle the row stores.
+                if (name !== undefined && name.length > 0 && name !== candidate.id) {
+                  return (
+                    <li key={candidate.id} className={styles['candidate']}>
+                      <label className={styles['candidateLabel']}>
+                        <input
+                          type="checkbox"
+                          checked={isPicked(candidate.id)}
+                          onChange={() => { toggle(candidate.id) }}
+                        />
+                        <span className={styles['candidateText']}>
+                          <span className={styles['candidateName']} title={name}>{name}</span>
+                          <span className={styles['candidateIdHint']} title={candidate.id}>{candidate.id}</span>
+                        </span>
+                      </label>
+                    </li>
+                  )
+                }
+                return (
+                  <li key={candidate.id} className={styles['candidate']}>
+                    <label className={styles['candidateLabel']}>
+                      <input
+                        type="checkbox"
+                        checked={isPicked(candidate.id)}
+                        onChange={() => { toggle(candidate.id) }}
+                      />
+                      <span className={styles['candidateId']} title={candidate.id}>
+                        {candidate.id}
+                      </span>
+                    </label>
+                  </li>
+                )
+              })}
             </ul>
           )}
       </Modal>

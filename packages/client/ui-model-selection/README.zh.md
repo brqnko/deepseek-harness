@@ -7,7 +7,7 @@ kind: "package-reference"
 
 [English](README.md) | 中文
 
-桌面端产品事件使用可选的[产品埋点服务](../product-analytics/README.zh.md)，不包含普通 Web 交互。
+桌面端和 Web 交互遵循[产品采集策略](../product-analytics/README.zh.md)。
 
 ## 概述
 
@@ -45,7 +45,9 @@ composer 菜单中的模型名称和推理等级均使用 400（regular）字重
 
 当所选模型的目录条目声明了路由窗口且浏览器时钟位于其中时，触发器会显示服务该窗口的提供方并标注为自动（例如「OpenCode Go (自动)」），根菜单的「提供商」值也显示同一读法；未声明窗口或不在任何窗口内时则显示目录中的提供方名称。无障碍名称报告实际显示的那一个。
 
-展开的控件无法排在同一行时，composer 将模型与推理强度文字替换为模型图标；空间足够后恢复文字。触发器的无障碍名称、提示和菜单仍提供完整选择。
+开启[智能体团队协作](../ui-agent-team/README.zh.md#use-this-package)后，模型按钮在推理等级标签前显示双智能体图标，已保存的模型不在目录中时则显示在“请选择模型”旁。图标与标签使用发送按钮的颜色。模型名过长时优先截断模型名，保留较短的推理等级标签。推理等级名称过长时也会截断，确保图标完整可见、发送按钮仍可点击。若模型支持推理等级，仍可在菜单中调整。关闭团队协作后移除图标与强调色。
+
+控件无法排在同一行时，按钮收起文字。若已开启团队协作且双智能体图标可用，按钮显示该图标，否则显示模型图标。悬停提示和无障碍名称保留完整的模型名称和推理等级标签，开启协作时还会显示 Team。空间足够后，按钮恢复显示文字。
 
 ### 模型名称扩展
 
@@ -54,6 +56,10 @@ composer 菜单中的模型名称和推理等级均使用 400（regular）字重
 扩展必须渲染非交互的内联内容，例如带颜色的名称或徽标。选择器负责点击、搜索、焦点、禁用状态、勾选标记、推理强度和触发按钮的无障碍文字。没有扩展（包括插件卸载后）时显示目录名称；模型带有目录角标 `model.badge` 时，触发按钮在名称前显示一个按角标语调着色的 `Tag`，菜单仍放在名称后，文字按当前语言解析。较长的目录名称会在可用宽度内省略，角标保持可见。扩展会同时替换两者，并从 owner props 收到角标。触发按钮和根菜单当前值仅在所选模型存在于显示目录中时调用 slot，否则保留内置占位文字。刷新期间保留的目录条目仍调用 slot。输入框的模型菜单通过 CSS 锚点跟随触发按钮及标签大小变化，并按布局视口排版。双指缩放时菜单随页面一起缩放，可以超出视觉视口，包括键盘打开时。`/model` 命令行使用命令弹窗独立的渲染 API。
 
 以 type-only 方式导入本包的 `/client` 声明，再通过 `ctx.slots.inject('conversation.input.model.label', () => ctx.slots.register({ name: 'conversation.input.model.label' }, ModelLabel))` 注册。`ModelLabel` 的 props 从 `PropsRuntime<'conversation.input.model.label'>` 派生；用提供方 ID 选择 CSS Module 类，并保留 `model.name` 作为文字。注册随声明和贡献插件的生命周期清理。不替换组件时，样式也可以在三个显示位置通过名称外层的 `data-provider-id` 和 `data-model-id` 属性定位。
+
+### 团队图标扩展
+
+`conversation.input.model.teamIcon` 是会话作用域的内联 `single` slot，用于团队协作开启时在推理等级标签前、以及触发按钮收起时显示图标。owner props 提供以 CSS 像素计的 `size`。模型按钮负责可见性、颜色和位置。贡献只渲染不可交互、使用当前前景色的图标。[智能体团队协作 UI](../ui-agent-team/README.zh.md#use-this-package) 提供双智能体图标。没有贡献时，展开的按钮省略图标，收起的按钮显示模型图标。
 
 ### 不可路由的会话
 
@@ -75,7 +81,9 @@ composer 菜单中的模型名称和推理等级均使用 400（regular）字重
 <details>
 <summary>实现细节——点击展开</summary>
 
-composer 的 `ModelSelect` 与 `/model` 选项构建器共用[提供方排序](src/client/provider-order.ts)，两个搜索框均在每个提供方内使用共享的[文本搜索](../../util/text-search/README.zh.md)。命令通过 [popupSelect API](../ui-commands/README.zh.md#use-this-package) 提供可选分组；两个入口均使用 `MenuGroup`，并在渲染分组变化时重建其吸顶观察器。命令弹窗撑满 composer 浮层，按钮则保留紧凑菜单。
+composer、`/model` 和设置页的模型选择器共用[提供方分组和本地化标签](src/client/provider-order.ts)。composer 和命令在每个提供方内使用[文本搜索](../../util/text-search/README.zh.md)。命令通过 [popupSelect API](../ui-commands/README.zh.md#use-this-package) 提供可选分组；两个入口均使用 `MenuGroup`，并在渲染分组变化时重建其吸顶观察器。命令弹窗撑满 composer 浮层，按钮则保留紧凑菜单。
+
+插件设置通过 `ctx.modelDirectories.catalogState` 订阅可用模型和活跃任务。设置页调用 `pickerGroups()` 获取与 composer 一致的提供方顺序、标签和模型推理能力，其中包括 composer 为对话隐藏的等级。模型页调用 `readCatalog()` 复用同一结果，或等待正在进行的读取。任务声明发生变化时，目录会刷新，所有会话的模型选择保持不变。即使有新请求取代原请求，`refreshCatalog()` 也会等到最新一次读取发布结果或错误后才完成。
 
 两个入口共用一份由 `ModelDirectoryResolver`（`ctx.modelDirectories`）持有的会话级目录：`/model` popupSelect 贡献项（经 `ctx.commandUi` 注册）与 composer 的具名 `conversation.input.model` 位都经 `models.catalog` 加载会话的可用目录、通过同一个 `ModelDirectory` 实例提交，因此任一入口所做的切换正是另一个入口接下来显示的。目录加载与选择共享一个代次计数器，旧响应不会覆盖新结果。目录把最近一次提交的选择发布为 `pending`，直到它完成或被连接重置作废；连接重置丢弃所有常驻投影，并在显示前重新拉取 Host 恢复的选择。目录按会话惰性解析，随会话作用域一并 dispose（资源释放）；普通 Session 调用 `session.selectModel`，本地可继续子代理携带子 Session id 调用 `subagents.selectModelByUser`，并读取子代理自身的 `modelSelection` 投影。每份常驻目录都会直接在转发的 `llm/adapters-updated`、`llm/models-updated`、`settings/document-updated` 与凭据更新事件上重拉。
 

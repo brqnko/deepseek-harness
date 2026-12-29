@@ -186,6 +186,11 @@ function answers(message: Message): boolean {
 let partOverhead: number | undefined
 let streamOverhead: number | undefined
 
+/** Bun serializes a view's entire backing store. Only the bytes in this frame may cross the wire. */
+function frameData(bytes: Uint8Array): Uint8Array {
+  return 'bun' in process.versions ? new Uint8Array(bytes) : bytes
+}
+
 /**
  * Bytes of a `part` frame besides its data, for the largest id and size and a five-byte data length. Measured on first
  * use, so importing this module encodes nothing.
@@ -463,7 +468,7 @@ export class RpcPeer {
     const reply = direction === 'download'
     // The requester of a download and the serving peer of an upload receive the file.
     if (requester === reply) return { inbox: new StreamInbox((slots) => { this.post({ type: 'credit', id, reply, slots }) }) }
-    return { sender: new StreamSender(data => this.writeFrame(serialize({ type: 'stream', id, reply, data })), this.chunkBytes()) }
+    return { sender: new StreamSender(data => this.writeFrame(serialize({ type: 'stream', id, reply, data: frameData(data) })), this.chunkBytes()) }
   }
 
   /** Largest `data` of a `stream` frame, so that the whole encoded frame fits `maxFrameBytes`. */
@@ -666,7 +671,7 @@ export class RpcPeer {
         signal.throwIfAborted()
         if (this.failure !== undefined) throw this.failure
         if (offset === 0) started?.()
-        const written = this.write(serialize({ ...part, data: payload.subarray(offset, offset + room) }))
+        const written = this.write(serialize({ ...part, data: frameData(payload.subarray(offset, offset + room)) }))
         // Waiting for each part lets frames of other messages in between and follows the stream's backpressure.
         if (offset + room < payload.length) await written
       }

@@ -27,7 +27,7 @@
       "path": "../../interaction/user-questions"
     },
     {
-      "path": "../../host/webserver"
+      "path": "../../host/webserver/tsconfig.host.json"
     },
     {
       "path": "../../util/home-paths"

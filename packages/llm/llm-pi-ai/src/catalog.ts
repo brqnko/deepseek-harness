@@ -1,15 +1,7 @@
 /**
- * Materialization of one provider route's model catalog. The described
- * defaults — pi-ai's installed catalog entries, or this build's bundled ones
- * for a route pi-ai does not ship — supply values keyed by model id, and a
- * profile's own model entries override them field by field, so a route naming a
- * described provider stays configuration-free while a route nothing describes
- * is fully describable from `cordis.patch.yml`.
- *
- * Strict resolution rejects unserviceable models before settings writes.
- * Deferred resolution retains their diagnostics so stored catalog drift does
- * not prevent inspection, repair, or requests to independently valid models.
- *
+ * Merges profile overrides with installed model defaults. Validate before saving changes. Stored invalid
+ * entries retain diagnostics without blocking valid models on the same route.
+ * @see [Resolve the model catalog](../README.md#resolve-the-model-catalog)
  * @module dsh-llm-pi-ai/catalog
  */
 
@@ -17,6 +9,11 @@ import { builtinProviders, getAllBuiltinModels, getBuiltinModels } from '@earend
 import type { BuiltinProvider } from '@earendil-works/pi-ai/providers/all'
 import { bundledModel, bundledPeakWindow, bundledProvider, BUNDLED_PROVIDERS } from './bundled-catalog.ts'
 import type { BundledPeakWindow } from './bundled-catalog.ts'
+import {
+  DERIVED_CATALOG_PROVIDERS,
+  derivedCatalogModels,
+  derivedCatalogProvider,
+} from './derived-catalog.ts'
 import type { PiAiPeakProvider, PiAiPeakWindow } from './peak.ts'
 import type {
   AnthropicMessagesCompat,
@@ -89,6 +86,23 @@ const THINKING_LEVEL_GATE: Record<ModelThinkingLevel, true> = {
 
 /** Every pi-ai thinking level a profile may declare, in escalation order. */
 export const THINKING_LEVELS = Object.keys(THINKING_LEVEL_GATE) as readonly ModelThinkingLevel[]
+
+/**
+ * Selectable reasoning levels of one resolved model descriptor, in pi-ai's
+ * escalation order. A model whose endpoint cannot stop thinking offers none of
+ * the disabled levels; a non-reasoning model offers only `off`.
+ * @param model - descriptor carrying reasoning support and its thinking map.
+ * @returns the levels a selector may offer.
+ */
+export function offeredThinkingLevels(model: Pick<Model<Api>, 'reasoning' | 'thinkingLevelMap'>): ModelThinkingLevel[] {
+  if (!model.reasoning) return ['off']
+  return THINKING_LEVELS.filter((level) => {
+    const mapped = model.thinkingLevelMap?.[level]
+    if (mapped === null) return false
+    if (level === 'xhigh' || level === 'max') return mapped !== undefined
+    return true
+  })
+}
 
 /** One reasoning-dispatch wire format a profile may name. */
 export type PiAiThinkingFormat = NonNullable<OpenAICompletionsCompat['thinkingFormat']>
@@ -168,6 +182,18 @@ const PROMPT_CACHE_KEY_MODE_GATE: Record<PiAiPromptCacheKeyMode, true> = {
 /** The `prompt_cache_key` modes a profile may name. */
 export const PROMPT_CACHE_KEY_MODES = Object.keys(PROMPT_CACHE_KEY_MODE_GATE) as readonly PiAiPromptCacheKeyMode[]
 
+/** The thinking controls pi-ai sends to a Gemini model. */
+export type PiAiGoogleThinkingConfig = NonNullable<GoogleCompat['thinkingConfig']>
+
+/** Drift gate over {@link PiAiGoogleThinkingConfig}; a new upstream control fails compilation until named. */
+const GOOGLE_THINKING_CONFIG_GATE: Record<PiAiGoogleThinkingConfig, true> = {
+  level: true,
+  budget: true,
+}
+
+/** The Gemini thinking controls a profile may name. */
+export const GOOGLE_THINKING_CONFIGS = Object.keys(GOOGLE_THINKING_CONFIG_GATE) as readonly PiAiGoogleThinkingConfig[]
+
 /** The request-state placeholders a `chat_template_kwargs` value may name. */
 export type PiAiChatTemplateVar = Extract<ChatTemplateKwargValue, object>['$var']
 
@@ -219,22 +245,27 @@ function catalogProviders(): Map<string, Provider> {
 }
 
 /**
- * The installed catalog provider for one route, when pi-ai ships one this
- * adapter serves. A bundled route answers `undefined` here: this returns a
- * provider that can serve requests, and a bundle carries data rather than a
- * protocol implementation.
+ * The installed catalog provider whose protocol implementation serves one
+ * route. A derived route answers with its base provider, which supplies the
+ * stream implementations for the derived models; routing still uses the
+ * derived route's own id and model list. A bundled route answers `undefined`
+ * here: this returns a provider that can serve requests, and a bundle carries
+ * data rather than a protocol implementation.
  * @param provider - provider route key.
- * @returns the catalog provider, or `undefined` for a route pi-ai does not
- *   ship, ships without a chat model, or the bundle only describes.
+ * @returns the catalog provider, or `undefined` for a route neither pi-ai nor
+ *   this build's derived or bundled catalog describes, or one pi-ai ships
+ *   without a chat model.
  */
 export function catalogProvider(provider: string): Provider | undefined {
+  const derived = derivedCatalogProvider(provider)
+  if (derived !== undefined) return catalogProviders().get(derived.baseProvider)
   return catalogProviders().get(provider)
 }
 
 /**
  * Every provider route this build describes, in the order configuration
  * surfaces offer them: what pi-ai ships and this adapter serves, then the
- * bundled routes above.
+ * derived routes and the bundled routes above.
  *
  * The merged list is sorted because the installed catalog is already in that
  * order and a bundled route belongs where its name reads, not appended after
@@ -242,16 +273,23 @@ export function catalogProvider(provider: string): Provider | undefined {
  * @returns the catalog provider ids.
  */
 export function catalogProviderIds(): readonly string[] {
-  return [...catalogProviders().keys(), ...BUNDLED_PROVIDERS.map(bundle => bundle.id)].sort()
+  return [
+    ...catalogProviders().keys(),
+    ...DERIVED_CATALOG_PROVIDERS.map(provider => provider.id),
+    ...BUNDLED_PROVIDERS.map(bundle => bundle.id),
+  ].sort()
 }
 
 /**
  * The described models for one route, indexed by model id: the installed
- * catalog's entries where pi-ai ships the route, else the bundled ones.
+ * catalog's entries where pi-ai ships the route, the derived entries where
+ * this build derives the route from another provider, else the bundled ones.
  * @param provider - provider route key.
  * @returns described models by id; empty for a route nothing describes.
  */
 export function catalogModels(provider: string): Map<string, Model<Api>> {
+  const derived = derivedCatalogProvider(provider)
+  if (derived !== undefined) return derivedCatalogModels(derived)
   const bundle = bundledProvider(provider)
   if (bundle !== undefined) {
     return new Map(bundle.models.map(entry => [entry.id, bundledModel(provider, bundle, entry)]))
@@ -279,18 +317,9 @@ export function catalogModels(provider: string): Map<string, Model<Api>> {
 export type PiAiReasoningEfforts = Partial<Record<ModelThinkingLevel, string | null>>
 
 /**
- * Whether one pi-ai compat field is configurable on a profile.
- *
- * `withhold` is the disposition for a field pi-ai's installed catalog already
- * sets for a named vendor. Reaching for one of those on a hand-declared route
- * means configuring a provider that should have been named as a catalog route
- * instead, where the installed entry carries the right value already.
- *
- * The Anthropic conversation-update fields are offered although the catalog
- * sets them. The gateway in front of the model decides whether their request
- * forms are accepted, and a model the installed catalog does not list has no
- * entry to inherit them from on any route
- * ([rationale](../../../../.agents/notes/archived/architecture/2026-12-08-anthropic-conversation-updates-on-declared-routes.md)).
+ * Withhold vendor settings supplied by catalog routes. Allow Anthropic conversation-update overrides
+ * because gateway support varies and unlisted models have no catalog values to inherit.
+ * @see [Run with reasoning and wire compatibility](../README.md#run-with-reasoning-and-wire-compatibility)
  */
 type CompatDisposition = 'offer' | 'withhold'
 
@@ -381,6 +410,8 @@ const MISTRAL_COMPAT_GATE = {
 /** Disposition of every `GoogleCompat` field, which both Google protocols share. */
 const GOOGLE_COMPAT_GATE = {
   supportsStrictMode: 'offer',
+  thinkingConfig: 'offer',
+  requiresToolCallId: 'offer',
 } as const satisfies Record<keyof GoogleCompat, CompatDisposition>
 
 /**
@@ -520,10 +551,27 @@ export interface PiAiCompatProfile {
    * Whether the endpoint accepts strict tool schemas; `openai-completions`,
    * the three Responses protocols, `bedrock-converse-stream`,
    * `mistral-conversations`, `google-generative-ai`, `google-vertex`.
-   * Unset, the two Google protocols decide from the model id and
-   * `mistral-conversations` sends no strict tool.
+   * Unset keeps the installed catalog entry's value; without one, the two
+   * Google protocols decide from the model id and `mistral-conversations`
+   * sends no strict tool.
    */
   supportsStrictMode?: boolean
+  /**
+   * How a Gemini model takes its thinking setting: `level` sends
+   * `thinkingLevel` (Gemini 3 and later, Gemma 4) and `budget` sends
+   * `thinkingBudget` in tokens (Gemini 2.5). Unset keeps the installed catalog
+   * entry's value; without one, pi-ai decides from the model id and sends a
+   * budget to `gemini-helium`, whose id names no version.
+   * `google-generative-ai`, `google-vertex`.
+   */
+  thinkingConfig?: PiAiGoogleThinkingConfig
+  /**
+   * Whether function calls and their results must carry the tool call id, as
+   * Gemini 3 and later require. Unset keeps the installed catalog entry's
+   * value; without one, pi-ai decides from the version in the model id.
+   * `google-generative-ai`, `google-vertex`.
+   */
+  requiresToolCallId?: boolean
   /** Prompt-cache marker convention; `openai-completions`. */
   cacheControlFormat?: NonNullable<OpenAICompletionsCompat['cacheControlFormat']>
   /**
@@ -631,16 +679,8 @@ export type EveryProfileFieldMatchesUpstream = AssertTrue<
 >
 
 /**
- * The compat entries a profile actually set.
- *
- * schemastery materializes an absent dict as `{}` — the behavior
- * `reasoningEfforts` works around with a union — so every parsed profile
- * carries both template-argument keys whether or not anyone wrote them. An
- * empty one states nothing here: it would send no arguments, which is exactly
- * what leaving the field out does, so absent and empty are the same request
- * and neither may make a route look like it configured a switch. A valueless
- * scalar is the other thing schemastery lets through, and it is refused by
- * {@link assertOfferedCompatFields} before this runs rather than filtered.
+ * Ignore empty template dictionaries because parsing adds them even for omitted fields and they send
+ * no arguments. Scalar values must already have passed {@link assertOfferedCompatFields}.
  * @param compat - the configured switches, when any.
  * @returns the entries carrying a value, in declaration order.
  */
@@ -768,6 +808,13 @@ export interface PiAiModelProfile {
    * declares the offered levels and their wire spellings.
    */
   reasoningEfforts?: false | PiAiReasoningEfforts
+  /**
+   * Reasoning level a request on this model uses when neither the request nor
+   * the route sets one. Must be a level the model offers; a route-level
+   * `reasoning` wins over this value, and this value wins over the level
+   * implied by the model's protocol (off when the model can stop thinking).
+   */
+  defaultReasoningEffort?: ModelThinkingLevel
   /** pi-ai wire-compatibility switches for this model, winning over the route's per field; one its protocol does not declare is refused. */
   compat?: PiAiCompatProfile
   /**
@@ -841,17 +888,8 @@ interface ModelReasoning {
 }
 
 /**
- * Resolve one model's reasoning capability from its declared efforts.
- *
- * A declared dict translates to pi-ai's `thinkingLevelMap` with every level
- * decided explicitly: declared levels carry their wire spelling, undeclared
- * levels are pinned to `null` (unsupported). Pinning matters because pi-ai's
- * own defaulting is asymmetric — an absent key means "supported" for the five
- * base levels but "unsupported" for `xhigh`/`max` — and a profile author
- * should not need to know that. A declared `off` with no value is the one
- * exception: it stays absent from the map, which pi-ai reads as "supported,
- * dispatched the protocol's own way" (see {@link PiAiReasoningEfforts}),
- * while `off` with a value sends that value.
+ * Set undeclared levels to null because pi-ai defaults differ by level. Leave a declared off without a
+ * wire value absent so the protocol supplies its native behavior.
  * @param provider - provider route key, for diagnostics.
  * @param entry - the configured model entry.
  * @param base - the installed catalog entry of the same id, when one exists.
@@ -914,19 +952,13 @@ function resolveModelReasoning(
 }
 
 /** The compat block a materialized model carries, whichever protocol it speaks. */
-type ModelCompat = OpenAICompletionsCompat | OpenAIResponsesCompat | AnthropicMessagesCompat | BedrockCompat | MistralConversationsCompat
+type ModelCompat =
+  | OpenAICompletionsCompat | OpenAIResponsesCompat | AnthropicMessagesCompat
+  | BedrockCompat | MistralConversationsCompat | GoogleCompat
 
 /**
- * Resolve one model's compat block from the profile's switches.
- *
- * A model switch wins over the route switch field by field; whatever neither
- * sets keeps the installed entry's value, and a field no layer decides falls
- * through to pi-ai's own detection. A model-level switch its protocol does not
- * take fails resolution — about one named model it can only be a mistake —
- * while a route-level one skips past such models, since a route default must
- * stay settable on a route whose models do not all speak one protocol. Every
- * field reaching here is offered by some protocol; {@link
- * assertOfferedCompatFields} has already refused the rest.
+ * Model settings override route defaults and catalog values. Reject an incompatible model-specific
+ * switch but skip an incompatible route default because one route can serve several protocols.
  * @param provider - provider route key, for diagnostics.
  * @param entry - the configured model entry.
  * @param route - the route-level switches, when any.
@@ -984,6 +1016,8 @@ export interface RouteCatalog {
    * picked, so only an explicit configuration lands here.
    */
   configuredMaxTokens: ReadonlyMap<string, number>
+  /** Configured model-level default reasoning levels by model id; only models declaring one carry an entry. */
+  defaultReasoningEffort: ReadonlyMap<string, ModelThinkingLevel>
   /** Validated peak windows by model id; empty when no entry declares one. */
   peak: ReadonlyMap<string, readonly PiAiPeakWindow[]>
 }
@@ -1097,6 +1131,7 @@ export function resolveRouteModels(
   assertOfferedCompatFields(provider, 'route', request.compat)
   const seen = new Set<string>()
   const configuredMaxTokens = new Map<string, number>()
+  const defaultReasoningEffort = new Map<string, ModelThinkingLevel>()
   const peak = new Map<string, readonly PiAiPeakWindow[]>()
   const resolveEntry = (entry: PiAiModelProfile): Model<Api> => {
     assertOfferedCompatFields(provider, `model "${entry.id}"`, entry.compat)
@@ -1142,15 +1177,28 @@ export function resolveRouteModels(
     if (!Number.isInteger(maxTokens) || maxTokens <= 0) {
       invalid(provider, `model "${entry.id}" maxTokens must be a positive integer`)
     }
-    // Only a value the profile named is a deployment choice; the catalog's is
-    // the model's capability and stays out of request defaults.
-    if (entry.maxTokens !== undefined) configuredMaxTokens.set(entry.id, entry.maxTokens)
     // Codex offers an effort outside pi-ai's level set. A profile's explicit
     // effort list replaces the entire catalog capability, including this one.
     const codexPersistent = provider === 'openai-codex' && entry.id === 'gpt-6.3-astra'
       && api === 'openai-codex-responses' && baseUrl.replace(/\/+$/, '') === base?.baseUrl
       && entry.reasoningEfforts === undefined && base?.reasoning
-    return {
+    const reasoning = resolveModelReasoning(provider, entry, base)
+    if (entry.defaultReasoningEffort !== undefined) {
+      if (!reasoning.reasoning) {
+        invalid(provider, `model "${entry.id}" sets defaultReasoningEffort "${entry.defaultReasoningEffort}",`
+          + ' but the model does not reason')
+      }
+      const thinkingLevelMap = reasoning.thinkingLevelMap ?? base?.thinkingLevelMap
+      const offered = offeredThinkingLevels({
+        reasoning: true,
+        ...thinkingLevelMap === undefined ? {} : { thinkingLevelMap },
+      })
+      if (!offered.includes(entry.defaultReasoningEffort)) {
+        invalid(provider, `model "${entry.id}" defaultReasoningEffort "${entry.defaultReasoningEffort}" is not`
+          + ` offered by the model; offered levels are ${offered.join(', ')}`)
+      }
+    }
+    const model: Model<Api> = {
       // The installed entry lays the floor, and the fields below override it.
       // Enumerating instead would silently drop every `Model` field this
       // package does not model — reasoning-level spellings, compatibility
@@ -1167,9 +1215,14 @@ export function resolveRouteModels(
       contextWindow,
       maxTokens,
       ...codexPersistent ? { codexPersistent: true } : {},
-      ...resolveModelReasoning(provider, entry, base),
+      ...reasoning,
       ...resolveModelCompat(provider, entry, request.compat, base, api),
     }
+    // Only a value the profile named is a deployment choice; the catalog's is
+    // the model's capability and stays out of request defaults.
+    if (entry.maxTokens !== undefined) configuredMaxTokens.set(entry.id, entry.maxTokens)
+    if (entry.defaultReasoningEffort !== undefined) defaultReasoningEffort.set(entry.id, entry.defaultReasoningEffort)
+    return model
   }
   const models: Model<Api>[] = []
   for (const entry of entries) {
@@ -1199,6 +1252,7 @@ export function resolveRouteModels(
   return {
     models: serviceableModels,
     configuredMaxTokens,
+    defaultReasoningEffort: new Map([...defaultReasoningEffort].filter(([id]) => serviceableIds.has(id))),
     modelErrors,
     peak: new Map([...peak].filter(([id]) => serviceableIds.has(id))),
   }

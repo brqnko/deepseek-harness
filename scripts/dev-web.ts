@@ -58,12 +58,14 @@ import {
   CLIENT_BUILD_PROFILE_SELECTOR,
   clientBuildProcessEnvironment,
   repositoryClientBuildEnvironment,
+  resolveClientBuildEnvironment,
 } from './client-build-environment.ts'
 import { pnpmInvocation } from './pnpm-invocation.ts'
 import { IMPLEMENTATIONS, compilerDisplayCommand, implementationArgs, resolveCommandCompiler } from './typescript-compiler.ts'
 import type { TypeScriptCompiler } from './typescript-compiler.ts'
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url))
+const useBun = 'bun' in process.versions
 
 /** Client-face type emit feeding every tsdown lib entry in the watch set. */
 const CLIENT_TYPE_PROGRAM = 'tsconfig.client.json'
@@ -78,7 +80,7 @@ const SHELL_PACKAGE = '@deepseek-ai/dsh-web-frontend'
 const TEST_INFRASTRUCTURE_PREFIX = 'packages/test-support/'
 
 /**
- * Sample one local public environment for every long-lived watcher stage.
+ * Keep all watcher stages on the build profile selected for the initial artifacts.
  * @param root - repository root supplying version and Git metadata.
  * @param environment - watcher launch environment supplying public extensions.
  * @returns process environment shared by tsdown and spawned watcher stages.
@@ -87,7 +89,8 @@ export function devWebBuildEnvironment(
   root: string,
   environment: NodeJS.ProcessEnv = process.env,
 ): NodeJS.ProcessEnv {
-  return clientBuildProcessEnvironment(environment, repositoryClientBuildEnvironment(root, environment))
+  const repository = repositoryClientBuildEnvironment(root, environment)
+  return clientBuildProcessEnvironment(environment, resolveClientBuildEnvironment(repository, environment[CLIENT_BUILD_PROFILE_SELECTOR]))
 }
 
 /** Resolved `dev-web` command line: the script's own flags plus the arguments forwarded to `dsh web`. */
@@ -398,7 +401,9 @@ function spawnStage(
  * @returns the build's exit code, or null when a signal ended it.
  */
 async function runBuild(): Promise<number | null> {
-  const invocation = pnpmInvocation(['run', 'build:artifacts'])
+  const invocation = useBun
+    ? { command: process.execPath, args: ['--tsconfig-override', 'tsconfig.base.json', 'scripts/build.ts', '--scope', 'artifacts'] }
+    : pnpmInvocation(['run', 'build:artifacts'])
   const result = await execa(invocation.command, invocation.args, { cwd: repoRoot, stdio: 'inherit', reject: false })
   return result.exitCode ?? null
 }
@@ -411,7 +416,7 @@ if (isMain) {
     options = parseDevWebArguments(process.argv.slice(2))
   } catch (error) {
     console.error(error instanceof Error ? error.message : error)
-    console.error('dev-web: usage: pnpm run dev:web [--skip-build] [--no-serve] [--poll[=ms]] [--isolate <entry-id>[:mode]]... [dsh web arguments]')
+    console.error('dev-web: usage: dev:web [--skip-build] [--no-serve] [--poll[=ms]] [--isolate <entry-id>[:mode]]... [dsh web arguments]')
     process.exit(1)
   }
   // Resolved once: the type stage starts this compiler, and the build stage inherits its name.
@@ -443,7 +448,7 @@ if (isMain) {
   const buildExit = options.skipBuild ? 0 : await runBuild()
   if (shutdownRequested()) process.exit(await shutdown.promise)
   if (buildExit !== 0) {
-    console.error(`dev-web: pnpm run build:artifacts exited (code ${String(buildExit)})`)
+    console.error(`dev-web: artifact build exited (code ${String(buildExit)})`)
     process.exit(1)
   }
 
@@ -485,7 +490,11 @@ if (isMain) {
     // Through the shell's own `watch` script rather than vite's API: vite is not a
     // repository-root dependency, and the vite root is its working directory,
     // from which it resolves `public/` and `dist/`.
-    spawnStage(supervisor, 'vite build --watch', 'pnpm', ['--filter', SHELL_PACKAGE, 'run', 'watch'], false)
+    if (useBun) {
+      spawnStage(supervisor, 'vite build --watch', process.execPath, ['--cwd', 'apps/web', '--bun', 'run', 'watch'], false)
+    } else {
+      spawnStage(supervisor, 'vite build --watch', 'pnpm', ['--filter', SHELL_PACKAGE, 'run', 'watch'], false)
+    }
     // The same launch vector as the root `dsh` script, so the served Host runs
     // from source exactly as `pnpm dsh web` would.
     if (options.serve) {
@@ -498,9 +507,11 @@ if (isMain) {
         isolationArgs.push('--patch', overlay)
         console.log(`dev-web: client isolation ${options.isolate.map(({ entryId, mode }) => `${entryId}=${mode}`).join(', ')} through ${overlay}`)
       }
+      const runtimeArgs = useBun
+        ? ['--tsconfig-override', 'tsconfig.base.json']
+        : ['--heapsnapshot-near-heap-limit=1', '--report-on-fatalerror', '--import', 'tsx/esm']
       spawnStage(supervisor, 'dsh web', process.execPath, [
-        '--heapsnapshot-near-heap-limit=1', '--report-on-fatalerror',
-        '--import', 'tsx/esm', 'apps/cli/src/bin.ts', 'web', ...options.appArgs, ...isolationArgs,
+        ...runtimeArgs, 'apps/cli/src/bin.ts', 'web', ...options.appArgs, ...isolationArgs,
       ], false)
     }
     console.log(

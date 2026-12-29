@@ -12,7 +12,7 @@ import type {
   ProviderStreams,
 } from '@earendil-works/pi-ai'
 import type { LlmResolvedModelInfo } from '@deepseek-ai/dsh-llm'
-import { THINKING_LEVELS } from './catalog.ts'
+import { offeredThinkingLevels } from './catalog.ts'
 
 /** Input accepted by the static, single-protocol providers this package builds. */
 interface StaticProviderOptions {
@@ -58,14 +58,8 @@ export function createProvider(input: StaticProviderOptions): Provider {
  * @returns supported levels in escalation order.
  */
 export function getSupportedThinkingLevels(model: Model<Api>): (ModelThinkingLevel | 'persistent')[] {
-  if (!model.reasoning) return ['off']
-  const levels = THINKING_LEVELS.filter((level) => {
-    const mapped = model.thinkingLevelMap?.[level]
-    if (mapped === null) return false
-    if (level === 'xhigh' || level === 'max') return mapped !== undefined
-    return true
-  })
-  if ('codexPersistent' in model && model.codexPersistent === true) return [...levels, 'persistent']
+  const levels = offeredThinkingLevels(model)
+  if (model.reasoning && 'codexPersistent' in model && model.codexPersistent === true) return [...levels, 'persistent']
   return levels
 }
 

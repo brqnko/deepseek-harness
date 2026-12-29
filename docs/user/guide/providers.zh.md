@@ -16,7 +16,9 @@
 
 ## 添加第三方提供商
 
-选择**添加模型提供商**。卡片默认打开在**第三方模型提供商**：选取 dsh 自带的提供商——列表显示的是提供商 id，例如 `anthropic`、`openai`、Kimi 对应的 `moonshotai`、GLM 对应的 `zai`——输入其 API 密钥并保存。已安装目录会提供端点、协议和模型列表。
+选择**添加模型提供商**。卡片默认打开在**第三方模型提供商**：选取 dsh 自带的提供商——列表显示的是提供商 id，例如 `anthropic`、`openai`、Kimi 对应的 `moonshotai`、GLM 对应的 `zai`、Ollama Cloud 对应的 `ollama-cloud`、Akamai Inference 对应的 `akamai`、Fireworks Nexus 对应的 `fireworks-nexus`——输入其 API 密钥并保存。已安装目录、本构建内置的路由或本构建派生的路由会提供端点、协议和模型列表。
+
+**Fireworks Nexus**（`fireworks-nexus`）是独立于 `fireworks` 的提供商。它使用从 Nexus 模型列表录制的短模型 ID 和上限。Nexus Auto、选定的 DeepSeek 别名与 1017 快照，以及 spot / flex 服务模式的路由会被省略。请把 Nexus 密钥保存在独有的 `FIREWORKS_NEXUS_API_KEY` 引用下，这样 `fireworks` 可以继续使用 `FIREWORKS_API_KEY`。该列表是构建时快照，不是实时获取。
 
 认证 **?** 说明已保存凭据的优先级和环境后备。密钥留空时，使用已保存凭据，或尝试读取列出的环境变量。绿色提示标明已检测到环境变量。黄色提示表示未检测到凭据变量；请输入 API 密钥或配置列出的变量。状态未确认表示读取失败。检测不验证凭据，也不测试连接。AWS profile 和 Google 应用默认凭据等提供商管理的凭据文件不在检查范围内。没有原生密钥认证的提供商（例如 `openai-codex`）不显示密钥字段，除非 profile 显式指定了凭据引用。
 
@@ -34,9 +36,9 @@ Provider ID 是永久的，因为请求、已保存会话、模型默认值和�
 
 ### 探测模型
 
-在**模型**一节中选择**获取可用模型**，即可询问端点它提供哪些模型。请求使用表单当前的 API 地址、协议和密钥，已保存的提供商则用已存储的密钥；响应会打开一个可搜索的选择框，列表中已有的模型默认勾选，搜索后勾选要添加的模型、取消勾选要移除的模型，再点**更新列表**。端点未列出的已配置模型保持不变。保存或创建提供商之前不会存储任何内容。
+在**模型**一节中选择**获取可用模型**，即可询问端点它提供哪些模型。请求使用表单当前的 API 地址、协议和密钥，已保存的提供商则用已存储的密钥；响应会打开一个可搜索的选择框：提供方给出显示名称时，每行以显示名为主并在下方列出确切 ID，未提供时只显示 ID；列表中已有的模型默认勾选，搜索后勾选要添加的模型、取消勾选要移除的模型，再点**更新列表**。端点未列出的已配置模型保持不变。保存或创建提供商之前不会存储任何内容。
 
-探测读取的是常见网关公开的列表格式，但并非每个端点都用这些格式作答，所以它只是便利手段而非保证：探测失败或列表为空时，手动添加模型 ID 即可，效果完全一样。内置提供商一律由已安装目录作答，即使其 API 地址指向网关也是如此，要查看网关实际提供的模型，请通过自定义提供商探测。
+探测读取的是常见网关公开的列表格式，但并非每个端点都用这些格式作答，所以它只是便利手段而非保证：探测失败或列表为空时，手动添加模型 ID 即可，效果完全一样。内置提供商一律由已安装或内置目录作答，即使其 API 地址指向网关也是如此，要查看网关实际提供的模型，请通过自定义提供商探测。
 
 ## 选择模型
 
@@ -45,6 +47,21 @@ Provider ID 是永久的，因为请求、已保存会话、模型默认值和�
 在**设置 → 模型**中编辑提供商，按住一个折叠的模型行拖动，即可调整该提供商内的模型顺序；展开的模型需先收起才能拖动。调整顺序需要鼠标。保存会保留顺序；取消会放弃修改。模型选择器会按该提供商保存的顺序列出模型。
 
 如果已保存默认值指向已删除的提供商，输入框会显示**选择模型**，并在选择其他模型前阻止输入。
+
+<a id="auxiliary-models"></a>
+### 辅助模型
+
+在**设置 → 模型 → 辅助模型**中选择共用的默认模型和推理等级。在配置档的 `cordis.patch.yml` 中，设置 `auxiliary-model` 行的 `config.model` 和 `config.reasoningEffort`。默认的 `automatic` 优先查询账号提供的 DeepSeek Flash，其次是 API 密钥提供的 Flash。设置 `config.candidates` 可以更改依次查询的提供商和模型组合。若所有候选模型都未列在对应提供商的目录中，任务使用主模型。远程目录不可用时，DeepSeek 可以使用缓存或内置列表。适配器返回错误或请求失败时，任务停止。
+
+如需为某项任务单独设置模型或推理等级，打开**插件**，选择已启用的插件，再打开**设置**页签。每项任务都可使用辅助模型、主模型或指定的模型。根据首条消息生成标题时，打开**插件 → 会话标题**。启用**随对话更新的标题**后，可在该插件的设置中修改同一项偏好。
+
+使用 YAML 时，在对应的 `auxiliary-model-<任务名>` 行中设置 `config.model`。选择 `primary` 可跟随当前对话选用的主模型，选择 `auxiliary` 可跟随共享辅助模型。要固定模型，请指定提供商和模型。使用 `config.reasoningEffort` 单独设置推理等级。两种标题策略共用 `auxiliary-model-session-title`。参见[补丁示例](../../../packages/llm/auxiliary-model/README.zh.md#use-this-package)。
+
+任务自身指定的推理等级优先。若所选模型不支持该等级，请求会在发送前失败。未单独指定等级时，会话标题和翻译使用模型支持的最低等级。时间线和自动审查仅在使用辅助模型时继承共用等级。若模型不支持继承的等级，服务会发出警告并使用适配器默认值。
+
+会话标题、时间线报告以及使用**所选模型**的翻译默认使用辅助模型。内容可能会发送到其他提供商并在该处计费，时间线报告还会发送对话历史。自动审查默认使用主模型。更换审查模型后，新模型将决定是否允许工具以完全访问权限运行。
+
+**会话日志上传。** 即使对话使用本地或第三方模型，生成标题的请求也可能发给 DeepSeek。**设置 → 通用设置 → 数据管理 → 在使用官方模型 API 时上传 Session Log** 默认开启。开启时，携带活跃会话 ID 且符合上传条件的 DeepSeek 请求除了任务输入，还可能包含待上传的会话事件和环境信息。这适用于标题、时间线报告和自动审查。模型翻译请求不携带会话 ID。关闭此开关后，额外的日志上传会停止，各项任务仍会向所选提供商发送自身的输入。
 
 ## 进阶配置
 
@@ -80,7 +97,7 @@ Provider ID 是永久的，因为请求、已保存会话、模型默认值和�
 
 Pi-ai 的 `input` 接受 `text` 和 `image`，且只作用于该模型。显式的非空选择优先。省略或为空的 `input` 先继承已安装目录的输入类型，再回退到路由的 `defaultInput`，后者默认为 `[text]`。复选框会显示这些继承值，仅打开模型行不会保存覆盖值。
 
-DeepSeek 将省略的 `inputModalities` 视为纯文本，并拒绝空列表。取消图片还会移除该模型的 `imagePixelBudget` 和 `imageTargetBytes`，因为 DeepSeek 拒绝纯文本模型上的图片限制。以后重新启用图片且需要自定义限制时，需再次设置这些限制。
+在 DeepSeek 编辑器中添加的模型默认同时勾选文本和图片，并保存这两项。DeepSeek 将省略的 `inputModalities` 视为纯文本，并拒绝空列表。取消图片还会移除该模型的 `imagePixelBudget` 和 `imageTargetBytes`，因为 DeepSeek 拒绝纯文本模型上的图片限制。以后重新启用图片且需要自定义限制时，需再次设置这些限制。
 
 修改复选框后如需恢复继承，可在 `cordis.patch.yml` 中移除模型的 `input` 或 `inputModalities` 字段。**恢复默认**会移除整个模型目录覆盖，包括其他模型编辑，因此仅在需要恢复整个目录时使用。
 
@@ -137,7 +154,7 @@ DeepSeek 将省略的 `inputModalities` 视为纯文本，并拒绝空列表。�
 
 在内置 `openai-codex` 端点上使用 GPT-6.3 Astra 时，选择 `gpt-6.3-astra`，再选择**推理等级 → Persistent**。这是一个推理等级，不是单独的模型。如果找不到该选项，请确认模型继承了推理等级，并且提供商使用默认端点。
 
-内置提供商和自定义模型 API 提供商都可以在**设置 → 模型**中声明等级：编辑该提供商，展开该模型的**模型选项**，然后打开**推理等级**。默认带有 low、medium、high 三行；只有模型支持关闭思考时才添加 off 行。每行把一个档位与发送给它的 **API 参数值**配成一对，参数值默认与档位名相同；只有模型提供商的 API 文档写法不同时才需要修改。按端点支持的档位增删行，至少保留一个 off 以外的档位，然后保存。使用 Gemini API 协议的自定义提供商只接受 minimal、low、medium、high、xhigh，参数值固定为档位名，且没有 off。为内置提供商的模型声明的等级会取代它继承的等级。关闭开关会删除该声明，内置提供商的模型随即重新继承其等级。
+内置提供商和自定义模型 API 提供商都可以在**设置 → 模型**中声明等级：编辑该提供商，展开该模型的**模型选项**，然后打开**推理等级**。同一组中的**默认推理强度**选择框设置模型的 `defaultReasoningEffort`：**未设置**沿用路由的 `reasoning` 设置或推导出的 Off；可选值是该模型声明的等级，若为等级来自已安装目录的内置模型，则提供全部 schema 等级。默认带有 low、medium、high 三行；只有模型支持关闭思考时才添加 off 行。每行把一个档位与发送给它的 **API 参数值**配成一对，参数值默认与档位名相同；只有模型提供商的 API 文档写法不同时才需要修改。off 行的 API 参数值可以留空；只有端点需要用某个值来关闭思考（例如 `none`）时才填写。按端点支持的档位增删行，至少保留一个 off 以外的档位，然后保存。使用 Gemini API 协议的自定义提供商只接受 minimal、low、medium、high、xhigh，参数值固定为档位名，且没有 off。为内置提供商的模型声明的等级会取代它继承的等级。关闭开关会删除该声明，内置提供商的模型随即重新继承其等级。
 
 模型页会把 `reasoningEfforts` 写入 `$DSH_HOME/profiles/<profile>/cordis.patch.yml`，也可以直接在其中声明等级：
 
@@ -149,16 +166,16 @@ DeepSeek 将省略的 `inputModalities` 视为纯文本，并拒绝空列表。�
         apiKeyEnv: GATEWAY_API_KEY
         api: openai-completions
         baseURL: https://gateway.example/v1
-        reasoning: high
         models:
           - id: my-reasoner
+            defaultReasoningEffort: high
             reasoningEfforts:
               off:
               high: high
               max: max
 ```
 
-每个键都是菜单提供的一个等级，其值是在协议上以 `reasoning_effort` 发送的写法，因此 `max: xhigh` 可以为自有一套词汇的网关重命名某个等级。只有模型支持关闭思考时才声明 `off`；它是唯一可以留空的等级。路由的 `reasoning` 是会话尚未选择等级时采用的等级。未设置时，声明了 `off` 的模型从 off 开始，其他模型没有起始等级。在选择器中选定某个等级后，它会与模型一起保存为新会话的默认值。
+每个键都是菜单提供的一个等级，其值是在协议上以 `reasoning_effort` 发送的写法，因此 `max: xhigh` 可以为自有一套词汇的网关重命名某个等级。只有模型支持关闭思考时才声明 `off`；它是唯一可以留空的等级。在 `models` 条目或 `modelOverrides` 值中设置 `defaultReasoningEffort`，可指定该模型在请求未指定等级时的起始等级；它必须是解析后的模型提供的等级之一。路由的 `reasoning` 优先于模型默认值。两者均未设置时，声明了 `off` 的模型从 off 开始，其他模型没有起始等级。在选择器中选定某个等级后，它会与模型一起保存为新会话的默认值。
 
 留空的 `off` 发送什么取决于路由的 API 协议：`openai-responses` 发送 `reasoning.effort: "none"`，`anthropic-messages` 发送 `thinking: {type: disabled}`，`openai-completions` 什么都不发送，这只能让「按请求才思考」的模型停下来。在两种 OpenAI 协议上，给 `off` 一个值则改为发送该值。模型拒绝这一指令时，选择 off 或未指定等级的请求都会失败，应从该模型删除 `off`。未声明 `off` 时，未指定等级的请求在 `openai-responses`、`anthropic-messages` 和 `openai-completions` 上不带任何推理参数，等级由端点决定。例外是 `compat.thinkingFormat` 的 `zai`、`qwen`、`qwen-chat-template` 三个取值和 Gemini 协议：无论是否声明 `off`，它们都会发送各自的关闭字段或最低等级。在 `openai-completions` 上，对于「不明确关闭就会思考」的模型——例如 OpenAI 兼容网关后面的 DeepSeek V4——需要 `compat.thinkingFormat: deepseek`：它让 `off` 发送 `thinking: {type: disabled}`，其他每个等级则在 effort 之外再发送 `thinking: {type: enabled}`：
 
@@ -259,6 +276,8 @@ DeepSeek 将省略的 `inputModalities` 视为纯文本，并拒绝空列表。�
 - **`off` 无法让 DeepSeek 模型停止思考**：在 `openai-completions` 上，留空的 `off` 不发送任何推理字段，默认思考的端点就继续思考。请在模型或路由上设置 `compat.thinkingFormat: deepseek`。
 - **网关后的 Claude 模型在 skill 或插件添加工具后，以 thinking `signature` 无效拒绝请求**：路由在 `tools` 中发送了变化后的工具列表，端点拒绝在此前列表下生成的 thinking 块。网关转发 Anthropic 的 `tool_addition` 块和 `inline-tools-2026-09-15` beta 时，在路由或模型上设置 `compat.supportsMidConvoSystemMessages: true` 和 `compat.supportsMidConvoToolChanges: true`。此后工具列表保持不变，每次变化在后续消息中发送。
 - **内置 Anthropic 提供商后面的网关在工具变化后拒绝 `tool_addition` 或 `tool_removal`**：已安装目录声明该模型接受历史中的工具变化，而网关不转发它们。在路由上设置 `compat.supportsMidConvoToolChanges: false`；此后路由在每次请求中发送当前工具列表。
+- **自定义路由上的 Gemini 3 或更新模型不按所选推理等级思考**：对于已安装目录未收录的模型，pi-ai 根据模型 ID 识别 Gemini 版本。遇到无法识别的 ID（例如 `gemini-helium`），它会按 Gemini 2.5 的请求形式发送 token 预算，且不带工具调用 ID。在模型上设置 `compat.thinkingConfig: level` 和 `compat.requiresToolCallId: true`。
 - **某个 compat 开关因没有值而被拒绝**：冒号后什么都没写。给它一个值，或删掉该键以沿用已安装 catalog 的值。
 - **图片在发送前被拒绝**：该模型未声明图片模态。请给自定义提供商的模型加上 `input: [text, image]`；在 DeepSeek 自身的路由上，请从配置的目录中选择支持图片的条目（默认为 `deepseek-flash`），并确认网关提供该模型且支持图片输入。
-- **提供商拒绝了带图片的请求**：该模型声明了其端点实际并不提供的图片能力。请从授予它图片能力的那个列表中移除 `image`——可能是模型的 `input`，也可能是路由的 `defaultInput`——然后开启新会话：附加的图片会留在会话日志里，因此在会话离开它之前，同一个请求会不断重复。
+- **提供商提示图片尺寸超限。** 在 `cordis.patch.yml` 的 pi-ai 提供商配置中，将 `requestImageMaxDimension` 设为端点对宽度和高度都接受的像素上限。省略该设置时，宽高分别采用模型目录中的上限，缺失的上限默认为 2000 像素。
+- **提供商提示模型不支持图片。** 检查模型的 `input` 和路由的 `defaultInput`，从启用图片的那一项中移除 `image`，然后开启新会话。原会话的日志里仍有这张图片，继续发送可能再次失败。

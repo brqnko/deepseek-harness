@@ -1,6 +1,6 @@
 # Git hooks (lefthook). Keep these local checkpoints fast; CI owns the full
 # repository-wide gate matrix.
-# Install: `node scripts/install-lefthook.mjs` (runs automatically via postinstall).
+# Local checks use Bun with the workspace source aliases.
 
 pre-commit:
   jobs:
@@ -8,26 +8,26 @@ pre-commit:
       glob: '*.i18n.yaml'
       exclude:
         - '.agents/notes/archived/**'
-      run: node_modules/.bin/tsx scripts/verify-translation-pairing.ts --cached {staged_files}
+      run: bun --tsconfig-override tsconfig.base.json scripts/verify-translation-pairing.ts --cached {staged_files}
 
     - name: archived agent notes
       glob: '.agents/notes/archived/**'
-      run: node_modules/.bin/tsx scripts/verify-archived-agent-notes.ts
+      run: bun --tsconfig-override tsconfig.base.json scripts/verify-archived-agent-notes.ts
 
     - name: lint (staged)
       glob: '*.{ts,tsx,mts,cts,mjs}'
       exclude:
         - 'vendor/*/src/**'
         - 'vendor/im/*/src/**'
-      run: node_modules/.bin/tsx scripts/run-oxlint.ts --config .oxlintrc.staged.json --fix --no-error-on-unmatched-pattern {staged_files}
+      run: bun --tsconfig-override tsconfig.base.json scripts/run-oxlint.ts --config .oxlintrc.staged.json --fix --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true
 
     - name: whitespace (staged)
       run: git diff --cached --check
 
     - name: pi-ai provider metadata
-      glob: '{pnpm-lock.yaml,packages/llm/llm-pi-ai/package.json,packages/llm/llm-pi-ai/scripts/gen-provider-data.ts,packages/llm/llm-pi-ai/src/provider-data.generated.ts}'
-      run: node_modules/.bin/tsx packages/llm/llm-pi-ai/scripts/gen-provider-data.ts --check --cached
+      glob: '{bun.lock,pnpm-lock.yaml,packages/llm/llm-pi-ai/package.json,packages/llm/llm-pi-ai/scripts/gen-provider-data.ts,packages/llm/llm-pi-ai/src/provider-data.generated.ts}'
+      run: bun --tsconfig-override tsconfig.base.json packages/llm/llm-pi-ai/scripts/gen-provider-data.ts --check --cached
 
     - name: vendor manifest guard
       run: scripts/check-vendor-manifest.sh
@@ -38,13 +38,13 @@ pre-merge-commit:
       glob: '*.i18n.yaml'
       exclude:
         - '.agents/notes/archived/**'
-      run: node_modules/.bin/tsx scripts/verify-translation-pairing.ts --cached {staged_files}
+      run: bun --tsconfig-override tsconfig.base.json scripts/verify-translation-pairing.ts --cached {staged_files}
 
     - name: archived agent notes
       glob: '.agents/notes/archived/**'
-      run: node_modules/.bin/tsx scripts/verify-archived-agent-notes.ts
+      run: bun --tsconfig-override tsconfig.base.json scripts/verify-archived-agent-notes.ts
 
 pre-push:
   jobs:
     - name: typecheck
-      run: pnpm run typecheck
+      run: bun run typecheck:local

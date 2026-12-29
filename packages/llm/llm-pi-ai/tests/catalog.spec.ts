@@ -20,7 +20,7 @@ import { assemble } from './assemble.ts'
 import { memoryAuth } from './auth-double.ts'
 import { closeMockServers, mockServer, textEvents } from './mock-server.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepseek-ai/dsh-llm/types' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }
@@ -768,6 +768,47 @@ describe('per-model reasoning efforts', () => {
     expect(declare({ off: 'none' })).toThrow(/offers no level beyond "off"/)
     expect(declare({ high: null })).toThrow(/only "off" may leave it empty/)
     expect(declare({ high: '' })).toThrow(/must not be an empty string/)
+  })
+
+  it('requires a model default effort to be one the resolved model offers', () => {
+    const declare = (entry: LlmPiAi.PiAiModelProfile): (() => unknown) =>
+      () => resolveProfiles(declared([entry]))
+
+    expect(declare({ id: 'm', defaultReasoningEffort: 'high' })).toThrow(/does not reason/)
+    expect(declare({ id: 'm', reasoningEfforts: false, defaultReasoningEffort: 'high' })).toThrow(/does not reason/)
+    expect(declare({
+      id: 'm',
+      reasoningEfforts: { off: null, high: 'high' },
+      defaultReasoningEffort: 'low',
+    })).toThrow(/defaultReasoningEffort "low" is not offered by the model; offered levels are off, high/)
+    expect(declare({
+      id: 'm',
+      reasoningEfforts: { low: 'low', high: 'high' },
+      defaultReasoningEffort: 'off',
+    })).toThrow(/offered levels are low, high/)
+  })
+
+  it('carries a model default effort into the resolved profile, including overrides', () => {
+    const [catalogModel] = getBuiltinModels('deepseek')
+    if (catalogModel === undefined) throw new Error('the installed catalog ships no deepseek model')
+
+    const listed = resolveProfiles({
+      'acme-gateway': {
+        api: 'openai-completions',
+        baseURL: 'https://acme.test',
+        models: [{ id: 'acme-think', reasoningEfforts: { off: null, low: 'low', high: 'high' }, defaultReasoningEffort: 'high' }],
+      },
+      deepseek: {
+        models: [{ id: catalogModel.id, defaultReasoningEffort: 'max' }],
+      },
+    })
+    expect(listed.get('acme-gateway')?.defaultReasoningEffort.get('acme-think')).toBe('high')
+    expect(listed.get('deepseek')?.defaultReasoningEffort.get(catalogModel.id)).toBe('max')
+
+    const overridden = resolveProfiles({
+      deepseek: { modelOverrides: { [catalogModel.id]: { defaultReasoningEffort: 'low' } } },
+    })
+    expect([...overridden.get('deepseek')?.defaultReasoningEffort ?? []]).toEqual([[catalogModel.id, 'low']])
   })
 })
 

@@ -1,4 +1,7 @@
-/** Recorded read metadata and the file preview share syntax highlighting while CSV defaults to Spreadsheet. */
+/**
+ * Recorded reads highlight Python stubs, PowerShell, and CSV. The CodeMirror file preview highlights the first two and
+ * shows CSV, which defaults to Spreadsheet, as plain text.
+ */
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -80,6 +83,7 @@ it('replays highlighted Python stubs, PowerShell and CSV reads with their docume
     const toggle = page.locator('[data-files-navigator-toggle]:visible')
     const preview = page.locator('[data-textpreview-url]')
     const snapshots: string[] = []
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(page.url()).origin })
     for (const file of FILES) {
       const readSelector = `[data-tool="read"]:has-text("${file.name}")`
       const read = page.locator(readSelector)
@@ -99,17 +103,19 @@ it('replays highlighted Python stubs, PowerShell and CSV reads with their docume
         await viewer.click()
         await page.getByRole('menuitem', { name: 'Code', exact: true }).click()
       }
-      await expect.poll(() => preview.locator('[data-code-preview] .shiki span[style*="color:"]').count()).toBeGreaterThan(0)
+      const code = preview.locator('[data-code-viewer]')
+      await expect.poll(() => code.locator('.cm-line').allTextContents()).toEqual(file.text.trimEnd().split('\n'))
+      // CodeMirror has no CSV grammar.
+      const tokens = code.locator('.cm-line span:not([data-diff-marker])')
+      if (file.name === 'table.csv') expect(await tokens.count()).toBe(0)
+      else await expect.poll(() => tokens.count()).toBeGreaterThan(0)
       expect(await preview.getByText(file.previewLang, { exact: true }).count()).toBe(1)
-      snapshots.push(`## Preview ${file.name}\n\n${await captureStableAria(page, '[data-code-preview]', scaffold.workspaceCwd)}`)
-      await preview.locator('[data-code-preview] pre').click()
-      await page.keyboard.press('ControlOrMeta+a')
-      expect(await page.evaluate(() => {
-        const selection = document.getSelection()
-        if (selection?.rangeCount !== 1) return null
-        // Read the selected source without layout-inserted line breaks.
-        return selection.getRangeAt(0).cloneContents().textContent
-      })).toBe(file.text.replace(/\n$/u, ''))
+      snapshots.push(`## Preview ${file.name}\n\n${await captureStableAria(page, '[data-code-viewer]', scaffold.workspaceCwd)}`)
+      const source = code.getByRole('textbox', { name: 'Code', exact: true })
+      await source.press('ControlOrMeta+a')
+      await source.press('ControlOrMeta+c')
+      await expect.poll(() => page.evaluate(async () => (await navigator.clipboard.readText()).replaceAll('\r\n', '\n')))
+        .toBe(file.text.replace(/\n$/u, ''))
       await read.locator('[data-disclosure-row]').click()
     }
     if (MODE !== 'record') await compareOrRefreshGolden(join(DIR, 'ui.expected.md'), snapshots.join('\n\n'), MODE)

@@ -142,7 +142,7 @@ function harness(options: {
   const ctx = { remote: { ...face, models: {
     initializeDefaultModel: async () => ({ ok: true, value: undefined }),
     catalog: async () => ({ ok: true, value: { groups: [] } }),
-  } } } as never
+  } }, get: () => undefined } as never
   const operations = createModelsOperations(ctx)
   const controller = new ModelsSettingsStore(ctx, settingsSchema, new SettingsDescribeMirror(ctx))
   const openSection = vi.fn()

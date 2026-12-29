@@ -11,7 +11,7 @@
 import { homedir } from 'node:os'
 import { access } from 'node:fs/promises'
 import { resolve as resolvePath } from 'node:path'
-import type { AuthContext, Credential, CredentialInfo, CredentialStore, OAuthAuth } from '@earendil-works/pi-ai'
+import type { AuthContext, Credential, CredentialInfo, CredentialStore, OAuthAuth, OAuthCredential } from '@earendil-works/pi-ai'
 import type { Context } from '@deepseek-ai/cordis'
 import {
   credentialKey, credentialKeyId, credentialKeyScope, credentialRef, isCredentialKeySegment, isCredentialRefName,
@@ -38,14 +38,8 @@ export function recordKeyFor(providerId: string): CredentialKey {
 }
 
 /**
- * The JSON image of one grant payload: plain objects lose their
- * explicitly-undefined members and array entries JSON cannot hold become
- * null, exactly as `JSON.stringify` would render them. pi-ai credentials
- * idiomatically carry optional members as explicit `undefined` (a github.com
- * Copilot grant holds `enterpriseUrl: undefined`), which the credential
- * store's strict validator refuses as unrepresentable. Everything else —
- * non-finite numbers and foreign prototypes included — passes through
- * untouched, so a genuinely unstorable value still fails loud at the store.
+ * Apply JSON omission and array-null rules to optional grant fields. Preserve non-finite numbers and
+ * foreign prototypes for the store to reject.
  * @param value - the value to render.
  * @returns the value's JSON image.
  */
@@ -228,6 +222,51 @@ export async function refreshRejectedOAuth(
   } catch {
     // A refused exchange (invalid_grant) or an unreachable issuer leaves the
     // rejected grant in place, and the caller reports that signing in is required.
+    return 'failed'
+  }
+}
+
+/** Outcome of one background OAuth exchange. */
+export type BackgroundOAuthRefreshOutcome =
+  /** This caller exchanged the observed grant and stored its replacement. */
+  | 'refreshed'
+  /** The grant changed before the lock was taken, so no exchange ran. */
+  | 'skipped'
+  /** The issuer refused the exchange or could not be reached; the grant stays in place. */
+  | 'failed'
+
+/**
+ * Exchange one stored OAuth grant that a background scan found due.
+ *
+ * The observed grant must still be current inside the store's `modify()` so a
+ * concurrent login or another process's refresh wins and this caller skips
+ * the exchange instead of rotating one refresh token twice. Failures leave
+ * the stored grant for the request path to report or refresh.
+ * @param store - credential store the adapter reads and writes.
+ * @param providerId - route whose grant the scan found due.
+ * @param oauth - provider's OAuth method, which owns the exchange format.
+ * @param observed - grant the scan decided to refresh.
+ * @returns whether this caller exchanged the grant, skipped it, or failed.
+ */
+export async function refreshExpiringOAuth(
+  store: CredentialStore,
+  providerId: string,
+  oauth: OAuthAuth,
+  observed: OAuthCredential,
+): Promise<BackgroundOAuthRefreshOutcome> {
+  let exchanged = false
+  try {
+    await store.modify(providerId, async (current) => {
+      if (current?.type !== 'oauth'
+        || current.access !== observed.access
+        || current.expires !== observed.expires) return undefined
+      exchanged = true
+      return await oauth.refresh(current, AbortSignal.timeout(OAUTH_REFRESH_TIMEOUT_MS))
+    })
+    // oxlint-disable-next-line typescript/no-unnecessary-condition -- the store callback marks the exchange.
+    return exchanged ? 'refreshed' : 'skipped'
+  } catch {
+    // A refused exchange keeps the stored grant for the request path to report.
     return 'failed'
   }
 }

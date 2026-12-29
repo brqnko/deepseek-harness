@@ -91,6 +91,8 @@ interface ModelRowProps {
   reasoningLevels?: readonly string[] | undefined
   /** Whether the route's protocol accepts only {@link reasoningLevels}, each sent under its own name. */
   reasoningLevelsOnly?: boolean | undefined
+  /** Whether the model inherits its reasoning levels from the installed catalog while `reasoningEfforts` is absent. */
+  inheritsCatalog?: boolean | undefined
   expanded: boolean
   /** The fields the card's last save refused that still fail, each with its message key. */
   failures: ReadonlyMap<ModelFailureField, ModelsKey>
@@ -322,6 +324,7 @@ export function ModelRow(props: ModelRowProps): ReactNode {
                 ? (
                   <ModelReasoningEfforts
                     model={model} levels={props.reasoningLevels} levelsOnly={props.reasoningLevelsOnly === true}
+                    inheritsCatalog={props.inheritsCatalog === true}
                     position={position} disabled={disabled} t={t} onChange={props.onChange}
                   />
                 )

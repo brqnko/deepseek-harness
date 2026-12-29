@@ -34,6 +34,11 @@ describe('reasoning schema boundary', () => {
     expect(configWith({ reasoningEfforts: { high: 42 } })).toThrow()
   })
 
+  it('accepts a known model default effort and rejects an unknown one', () => {
+    expect(configWith({ defaultReasoningEffort: 'high' })).not.toThrow()
+    expect(configWith({ defaultReasoningEffort: 'ultra' })).toThrow()
+  })
+
   it('keeps false distinguishable from an absent declaration', () => {
     type Materialized = { providers: Record<string, { models?: { reasoningEfforts?: unknown }[] }> }
     const withFalse = configWith({ reasoningEfforts: false })() as Materialized
@@ -250,4 +255,21 @@ it.each([{ maxImageBytes: 1024 }, { requestImageMaxBytes: 1024, maxImageBytes: 1
 it('refuses a separate pi soft target at the configuration boundary', () => {
   expect(() => { assertServiceable(routeWith({ imageTargetBytes: 1024 })() as Options) })
     .toThrow(/imageTargetBytes is not configurable/)
+})
+
+describe('background OAuth refresh configuration', () => {
+  it('defaults background refresh on with a one-hour lead and five-minute interval', () => {
+    expect(Config({}).oauthRefresh).toEqual({ enabled: true, leadMs: 3_600_000, intervalMs: 300_000 })
+  })
+
+  it('keeps the timing defaults when only enablement is set', () => {
+    expect(Config({ oauthRefresh: { enabled: false } }).oauthRefresh)
+      .toEqual({ enabled: false, leadMs: 3_600_000, intervalMs: 300_000 })
+  })
+
+  it.each(['leadMs', 'intervalMs'] as const)('rejects an invalid %s', (field) => {
+    for (const value of [0, -1, 1.5, 2_147_483_648]) {
+      expect(() => Config({ oauthRefresh: { [field]: value } })).toThrow()
+    }
+  })
 })

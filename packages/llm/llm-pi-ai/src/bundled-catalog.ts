@@ -152,8 +152,10 @@ export interface BundledProvider {
  * endpoint accepts when it names none, which is safe but can overstate the
  * model's real limit.
  *
- * `clef:27b` serves the decision endpoint, which answers typed questions rather
- * than chat completions, so no entry describes it.
+ * `clef:27b` and `clef-2:35b-a3b` serve the decision endpoint, which answers
+ * typed questions rather than chat completions, so no entry describes them.
+ * The untagged `deepseek-v4.1-flash` alias names the same weights as the two
+ * pinned snapshots, so the snapshots are the selectable Flash entries.
  */
 /**
  * The hours Ollama Cloud bills at peak: 12:00-18:00 UTC on weekdays. Every other
@@ -193,8 +195,8 @@ const OLLAMA_CLOUD: BundledProvider = {
     { id: 'kimi-k3.1-pro', name: 'Kimi K3.1 Pro', contextWindow: 1_048_576, maxTokens: 1_048_576, input: ['text', 'image'], reasoning: true, supportsOff: true },
     { id: 'mimo-v2.6-flash', name: 'MiMo V2.6 Flash', contextWindow: 1_048_576, maxTokens: 131_072, input: ['text', 'image'], reasoning: true, supportsOff: true },
     { id: 'mimo-v2.6-pro', name: 'MiMo V2.6 Pro', contextWindow: 1_048_576, maxTokens: 131_072, input: ['text', 'image'], reasoning: true, supportsOff: true },
-    { id: 'minimax-m3', name: 'MiniMax M3', contextWindow: 512_000, maxTokens: 131_072, input: ['text', 'image'], reasoning: true, supportsOff: false },
-    { id: 'minimax-m3.1-flash', name: 'MiniMax M3.1 Flash', contextWindow: 1_000_000, maxTokens: 524_288, input: ['text', 'image'], reasoning: true, supportsOff: false },
+    { id: 'minimax-m3', name: 'MiniMax M3', contextWindow: 512_000, maxTokens: 131_072, input: ['text', 'image'], reasoning: true, supportsOff: true },
+    { id: 'minimax-m3.1-flash', name: 'MiniMax M3.1 Flash', contextWindow: 1_000_000, maxTokens: 524_288, input: ['text', 'image'], reasoning: true, supportsOff: true },
     { id: 'mistral-large-4', name: 'Mistral Large 4', contextWindow: 1_048_576, maxTokens: 262_144, input: ['text', 'image'], reasoning: true, supportsOff: false },
     { id: 'muse-spark-open', name: 'Muse Spark Open', contextWindow: 1_048_576, maxTokens: 131_072, input: ['text', 'image'], reasoning: true, supportsOff: true },
     { id: 'nemotron-3-super', name: 'Nemotron 3 Super', contextWindow: 262_144, maxTokens: 65_536, input: ['text'], reasoning: true, supportsOff: true },
@@ -202,8 +204,39 @@ const OLLAMA_CLOUD: BundledProvider = {
   ],
 }
 
+/**
+ * Akamai Inference.
+ *
+ * The service publishes an OpenAI-compatible Chat Completions API at this
+ * endpoint and documents each model's inputs and limits on its model pages.
+ * The Dec 21, 2026 retirement removed DeepSeek-V4-Flash-0731,
+ * DeepSeek V4 Pro 0813 and NVIDIA Nemotron 3 Ultra; entries here are the chat
+ * models the service lists after it. Qwen3-Embedding-8B is embedding-only and
+ * is not a chat model. `maxTokens` is the output limit the service's
+ * chat-completions endpoint reports for each model.
+ */
+const AKAMAI_INFERENCE: BundledProvider = {
+  id: 'akamai',
+  name: 'Akamai Inference',
+  baseURL: 'https://api.akamai-inference.com/v1',
+  api: 'openai-completions',
+  models: [
+    { id: 'deepseek-v4.1-flash', name: 'DeepSeek V4.1 Flash', contextWindow: 1_048_576, maxTokens: 384_000, input: ['text', 'image'], reasoning: true, supportsOff: true },
+    { id: 'deepseek-v4.1-flash-1017', name: 'DeepSeek V4.1 Flash 1017', contextWindow: 1_048_576, maxTokens: 262_144, input: ['text', 'image'], reasoning: true, supportsOff: true },
+    { id: 'gemma-4-26b-a4b-it', name: 'Gemma 4 26B A4B IT', contextWindow: 262_144, maxTokens: 32_768, input: ['text', 'image'], reasoning: true, supportsOff: true },
+    { id: 'glm-5.3', name: 'GLM-5.3', contextWindow: 1_048_576, maxTokens: 128_000, input: ['text'], reasoning: true, supportsOff: false },
+    { id: 'glm-5.3-flash', name: 'GLM-5.3-Flash', contextWindow: 1_048_576, maxTokens: 128_000, input: ['text', 'image'], reasoning: true, supportsOff: false },
+    { id: 'gpt-oss-120b', name: 'GPT OSS 120B', contextWindow: 131_072, maxTokens: 131_072, input: ['text'], reasoning: true, supportsOff: false },
+    { id: 'kimi-k3', name: 'Kimi K3', contextWindow: 1_048_576, maxTokens: 262_144, input: ['text', 'image'], reasoning: true, supportsOff: false },
+    { id: 'kimi-k3.1-pro', name: 'Kimi K3.1 Pro', contextWindow: 1_048_576, maxTokens: 1_048_576, input: ['text', 'image'], reasoning: true, supportsOff: false },
+    { id: 'nvidia-nemotron-3.5-super-vl', name: 'NVIDIA Nemotron 3.5 Super VL', contextWindow: 1_048_576, maxTokens: 1_048_576, input: ['text', 'image'], reasoning: true, supportsOff: true },
+    { id: 'qwen3-5-9b', name: 'Qwen3.5 9B', contextWindow: 262_144, maxTokens: 81_920, input: ['text', 'image'], reasoning: true, supportsOff: true },
+    { id: 'qwen3-8-27b', name: 'Qwen3.8-27B', contextWindow: 262_144, maxTokens: 131_072, input: ['text', 'image'], reasoning: true, supportsOff: true },
+  ],
+}
+
 /** Every bundled route. Configuration surfaces sort the merged catalog, so this order only fixes which routes exist. */
-export const BUNDLED_PROVIDERS: readonly BundledProvider[] = [OLLAMA_CLOUD]
+export const BUNDLED_PROVIDERS: readonly BundledProvider[] = [OLLAMA_CLOUD, AKAMAI_INFERENCE]
 
 /** Bundled routes by id. */
 const BY_ID: ReadonlyMap<string, BundledProvider> = new Map(BUNDLED_PROVIDERS.map(entry => [entry.id, entry]))

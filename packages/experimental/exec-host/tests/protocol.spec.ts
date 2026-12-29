@@ -16,7 +16,7 @@ function parts(message: unknown, id: number, reply: boolean, room = minPartBytes
   const payload = serialize(message)
   const result: Buffer[] = []
   for (let offset = 0; offset < payload.length; offset += room) {
-    result.push(frame({ type: 'part', id, reply, size: payload.length, data: payload.subarray(offset, offset + room) }))
+    result.push(frame({ type: 'part', id, reply, size: payload.length, data: new Uint8Array(payload.subarray(offset, offset + room)) }))
   }
   return result
 }
@@ -473,10 +473,11 @@ describe('RpcPeer', () => {
 
   it('accepts a frame of exactly maxFrameBytes and closes on an empty or larger one', async () => {
     const accepted = raw()
-    const body = serialize({ type: 'request', id: 1, method: 'echo', params: '' })
-    const padded = serialize({ type: 'request', id: 1, method: 'echo', params: 'x'.repeat(1024 - body.length - 1) })
-    expect(padded.length).toBe(1024)
-    accepted.input.write(frame({ type: 'request', id: 1, method: 'echo', params: 'x'.repeat(1024 - body.length - 1) }))
+    const request = { type: 'request', id: 1, method: 'echo', params: 'x'.repeat(limits.maxFrameBytes) }
+    const overhead = serialize(request).length - request.params.length
+    const padded = frame({ ...request, params: request.params.slice(overhead) })
+    expect(padded.readUInt32BE()).toBe(limits.maxFrameBytes)
+    accepted.input.write(padded)
     await vi.waitFor(() => { expect(accepted.frames()).toHaveLength(1) })
     for (const size of [0, 1025]) {
       const refused = raw()
@@ -643,14 +644,14 @@ describe('RpcPeer', () => {
 
   it('rejects parameters and results that structured clone cannot copy, without leaking a slot', async () => {
     const { client } = pair(async (_method, params) => params === 'function' ? { callback: () => 1 } : params)
+    const unsupported = /^Execution host cannot send a value that structured clone does not support: .+/
     for (let attempt = 0; attempt < 3; attempt++) {
-      await expect(client.request('x', { callback: () => 1 }))
-        .rejects.toThrow('Execution host cannot send a value that structured clone does not support: () => 1 could not be cloned.')
+      await expect(client.request('x', { callback: () => 1 })).rejects.toThrow(unsupported)
     }
-    await expect(client.request('x', Symbol('s'))).rejects.toThrow('Symbol(s) could not be cloned.')
+    await expect(client.request('x', Symbol('s'))).rejects.toThrow(unsupported)
     const result = client.request('x', 'function')
     await expect(result).rejects.toBeInstanceOf(RemoteRequestError)
-    await expect(result).rejects.toThrow('() => 1 could not be cloned.')
+    await expect(result).rejects.toThrow(unsupported)
     await expect(Promise.all([client.request('x', 1n), client.request('x', 2n)])).resolves.toEqual([1n, 2n])
     expect(client.failed).toBe(false)
   })

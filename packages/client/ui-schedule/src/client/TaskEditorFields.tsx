@@ -3,7 +3,7 @@ import type { ChangeEvent, KeyboardEvent, ReactNode } from 'react'
 import { useCallback, useId, useRef, useState } from 'react'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ModelCatalog, ModelReasoning } from '@deepseek-ai/dsh-api-settings-controller/types'
-import type { WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
+import type { WorkspaceId, WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type {
   ScheduleCatalogEntry, ScheduleModelSelection, SchedulePatch, ScheduleTargetRequest,
@@ -19,7 +19,7 @@ import type { FrequencyPreset, TimingDraft } from './editor-timing.ts'
 import { findModelRoute, modelRouteId, modelRoutes } from './model-catalog.ts'
 import type { ModelCatalogSnapshot } from './model-catalog.ts'
 import { RuleSelectRow, RuleZoneRow } from './RuleSelectRow.tsx'
-import { formatScheduleFrequency, zoneLabel } from './schedule-format.ts'
+import { clockLabel, formatScheduleFrequency, zoneLabel } from './schedule-format.ts'
 import type { FrequencyZone } from './schedule-format.ts'
 import type { TaskMenuEntry } from './TaskMenu.tsx'
 import { RuleStepper, RuleWeekdayRow } from './TaskRuleControls.tsx'
@@ -39,29 +39,53 @@ export interface TaskEditorDraft extends TimingDraft {
   readonly prompt: string
   readonly target: 'session' | 'new_once' | 'new'
   readonly sessionId: string
-  readonly cwd: string
+  /** Id of the Workspace a created Session belongs to; empty for a destination that names none. */
+  readonly workspaceId: string
   /** Creation model route of a new destination; null follows the Host default. */
   readonly model: ScheduleModelSelection | null
 }
 
-/** Registered Workspaces offered as the directory of a created Session. */
+/** Registered Workspaces offered as the Workspace of a created Session. */
 interface ProjectChoices {
-  readonly items: readonly { readonly value: string; readonly label: string }[]
-  /** Directory a new destination starts with: the default Workspace, else the first listed one, else empty. */
-  readonly defaultCwd: string
+  /** One choice per Workspace: its id, its label, and the main directory shown under the label. */
+  readonly items: readonly { readonly value: string; readonly label: string; readonly path: string }[]
+  /** Workspace a new destination starts with: the default Workspace, else the first listed one, else empty. */
+  readonly defaultWorkspaceId: string
+  /** Whether the Workspace list has arrived; until then an id that matches no choice is not known to be deleted. */
+  readonly ready: boolean
 }
 
-/** Label Workspaces as the Workspace list does and select the directory a new destination starts with. */
-export function projectChoices(workspaces: WorkspaceSnapshot['items'], defaultName: string): ProjectChoices {
+/** Label Workspaces as the Workspace list does and select the Workspace a new destination starts with. */
+export function projectChoices(
+  { items: workspaces, phase }: Pick<WorkspaceSnapshot, 'items' | 'phase'>, defaultName: string,
+): ProjectChoices {
   return {
-    items: workspaces.map(workspace => ({ value: workspace.path, label: workspaceDisplayTitle(workspace.title, defaultName) })),
-    defaultCwd: (workspaces.find(workspace => workspace.title === DEFAULT_WORKSPACE_DIRECTORY) ?? workspaces[0])?.path ?? '',
+    ready: phase === 'ready',
+    items: workspaces.map(workspace => ({
+      value: workspace.workspaceId, label: workspaceDisplayTitle(workspace.title, defaultName), path: workspace.path,
+    })),
+    defaultWorkspaceId: (workspaces.find(workspace => workspace.title === DEFAULT_WORKSPACE_DIRECTORY) ?? workspaces[0])?.workspaceId ?? '',
   }
+}
+
+/**
+ * Name the Workspace a destination holds.
+ * @param projects - Registered Workspaces and whether their list has arrived.
+ * @param workspaceId - Stored Workspace id; empty for a destination that names none.
+ * @param t - Translator of the task manager.
+ * @returns the Workspace's label, Ungrouped for no Workspace, Deleted workspace for an id that the arrived list
+ * lacks, or empty text while the list has not arrived.
+ */
+function projectLabel(projects: ProjectChoices, workspaceId: string, t: PropsLocale<'schedule.manager'>['t']): string {
+  const label = projects.items.find(choice => choice.value === workspaceId)?.label
+  if (label !== undefined) return label
+  if (workspaceId === '') return t('host.ungrouped')
+  return projects.ready ? t('host.projectMissing') : ''
 }
 
 /** Initialize a new task without creating or activating a Session. */
 export function newTaskDraft(): TaskEditorDraft {
-  return { ...defaultTiming(), title: '', prompt: '', target: 'new_once', sessionId: '', cwd: '', model: null }
+  return { ...defaultTiming(), title: '', prompt: '', target: 'new_once', sessionId: '', workspaceId: '', model: null }
 }
 
 /** Seed an edit without normalizing unsupported stored rules. */
@@ -69,7 +93,7 @@ export function taskDraft(task: ScheduleCatalogEntry): TaskEditorDraft {
   return {
     ...timingFromRecord(task), title: task.title, prompt: task.prompt,
     target: task.target.kind, sessionId: task.target.kind === 'session' ? task.target.sessionId : '',
-    cwd: task.target.kind === 'session' ? '' : task.target.create.cwd ?? '',
+    workspaceId: task.target.kind === 'session' ? '' : task.target.create.workspaceId ?? '',
     model: task.target.kind === 'session' ? null : task.target.create.model ?? null,
   }
 }
@@ -103,7 +127,7 @@ export function taskDraftIssue(draft: TaskEditorDraft, changes?: SchedulePatch):
 export function taskDraftPatch(draft: TaskEditorDraft, original: ScheduleCatalogEntry, intervalFromNow = false): SchedulePatch {
   const seeded = taskDraft(original)
   const timingChanged = JSON.stringify(timingFromDraft(draft)) !== JSON.stringify(timingFromDraft(seeded))
-  const targetChanged = draft.target !== seeded.target || draft.sessionId !== seeded.sessionId || draft.cwd !== seeded.cwd
+  const targetChanged = draft.target !== seeded.target || draft.sessionId !== seeded.sessionId || draft.workspaceId !== seeded.workspaceId
     || JSON.stringify(draft.model) !== JSON.stringify(seeded.model)
   return {
     ...(draft.title.trim() === seeded.title.trim() ? {} : { title: draft.title.trim() }),
@@ -115,26 +139,31 @@ export function taskDraftPatch(draft: TaskEditorDraft, original: ScheduleCatalog
 
 /** Reapply changed field groups only after the user chooses to review a newer revision. */
 export function reapplyTaskDraft(draft: TaskEditorDraft, latest: ScheduleCatalogEntry, changes: SchedulePatch): TaskEditorDraft {
-  const { title, prompt, target, sessionId, cwd, model, ...timing } = draft
+  const { title, prompt, target, sessionId, workspaceId, model, ...timing } = draft
   const { title: latestTitle, prompt: latestPrompt, target: latestTarget,
-    sessionId: latestSessionId, cwd: latestCwd, model: latestModel, ...latestTiming } = taskDraft(latest)
+    sessionId: latestSessionId, workspaceId: latestWorkspaceId, model: latestModel, ...latestTiming } = taskDraft(latest)
   return {
     ...(changes.timing === undefined ? latestTiming : timing),
     title: changes.title === undefined ? latestTitle : title,
     prompt: changes.prompt === undefined ? latestPrompt : prompt,
     ...(changes.target === undefined
-      ? { target: latestTarget, sessionId: latestSessionId, cwd: latestCwd, model: latestModel }
-      : { target, sessionId, cwd, model }),
+      ? { target: latestTarget, sessionId: latestSessionId, workspaceId: latestWorkspaceId, model: latestModel }
+      : { target, sessionId, workspaceId, model }),
   }
 }
 
-/** Resolve the explicit destination, preserving an existing preset when the project is unchanged. */
+/**
+ * Resolve the explicit destination. While the Workspace is unchanged, the stored preset stays, and so does the
+ * directory of a stored destination that names no Workspace.
+ */
 export function draftTarget(draft: TaskEditorDraft, original?: ScheduleCatalogEntry): ScheduleTargetRequest {
   if (draft.target === 'session') return { kind: 'session', sessionId: draft.sessionId as SessionId }
   const previous = original?.target.kind === 'session' ? undefined : original?.target.create
+  const unchanged = (previous?.workspaceId ?? '') === draft.workspaceId
   const create = {
-    ...(draft.cwd === '' ? {} : { cwd: draft.cwd }),
-    ...((previous?.cwd ?? '') === draft.cwd && previous?.agentPreset !== undefined ? { agentPreset: previous.agentPreset } : {}),
+    ...(draft.workspaceId === '' ? {} : { workspaceId: draft.workspaceId as WorkspaceId }),
+    ...(draft.workspaceId === '' && previous?.cwd !== undefined ? { cwd: previous.cwd } : {}),
+    ...(unchanged && previous?.agentPreset !== undefined ? { agentPreset: previous.agentPreset } : {}),
     // A null model removes the stored override instead of writing the Host default as an explicit route.
     ...(draft.model === null ? {} : { model: draft.model }),
   }
@@ -273,7 +302,7 @@ export function TaskEditorFields({ draft, onChange, projects, disabled, held, or
   // The directory line tells which folder a Workspace title such as Default workspace stands for.
   const workspaceItems = projects.items.map(choice => ({
     id: choice.value, label: <span className={css.workspaceMenuItem}><span>{choice.label}</span>
-      <PathLabel path={choice.value} className={css.workspaceMenuPath} /></span>,
+      <PathLabel path={choice.path} className={css.workspaceMenuPath} /></span>,
   }))
   const changeTitle = useCallback((event: ChangeEvent<HTMLInputElement>): void => {
     change({ title: event.target.value })
@@ -281,9 +310,9 @@ export function TaskEditorFields({ draft, onChange, projects, disabled, held, or
   const changeTarget = useCallback((value: string): void => {
     change({ target: value as TaskEditorDraft['target'],
       sessionId: value === 'session' ? currentSessionId : draft.sessionId,
-      cwd: value === 'session' ? '' : draft.target === 'session' ? projects.defaultCwd : draft.cwd })
-  }, [change, currentSessionId, draft, projects.defaultCwd])
-  const changeCwd = useCallback((cwd: string): void => { change({ cwd }) }, [change])
+      workspaceId: value === 'session' ? '' : draft.target === 'session' ? projects.defaultWorkspaceId : draft.workspaceId })
+  }, [change, currentSessionId, draft, projects.defaultWorkspaceId])
+  const changeWorkspace = useCallback((workspaceId: string): void => { change({ workspaceId }) }, [change])
   const changeFrequency = useCallback((value: string): void => {
     const frequency = value === 'weekdays' ? 'weekly' : value as FrequencyPreset
     change({ frequency, ...(value === 'weekdays' ? { weekdays: [1, 2, 3, 4, 5] } : {}),
@@ -352,34 +381,33 @@ export function TaskEditorFields({ draft, onChange, projects, disabled, held, or
       onChange={changeTitle} /></label>
     <label className={css.editorField}>{t('detail.instruction')}<textarea className={css.instruction} aria-required placeholder={t('detail.instructionPlaceholder')}
       value={draft.prompt} onChange={(event) => { change({ prompt: event.target.value }) }} /></label>
-    <div className={css.destinationGroup}>
-      <div className={css.ruleRows}>
-        <RuleSelectRow label={t('host.target')} value={draft.target} current={targetLabel(draft.target)} disabled={disabled}
-          listClassName={css.targetMenu} items={[
-            ...(currentSessionId === '' ? [] : [{ id: 'session', label: targetLabel('session') }]),
-            ...(['new_once', 'new'] as const).map(value => ({
-              id: value, label: <span className={css.targetMenuItem}><span>{targetLabel(value)}</span>
-                <span className={css.targetMenuDescription}>{t(value === 'new_once' ? 'host.targetNewOnceHelp' : 'host.targetNewHelp')}</span></span>,
-            })),
-          ]}
-          onChange={changeTarget} />
-        {draft.target !== 'session' && <>
-          <RuleSelectRow label={t('host.project')} value={draft.cwd} disabled={disabled}
-            current={projects.items.find(choice => choice.value === draft.cwd)?.label ?? (draft.cwd || t('host.ungrouped'))}
-            listClassName={css.workspaceMenu} items={workspaceItems.length === 0 ? [{ id: '', label: t('host.ungrouped'), disabled: true }]
-              : workspaceItems} onChange={changeCwd} />
-          <RuleSelectRow label={t('host.model')} value={draft.model === null ? HOST_DEFAULT_MODEL : modelRouteId(draft.model)}
-            current={currentModelLabel} currentLead={currentModelProvider} disabled={modelDisabled} items={modelItems}
-            listClassName={css.modelMenu} onChange={chooseModel} />
-          {effortRow !== undefined && <TaskEffortRow {...effortRow} disabled={disabled}
-            onChange={applyEffort} t={t} />}
-        </>}
-      </div>
-      {draft.target !== 'session' && modelCatalog.status === 'error' && <div className={clsx(css.notice, css.modelNotice)}>
-        <p role="alert">{t('host.modelsError')}</p>
-        <Button size="sm" onClick={retryModelCatalog}>{t('list.retry')}</Button>
-      </div>}
+    <section className={css.editorField} aria-label={t('host.location')}><h3>{t('host.location')}</h3><div className={css.ruleRows}>
+      <RuleSelectRow label={t('host.target')} value={draft.target} current={targetLabel(draft.target)} disabled={disabled}
+        listClassName={css.targetMenu} items={[
+          ...(currentSessionId === '' ? [] : [{ id: 'session', label: targetLabel('session') }]),
+          ...(['new_once', 'new'] as const).map(value => ({
+            id: value, label: <span className={css.targetMenuItem}><span>{targetLabel(value)}</span>
+              <span className={css.targetMenuDescription}>{t(value === 'new_once' ? 'host.targetNewOnceHelp' : 'host.targetNewHelp')}</span></span>,
+          })),
+        ]}
+        onChange={changeTarget} />
+      {draft.target !== 'session' && <>
+        <RuleSelectRow label={t('host.project')} value={draft.workspaceId} disabled={disabled}
+          current={projectLabel(projects, draft.workspaceId, t)}
+          listClassName={css.workspaceMenu} items={workspaceItems.length === 0 ? [{ id: '', label: t('host.ungrouped'), disabled: true }]
+            : workspaceItems} onChange={changeWorkspace} />
+        <RuleSelectRow label={t('host.model')} value={draft.model === null ? HOST_DEFAULT_MODEL : modelRouteId(draft.model)}
+          current={currentModelLabel} currentLead={currentModelProvider} disabled={modelDisabled} items={modelItems}
+          listClassName={css.modelMenu} onChange={chooseModel} />
+        {effortRow !== undefined && <TaskEffortRow {...effortRow} disabled={disabled}
+          onChange={applyEffort} t={t} />}
+      </>}
     </div>
+    {draft.target !== 'session' && modelCatalog.status === 'error' && <div className={clsx(css.notice, css.modelNotice)}>
+      <p role="alert">{t('host.modelsError')}</p>
+      <Button size="sm" onClick={retryModelCatalog}>{t('list.retry')}</Button>
+    </div>}
+    </section>
     <section className={css.editorField} aria-label={t('rule.title')}><h3>{t('rule.title')}</h3><div className={css.ruleRows}>
       <RuleSelectRow label={t('rule.repeat')} value={frequencyValue} disabled={disabled} items={frequencyItems}
         current={(frequencyItems.find(item => item.id === frequencyValue) as { label: string }).label} onChange={changeFrequency} />
@@ -413,7 +441,7 @@ export function TaskEditorFields({ draft, onChange, projects, disabled, held, or
         <button ref={clockAnchor} style={{ anchorName: clockAnchorName }} id={rowId('time')} type="button" disabled={disabled}
           className={clsx(css.ruleInput, css.ruleControl, css.pickerTrigger)} aria-label={t('timing.time')}
           aria-haspopup="dialog" aria-expanded={clockOpen} onClick={() => { setClockOpen(true) }}>
-          <span>{clock}</span><IconClockOutlineRegular className={css.pickerIcon} />
+          <span>{clockLabel(clock)}</span><IconClockOutlineRegular className={css.pickerIcon} />
         </button>
         <ClockPicker open={clockOpen && !disabled} anchorRef={clockAnchor} anchorName={clockAnchorName} value={clock} seconds={draft.frequency !== 'daily'}
           onPick={pickTime} onClose={closeClockPicker} t={t} />

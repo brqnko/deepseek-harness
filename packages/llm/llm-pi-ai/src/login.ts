@@ -36,6 +36,7 @@ import { catalogProvider, catalogProviderIds } from './catalog.ts'
 import { readAgentHostId } from './installation-id.ts'
 import { recordKeyFor } from './auth.ts'
 import type { PiAiAuthInjection } from './adapter.ts'
+import { derivedCatalogProvider } from './derived-catalog.ts'
 import { createModels } from './models.ts'
 
 /** The one catalog provider whose OAuth sign-in a deployment must opt into. */
@@ -196,6 +197,9 @@ function restate(prompt: AuthPrompt): AuthorizationPrompt {
  */
 export function registerPiAiFlows(ctx: Context, auth: PiAiAuthInjection, options: PiAiFlowOptions = {}): void {
   for (const providerId of catalogProviderIds()) {
+    // A derived route shares its base provider's interactive login, which
+    // would store a credential under the base provider's identity.
+    if (derivedCatalogProvider(providerId) !== undefined) continue
     const provider = catalogProvider(providerId)
     const [first, ...rest] = loginMethods(provider, options)
     // A bundled route (or, defensively, an installed provider that ships no

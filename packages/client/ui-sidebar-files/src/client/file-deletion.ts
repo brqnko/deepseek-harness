@@ -71,7 +71,7 @@ export function createFileDeletion(
       const { kind, sessionId, path } = target
       const result = kind === 'directory'
         ? await remote.inspectDirectoryForDeletion(sessionId, path, signal)
-        : await remote.stat(sessionId, path, signal)
+        : await remote.stat(sessionId, { path }, signal)
       if (signal.aborted) return
       if (result.ok) deletion.set({ kind: 'ready', target, version: result.value.version })
       else deletion.set({ kind: 'failed', target, failure: failureKey(result.error.code, kind, 'delete.unavailable') })

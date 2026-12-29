@@ -41,7 +41,7 @@ export function registerFileMutations(ctx: Context, t: TranslateNS<'sidebarFiles
       id: 'sidebar-files.create', target: 'directory', order: 100,
       resolve: (target) => {
         const { workspaceRoot } = target
-        if (workspaceRoot === undefined) return []
+        if (workspaceRoot === undefined || target.hostId !== undefined) return []
         return [{ id: 'create', label: t('create.action'), icon: { key: 'sidebar-files.create' },
           run: () => { if (deletion.deletion.getSnapshot() === null) creation.request({ ...target, workspaceRoot }) } }]
       },
@@ -50,7 +50,7 @@ export function registerFileMutations(ctx: Context, t: TranslateNS<'sidebarFiles
       id: 'sidebar-files.delete', target: 'file', order: 900,
       resolve: (target) => {
         const { workspaceRoot } = target
-        if (workspaceRoot === undefined) return []
+        if (workspaceRoot === undefined || target.hostId !== undefined) return []
         return [{ id: 'delete', label: t('delete.action'), icon: { key: 'sidebar-files.delete' }, danger: true,
           separatorBefore: true,
           run: () => { if (creation.creation.getSnapshot() === null) deletion.request({ ...target, kind: 'file', workspaceRoot }) } }]
@@ -58,8 +58,8 @@ export function registerFileMutations(ctx: Context, t: TranslateNS<'sidebarFiles
     })
     yield ctx.contextMenus.register({
       id: 'sidebar-files.delete-directory', target: 'directory', order: 900,
-      resolve: ({ sessionId, path, directoryDeletionRoot }) => {
-        if (directoryDeletionRoot === undefined) return []
+      resolve: ({ sessionId, path, hostId, directoryDeletionRoot }) => {
+        if (directoryDeletionRoot === undefined || hostId !== undefined) return []
         return [{ id: 'delete', label: t('deleteFolder.action'), icon: { key: 'sidebar-files.delete' }, danger: true,
           separatorBefore: true,
           run: () => {

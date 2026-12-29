@@ -80,8 +80,19 @@ function create(directory: string, name: string, sessionId = harness.scope.sessi
 }
 
 function stat(path: string) {
-  return harness.ctx.workspaceFiles.stat(harness.scope, path, signal())
+  return harness.ctx.workspaceFiles.stat(harness.scope, { path }, signal())
 }
+
+it('rejects local mutations when the Session authorizes only a remote host with the same path', async () => {
+  const { ctx, workspace } = harness
+  ctx.provide('workingDirectory', { host: () => ({ id: 'remote', cwd: workspace }) } as never)
+  const denied = { ok: false, error: { code: 'workspace-file/host-not-authorized' } }
+  expect(await create('.', 'note.txt')).toMatchObject(denied)
+  expect(await remove('note.txt', 'v')).toMatchObject(denied)
+  expect(await inspectDirectory('folder')).toMatchObject(denied)
+  expect(await removeDirectory('folder', 'v')).toMatchObject(denied)
+  await expect(lstat(join(workspace, 'note.txt'))).rejects.toMatchObject({ code: 'ENOENT' })
+})
 
 it('creates an empty file in the workspace root or an existing directory', async () => {
   const folder = join(harness.workspace, 'nested')
@@ -122,7 +133,7 @@ it('leaves a competing creation in place when the name changes from absent to pr
 it.each(['', '.', '..', 'folder/note', 'folder\\note', 'invalid\0name', 'note.', 'note ', 'aux.txt', 'note:stream'])(
   'refuses the invalid leaf name %j', async (name) => {
     expect(await create('.', name)).toMatchObject({ ok: false, error: { code: 'gateway/bad-request' } })
-    const dir = await harness.ctx.workspaceFiles.list(harness.scope, '.', signal())
+    const dir = await harness.ctx.workspaceFiles.list(harness.scope, { path: harness.workspace }, signal())
     expect(dir.entries).toEqual([])
   },
 )
@@ -218,7 +229,7 @@ it('refuses writes in a stored Session and a live read-only Session even when th
   if (session === undefined) throw new Error('the fixture Session is missing')
   const cold = brandString<SessionId>('stored-delete-session')
   ctx.provide('sessionPersistence', {
-    stat: async (id: SessionId) => id === cold ? { header: { ...session.header, id: cold } } : undefined,
+    stat: async (id: SessionId) => id === cold ? { header: { ...session.header, id: cold }, eventCount: 0 } : undefined,
   } as never)
   expect(await rpc.call('/api', 'workspaceFiles/deleteFile', request(path, version, cold), signal())).toMatchObject({
     ok: false, error: { code: 'workspace-file/delete-denied', details: { reason: 'inactive-session' } },
@@ -277,7 +288,7 @@ it('denies mutations to a Peer granted inspection for the same Session', async (
   })
   const peer = ctx.connection.createPeer({ principal: { kind: 'workspace-files-test-reader' }, interactions: 'none' })
   const reader = rpcFor(peer)
-  expect(await reader.call('/api', 'workspaceFiles/stat', { args: { workspaceFileScopeId: scope.sessionId, path } }, signal()))
+  expect(await reader.call('/api', 'workspaceFiles/stat', { args: { workspaceFileScopeId: scope.sessionId, location: { path } } }, signal()))
     .toMatchObject({ ok: true, value: { version } })
   expect(await reader.call('/api', 'workspaceFiles/deleteFile', request(path, version), signal()))
     .toMatchObject({ ok: false, error: { code: 'remote-access/denied' } })
@@ -433,7 +444,7 @@ it.each(['workspace-write', 'danger-full-access'] as const)('limits the provider
   const root = ctx.fs.processPath(await ctx.fs.resolve(workspace))
 
   expect(await create('.', 'note.txt')).toMatchObject({ ok: true })
-  const { version } = await stat('note.txt')
+  const { version } = await stat(join(workspace, 'note.txt'))
   expect(await remove('note.txt', version)).toMatchObject({ ok: true })
   await mkdir(join(workspace, 'folder'))
   const directoryVersion = await inspectedDirectoryVersion('folder')

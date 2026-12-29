@@ -1,17 +1,7 @@
 /**
- * Configuration schema and provider-profile validation for the pi-ai adapter.
- * Profiles are a dict keyed by provider route, so the composition base and a
- * user-settings layer merge per provider and the route set is structural.
- * A provider row configures one more route with the same profile fields,
- * written flat beside its route key.
- *
- * A route key is not required to name an installed pi-ai provider. When it does,
- * that provider's endpoint, protocol, display name, and model catalog are the
- * profile's defaults and the profile overrides them field by field; when it does
- * not, the profile is the whole provider declaration. Stored reads retain
- * catalog diagnostics beside serviceable models; writes validate every changed
- * provider before persistence. Self-contained profile constraints apply to both.
- *
+ * Validates dictionary and standalone provider profiles. Installed routes inherit catalog defaults. Keep
+ * usable models alongside diagnostics on read, but validate every changed profile before saving.
+ * @see [Configure provider routes](../README.md#configure-provider-routes)
  * @module dsh-llm-pi-ai/config
  */
 import type { Volatile } from '@deepseek-ai/cordis'
@@ -29,6 +19,7 @@ import {
   CACHE_CONTROL_FORMATS,
   catalogProvider,
   CHAT_TEMPLATE_VARS,
+  GOOGLE_THINKING_CONFIGS,
   MAX_TOKENS_FIELDS,
   MODALITIES,
   PiAiCatalogError,
@@ -49,6 +40,7 @@ import type {
 } from './catalog.ts'
 import { buildProvider, supportedProtocols } from './provider.ts'
 import { bundledProvider } from './bundled-catalog.ts'
+import { derivedCatalogProvider } from './derived-catalog.ts'
 import type { PiAiPeakProvider, PiAiPeakWindow } from './peak.ts'
 
 /** Default maximum idle interval while an adapter stream read is outstanding. */
@@ -79,10 +71,19 @@ export const DEFAULT_MAX_REQUEST_IMAGES = 50
 export const DEFAULT_IMAGE_OFFLOAD_COUNT_QUANTUM = 10
 /** Number of equal image allocations used to derive the default hard per-image byte limit. */
 export const DEFAULT_REQUEST_IMAGE_BUDGET_COUNT = 20
-/** Default total-pixel budget preserves the complete 2048px normalized attachment. */
+/** Matches the attachment normalizer's default total-pixel budget of 2048 × 2048 pixels. */
 export const DEFAULT_REQUEST_IMAGE_PIXEL_BUDGET = 2048 * 2048
+/** Maximum image width in pixels when neither the route nor the catalog specifies it. */
+export const DEFAULT_REQUEST_IMAGE_MAX_WIDTH = 2000
+/** Maximum image height in pixels when neither the route nor the catalog specifies it. */
+export const DEFAULT_REQUEST_IMAGE_MAX_HEIGHT = 2000
 /** Fallback hard per-image byte cap when the catalog declares none, before sharing the aggregate budget. */
 export const DEFAULT_REQUEST_IMAGE_MAX_BYTES = 1024 * 1024
+
+/** Default latest lead before a stored OAuth grant's recorded expiry at which background refresh runs. */
+export const DEFAULT_OAUTH_REFRESH_LEAD_MS = 3_600_000
+/** Default interval between background OAuth refresh scans and between retries after a failed exchange. */
+export const DEFAULT_OAUTH_REFRESH_INTERVAL_MS = 300_000
 
 /** Context capacity assumed for a model neither configuration nor the catalog sizes. */
 export const DEFAULT_CONTEXT_WINDOW = 1_000_000
@@ -219,7 +220,7 @@ export interface PiAiProviderProfile {
   requestImageBudgetCount?: number
   /** Total-pixel budget for each deterministic inline request version. */
   requestImagePixelBudget?: number
-  /** Maximum width and height for each request image; omission uses the selected pi-ai model's resize limits. */
+  /** Sets both request image limits in pixels. Omission uses the catalog width and height, defaulting each missing limit to 2000. */
   requestImageMaxDimension?: number
   /**
    * Hard per-image encoded-byte cap overriding the selected model's base64 budget.
@@ -273,6 +274,8 @@ export interface ResolvedPiAiProviderProfile
    * own, so a catalog capability must not appear here.
    */
   configuredMaxTokens: ReadonlyMap<string, number>
+  /** Configured model-level default reasoning efforts by model id. */
+  defaultReasoningEffort: ReadonlyMap<string, ModelThinkingLevel>
   /** Validated peak windows by model id; empty when no entry declares one. */
   peak: ReadonlyMap<string, readonly PiAiPeakWindow[]>
 }
@@ -297,6 +300,30 @@ export interface Config {
    * OpenAI's sign-in-with-ChatGPT process before it offers this flow.
    */
   chatGptSignIn: boolean
+  /**
+   * Background refresh policy for stored OAuth grants. While the adapter runs
+   * it scans active route profiles that authenticate through stored sign-in
+   * and refreshes each grant before its recorded expiry under the credential
+   * store's cross-process lock, so a long-running installation keeps its
+   * refresh token current without waiting for a request. Disabling it leaves
+   * every refresh to the request path.
+   */
+  oauthRefresh: OAuthRefreshConfig
+}
+
+/** Background refresh policy for stored OAuth grants. */
+export interface OAuthRefreshConfig {
+  /** Whether the adapter refreshes stored OAuth grants in the background while it runs (default true). */
+  enabled: boolean
+  /**
+   * Latest time before a grant's recorded expiry at which a background scan
+   * refreshes it (default one hour). A grant with less than four times this
+   * lead remaining refreshes after three quarters of that remaining lifetime
+   * instead, so a short-lived token is not refreshed immediately at issuance.
+   */
+  leadMs: number
+  /** Interval between background scans and between retries of a failed exchange before the grant's expiry (default five minutes). */
+  intervalMs: number
 }
 
 /** Plain options accepted by the provider resolver. */
@@ -357,6 +384,8 @@ const compatProfile: z<PiAiCompatProfile> = z.object({
   vllmPriority: z.number().step(1),
   supportsMaxOutputTokens: z.boolean(),
   supportsStrictMode: z.boolean(),
+  thinkingConfig: z.union(GOOGLE_THINKING_CONFIGS),
+  requiresToolCallId: z.boolean(),
   cacheControlFormat: z.union(CACHE_CONTROL_FORMATS),
   promptCacheKeyMode: z.union(PROMPT_CACHE_KEY_MODES),
   supportsLongCacheRetention: z.boolean(),
@@ -372,14 +401,8 @@ const compatProfile: z<PiAiCompatProfile> = z.object({
 })
 
 /**
- * Keys are the offered levels, values their wire spellings. A valueless key
- * (`off:`) survives validation because schemastery passes nullable data
- * through before any member schema runs — `z.const(null)` only controls the
- * error for non-null wrong values and what a configuration UI renders.
- * Only resolution decides which levels may leave the value empty, so the
- * diagnostic can name the route and model. The assertion narrows
- * schemastery's `Dict`, which types every literal key as required; dict
- * validation checks only present keys, so the runtime value is a partial record.
+ * The schema validates only present dictionary keys and accepts null before member checks. Resolve
+ * empty values per route and model so diagnostics can identify the offending level.
  */
 const reasoningEfforts = z.dict(
   z.union([z.string(), z.const(null)]),
@@ -408,6 +431,7 @@ const modelFields = {
   // `{}`, and absent must stay distinguishable — it means "inherit the
   // installed catalog's capability", while `false` disables reasoning.
   reasoningEfforts: z.union([z.const(false), reasoningEfforts]),
+  defaultReasoningEffort: z.union(THINKING_LEVELS),
   compat: compatProfile,
   peak: peakCandidates,
 }
@@ -454,6 +478,11 @@ const profile = z.object({
 export const Config = z.object({
   providers: z.dict(profile).default({}).volatile(),
   chatGptSignIn: z.boolean().default(false),
+  oauthRefresh: z.object({
+    enabled: z.boolean().default(true),
+    leadMs: z.number().step(1).min(1).max(MAX_TIMER_DELAY_MS).default(DEFAULT_OAUTH_REFRESH_LEAD_MS),
+    intervalMs: z.number().step(1).min(1).max(MAX_TIMER_DELAY_MS).default(DEFAULT_OAUTH_REFRESH_INTERVAL_MS),
+  }).default({}),
 })
 
 /** Field schemas of one route's profile, which an entry of the `providers` dict and a provider row share. */
@@ -658,10 +687,11 @@ export function resolveProfiles(
     // The route key, not the installed provider's own name: the directory has
     // always shown route keys, and a catalog route must not silently rename
     // itself on every configuration surface just because it gained a profile.
-    // A bundled route is the exception, because this build ships the product
-    // name a selector should show and nothing else supplies it.
+    // A derived or bundled route is the exception, because this build ships
+    // the product name a selector should show and nothing else supplies it.
     const bundled = bundledProvider(provider)
-    const displayName = source.displayName ?? bundled?.name ?? provider
+    const derived = derivedCatalogProvider(provider)
+    const displayName = source.displayName ?? bundled?.name ?? derived?.name ?? provider
     // A bundled route defaults its endpoint and protocol from the bundle, so a
     // profile that only names a credential serves it. A profile naming either
     // field wins: repointing a bundled route at a proxy is exactly what that
@@ -727,6 +757,7 @@ export function resolveProfiles(
       ...rest.headers === undefined ? {} : { headers: { ...rest.headers } },
       ...rest.thinkingBudgets === undefined ? {} : { thinkingBudgets: { ...rest.thinkingBudgets } },
       configuredMaxTokens: catalog?.configuredMaxTokens ?? new Map(),
+      defaultReasoningEffort: catalog?.defaultReasoningEffort ?? new Map(),
       modelErrors: catalog?.modelErrors ?? new Map(),
       peak: catalog?.peak ?? new Map(),
       ...piProvider === undefined ? {} : { piProvider },
@@ -759,6 +790,7 @@ export function catalogAlternateProfile(provider: string, piProvider: Provider):
     piProvider,
     modelErrors: new Map(),
     configuredMaxTokens: new Map(),
+    defaultReasoningEffort: new Map(),
     peak: new Map(),
   }
 }

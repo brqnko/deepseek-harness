@@ -102,10 +102,12 @@ async function announceAgent(ctx: Context): Promise<Agent> {
     steer: () => {},
     inject: () => {},
     cancel() {},
+    wake() {},
     runMaintenance: job => job(new AbortController().signal),
     whenIdle: () => Promise.resolve(),
   }
-  await ctx.agents.register(agent)
+  ctx.agents.enter(agent)
+  await ctx.agents.announce(agent, 'startup')
   return agent
 }
 

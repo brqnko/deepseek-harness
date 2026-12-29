@@ -3,9 +3,11 @@ import { registerHooks } from 'node:module'
 import { readFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
+import * as provider from '@deepseek-ai/dsh-experimental-browser-use-playwright-mcp'
 
 export const name = 'browser-provider-fixture'
-export const inject = ['browserUse', 'agents', 'tools']
+// Awaiting ctx.plugin(provider) resolves while the provider still waits for a dependency.
+export const inject = provider.inject
 
 export async function apply(ctx) {
   let replaced = false
@@ -19,7 +21,6 @@ export async function apply(ctx) {
     })
     return () => hooks.deregister()
   }, 'browser-fixture.executable')
-  const provider = await import('@deepseek-ai/dsh-experimental-browser-use-playwright-mcp')
   await ctx.plugin(provider, { mode: 'launch' })
   // The provider's apply runs once its injected services settle, a turn after this plugin awaits.
   await new Promise(resolve => setImmediate(resolve))

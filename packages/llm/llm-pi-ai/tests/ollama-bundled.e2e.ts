@@ -23,8 +23,8 @@ afterEach(async () => {
 async function harness(): Promise<Context> {
   const ctx = new Context()
   contexts.push(ctx)
-  await ctx.plugin(LlmRuntime)
-  await ctx.plugin(LlmPiAi, { providers: { 'ollama-cloud': { apiKeyEnv: 'OLLAMA_API_KEY' } } })
+  await ctx.use(LlmRuntime)
+  await ctx.use(LlmPiAi, { providers: { 'ollama-cloud': { apiKeyEnv: 'OLLAMA_API_KEY' } } })
   return ctx
 }
 

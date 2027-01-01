@@ -3,7 +3,7 @@
   - navigation:
     - button "General"
     - button "Models"
-    - button "Agent presets"
+    - button "Session modes"
   - button "Open configuration file"
   - button "Close"
   - heading "General" [level=2]
@@ -30,7 +30,7 @@
     - button "On completion"
     - text: Replies After Collapse Choose which assistant replies stay visible when work details collapse
     - button "All replies"
-    - text: Show coding view Shows trajectory, code diffs, and all Agent presets
+    - text: Show coding view Shows trajectory and code diffs
     - switch "Show coding view" [checked]
     - text: Timestamp time zone Time zone the message timestamps use
     - button "Device time zone"

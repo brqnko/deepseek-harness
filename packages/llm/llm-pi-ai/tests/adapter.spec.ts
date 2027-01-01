@@ -88,8 +88,8 @@ class RequestImageStore extends AttachmentStore {
 async function harness(baseURL: string, overrides: Record<string, unknown> = {}): Promise<Context> {
   vi.stubEnv('PI_TEST_KEY', 'test-key')
   const ctx = new Context()
-  await ctx.plugin(LlmRuntime)
-  await ctx.plugin(LlmPiAi, {
+  await ctx.use(LlmRuntime)
+  await ctx.use(LlmPiAi, {
     providers: { deepseek: { apiKeyEnv: 'PI_TEST_KEY', baseURL, ...overrides } },
   })
   return ctx
@@ -139,7 +139,7 @@ describe('PiAiAdapter provider routing', () => {
       deepseek: { apiKeyEnv: 'PI_TEST_KEY', baseURL: first.url },
     }
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['deepseek'], new PiAiAdapter({
       profiles: () => resolveProfiles(providers),
       resolveApiKey: () => Promise.resolve('test-key'),
@@ -198,7 +198,7 @@ describe('PiAiAdapter provider routing', () => {
   it('routes OpenCode Go requests by Session id through its required session header', async () => {
     const server = await mockServer([{ events: textEvents }, { events: textEvents }])
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['opencode-go'], adapterOf({
       'opencode-go': { apiKeyEnv: 'PI_TEST_KEY', baseURL: `${server.url}/v1` },
     }))
@@ -272,9 +272,9 @@ describe('PiAiAdapter provider routing', () => {
     const server = await mockServer([{ events: textEvents }, { events: textEvents }])
     const ctx = new Context()
     onTestFinished(() => ctx.fiber.dispose())
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     const provider = 'qwen-token-plan'
-    await ctx.plugin(LlmPiAi, { providers: {
+    await ctx.use(LlmPiAi, { providers: {
       [provider]: { apiKeyEnv: 'PI_TEST_KEY', baseURL: server.url, reasoning: 'high', thinkingBudgets: { high: 2500 } },
     } })
 
@@ -295,7 +295,7 @@ describe('PiAiAdapter provider routing', () => {
   it('preserves omitted profile options when constructing the adapter directly', async () => {
     const server = await mockServer([{ events: textEvents }])
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['deepseek'], adapterOf({
       deepseek: { apiKeyEnv: 'PI_TEST_KEY', baseURL: server.url },
     }))
@@ -340,8 +340,8 @@ describe('PiAiAdapter provider routing', () => {
   it('uses the catalog API implementation, including OpenAI Responses', async () => {
     const server = await mockServer([{ status: 401, body: JSON.stringify({ error: { message: 'expected mock failure' } }) }])
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
-    await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmRuntime)
+    await ctx.use(LlmPiAi, {
       providers: { openai: { apiKeyEnv: 'PI_TEST_KEY', baseURL: `${server.url}/v1` } },
     })
     const result = await assemble(ctx, { provider: 'openai', model: 'gpt-4.1', messages: [] })
@@ -416,12 +416,12 @@ describe('PiAiAdapter provider routing', () => {
     }
 
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
-    await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmRuntime)
+    await ctx.use(LlmPiAi, {
       providers: { openai: { apiKeyEnv: 'PI_TEST_KEY', baseURL: `${server.url}/v1` } },
     })
-    await ctx.plugin(LateAttachmentStore)
-    await ctx.plugin(MappedFileSystem)
+    await ctx.use(LateAttachmentStore)
+    await ctx.use(MappedFileSystem)
 
     const pricing = ctx.llm.imageRequestPricing('openai', 'gpt-4.1')
     const access = { readonlyPath: MODEL_IMAGE_PATH }
@@ -457,11 +457,11 @@ describe('PiAiAdapter provider routing', () => {
   ])('$name a request carrying 51 retained images', async ({ profile, failure, requests }) => {
     const server = await mockServer([{ status: 401, body: JSON.stringify({ error: { message: 'expected mock failure' } }) }])
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
-    await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmRuntime)
+    await ctx.use(LlmPiAi, {
       providers: { openai: { apiKeyEnv: 'PI_TEST_KEY', baseURL: `${server.url}/v1`, ...profile } },
     })
-    await ctx.plugin(RequestImageStore)
+    await ctx.use(RequestImageStore)
 
     const result = await assemble(ctx, {
       provider: 'openai',
@@ -487,8 +487,8 @@ describe('PiAiAdapter provider routing', () => {
       { status: 500, body: JSON.stringify({ error: { message: 'second hidden SDK retry' } }) },
     ])
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
-    await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmRuntime)
+    await ctx.use(LlmPiAi, {
       providers: { openai: { apiKeyEnv: 'PI_TEST_KEY', baseURL: `${server.url}/v1` } },
     })
 
@@ -501,8 +501,8 @@ describe('PiAiAdapter provider routing', () => {
   it('uses OpenAI Responses against an Azure project v1 path with its API key header', async () => {
     const server = await mockServer([{ status: 401, body: JSON.stringify({ error: { message: 'expected mock failure' } }) }])
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
-    await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmRuntime)
+    await ctx.use(LlmPiAi, {
       providers: {
         openai: {
           apiKeyEnv: 'PI_TEST_KEY',
@@ -544,8 +544,8 @@ describe('PiAiAdapter provider routing', () => {
     })
     const server = await mockServer([{ status: 500, body }])
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
-    await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmRuntime)
+    await ctx.use(LlmPiAi, {
       providers: {
         gateway: { apiKeyEnv: 'PI_TEST_KEY', api: 'anthropic-messages', baseURL: server.url, models: [{ id: 'gateway-model' }] },
       },
@@ -563,8 +563,8 @@ describe('PiAiAdapter provider routing', () => {
     const error = JSON.stringify({ message: 'upstream returned an error response: status 401', upstream: { status: 401 } })
     const server = await mockServer([{ status: 500, body: `{"error":${error}}` }])
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
-    await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmRuntime)
+    await ctx.use(LlmPiAi, {
       providers: { gateway: { apiKeyEnv: 'PI_TEST_KEY', api, baseURL: server.url, models: [{ id: 'gateway-model' }] } },
     })
     // The Gemini implementation refuses an empty conversation before any request.
@@ -583,8 +583,8 @@ describe('PiAiAdapter provider routing', () => {
     ] }])
     const ctx = new Context()
     onTestFinished(() => ctx.fiber.dispose())
-    await ctx.plugin(LlmRuntime)
-    await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmRuntime)
+    await ctx.use(LlmPiAi, {
       providers: { gateway: { apiKeyEnv: 'PI_TEST_KEY', api: 'anthropic-messages', baseURL: server.url, models: [{ id: 'claude-opus-5-6' }] } },
     })
     const result = await assemble(ctx, {
@@ -632,7 +632,7 @@ describe('PiAiAdapter provider routing', () => {
       refresh?: (provider: string) => Promise<'refreshed' | 'failed' | 'unsupported'>,
     ): Promise<Context> => {
       const ctx = new Context()
-      await ctx.plugin(LlmRuntime)
+      await ctx.use(LlmRuntime)
       ctx.llm.registerAdapter(['gateway'], adapterOf(keylessGateway(url), undefined, refresh))
       return ctx
     }
@@ -708,8 +708,8 @@ describe('PiAiAdapter provider routing', () => {
     it('runs the plugin exchange hook for a route with no OAuth method', async () => {
       const server = await mockServer([{ status: 401, body: invalidated }])
       const ctx = new Context()
-      await ctx.plugin(LlmRuntime)
-      await ctx.plugin(LlmPiAi, {
+      await ctx.use(LlmRuntime)
+      await ctx.use(LlmPiAi, {
         providers: {
           gateway: {
             api: 'openai-completions',
@@ -730,7 +730,7 @@ describe('PiAiAdapter provider routing', () => {
       const server = await mockServer([{ status: 401, body: invalidated }])
       const refresh = vi.fn(() => Promise.resolve('refreshed' as const))
       const ctx = new Context()
-      await ctx.plugin(LlmRuntime)
+      await ctx.use(LlmRuntime)
       ctx.llm.registerAdapter(['gateway'], adapterOf({
         gateway: {
           apiKeyEnv: 'PI_TEST_KEY',
@@ -813,8 +813,8 @@ describe('provider profile lifecycle', () => {
 
   it('registers every profile atomically and unregisters on dispose', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
-    const fiber = await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmRuntime)
+    const fiber = await ctx.use(LlmPiAi, {
       providers: {
         openai: {
           retryPolicy: {
@@ -845,8 +845,8 @@ describe('provider profile lifecycle', () => {
 
   it('exposes the installed pi-ai model catalog through provider-neutral metadata', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
-    await ctx.plugin(LlmPiAi, { providers: { openai: {} } })
+    await ctx.use(LlmRuntime)
+    await ctx.use(LlmPiAi, { providers: { openai: {} } })
     const models = await ctx.llm.listModels('openai')
     expect(models.find(model => model.id === 'gpt-4.1')).toEqual({
       provider: 'openai', id: 'gpt-4.1', name: 'GPT-4.1',
@@ -874,8 +874,8 @@ describe('provider profile lifecycle', () => {
 
   it('exposes pi-ai model thinking levels verbatim', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
-    await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmRuntime)
+    await ctx.use(LlmPiAi, {
       providers: { deepseek: {}, openai: {} },
     })
 
@@ -908,8 +908,8 @@ describe('provider profile lifecycle', () => {
 
   it('reports off as the default of a model that supports it, and no default otherwise', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
-    await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmRuntime)
+    await ctx.use(LlmPiAi, {
       providers: {
         'deepseek': {},
         'acme-gateway': {
@@ -933,8 +933,8 @@ describe('provider profile lifecycle', () => {
     vi.stubEnv('PI_TEST_KEY', 'test-key')
     const server = await mockServer([{ events: textEvents }, { events: textEvents }])
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
-    await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmRuntime)
+    await ctx.use(LlmPiAi, {
       providers: {
         'acme-gateway': {
           apiKeyEnv: 'PI_TEST_KEY',
@@ -983,8 +983,8 @@ describe('provider profile lifecycle', () => {
     vi.stubEnv('PI_TEST_KEY', 'test-key')
     const server = await mockServer([{ events: textEvents }])
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
-    await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmRuntime)
+    await ctx.use(LlmPiAi, {
       providers: {
         'acme-gateway': {
           apiKeyEnv: 'PI_TEST_KEY',
@@ -1017,8 +1017,8 @@ describe('provider profile lifecycle', () => {
     const rejected = { status: 401, body: JSON.stringify({ error: { message: 'expected mock failure' } }) }
     const server = await mockServer([rejected, rejected, rejected])
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
-    await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmRuntime)
+    await ctx.use(LlmPiAi, {
       providers: {
         'acme-gateway': {
           apiKeyEnv: 'PI_TEST_KEY',
@@ -1048,8 +1048,8 @@ describe('provider profile lifecycle', () => {
     const rejected = { status: 401, body: JSON.stringify({ error: { message: 'expected mock failure' } }) }
     const server = await mockServer([rejected, rejected])
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
-    await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmRuntime)
+    await ctx.use(LlmPiAi, {
       providers: {
         'acme-gateway': {
           apiKeyEnv: 'PI_TEST_KEY',
@@ -1075,8 +1075,8 @@ describe('provider profile lifecycle', () => {
 
   it('uses a supported profile reasoning value as the model default and rejects an unsupported one', async () => {
     const supported = new Context()
-    await supported.plugin(LlmRuntime)
-    await supported.plugin(LlmPiAi, {
+    await supported.use(LlmRuntime)
+    await supported.use(LlmPiAi, {
       providers: { deepseek: { reasoning: 'max' } },
     })
     await expect(supported.llm.resolveModelInfo('deepseek', 'deepseek-flash'))
@@ -1088,8 +1088,8 @@ describe('provider profile lifecycle', () => {
     // field would hide every model on the route, including the ones that do
     // support the level. The request path below is where it is refused.
     const unsupported = new Context()
-    await unsupported.plugin(LlmRuntime)
-    await unsupported.plugin(LlmPiAi, {
+    await unsupported.use(LlmRuntime)
+    await unsupported.use(LlmPiAi, {
       providers: { deepseek: { reasoning: 'medium' } },
     })
     const described = await unsupported.llm.resolveModelInfo('deepseek', 'deepseek-flash')
@@ -1102,8 +1102,8 @@ describe('provider profile lifecycle', () => {
     })
 
     const disabled = new Context()
-    await disabled.plugin(LlmRuntime)
-    await disabled.plugin(LlmPiAi, {
+    await disabled.use(LlmRuntime)
+    await disabled.use(LlmPiAi, {
       providers: { deepseek: { reasoning: 'off' } },
     })
     await expect(disabled.llm.resolveModelInfo('deepseek', 'deepseek-flash'))
@@ -1112,8 +1112,8 @@ describe('provider profile lifecycle', () => {
 
   it('serves declared reasoning efforts to selectors and honours the profile default', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
-    await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmRuntime)
+    await ctx.use(LlmPiAi, {
       providers: {
         'acme-gateway': {
           apiKeyEnv: 'PI_TEST_KEY',
@@ -1148,8 +1148,8 @@ describe('provider profile lifecycle', () => {
     vi.stubEnv('PI_TEST_KEY', 'test-key')
     const server = await mockServer([{ events: textEvents }])
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
-    await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmRuntime)
+    await ctx.use(LlmPiAi, {
       providers: {
         'acme-gateway': {
           apiKeyEnv: 'PI_TEST_KEY',
@@ -1191,8 +1191,8 @@ describe('provider profile lifecycle', () => {
     vi.stubEnv('PI_TEST_KEY', 'test-key')
     const server = await mockServer([{ events: textEvents }, { events: textEvents }])
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
-    await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmRuntime)
+    await ctx.use(LlmPiAi, {
       providers: {
         'acme-gateway': {
           apiKeyEnv: 'PI_TEST_KEY',
@@ -1229,8 +1229,8 @@ describe('provider profile lifecycle', () => {
     vi.stubEnv('PI_TEST_KEY', 'test-key')
     const server = await mockServer([{ events: textEvents }, { events: textEvents }])
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
-    await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmRuntime)
+    await ctx.use(LlmPiAi, {
       providers: {
         'acme-gateway': {
           apiKeyEnv: 'PI_TEST_KEY',
@@ -1279,8 +1279,8 @@ describe('provider profile lifecycle', () => {
       { events: textEvents },
     ])
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
-    await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmRuntime)
+    await ctx.use(LlmPiAi, {
       providers: {
         'acme-gateway': {
           apiKeyEnv: 'PI_TEST_KEY',
@@ -1313,8 +1313,8 @@ describe('provider profile lifecycle', () => {
     vi.stubEnv('PI_TEST_KEY', 'test-key')
     const server = await mockServer([{ events: textEvents }])
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
-    await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmRuntime)
+    await ctx.use(LlmPiAi, {
       providers: {
         'acme-gateway': {
           apiKeyEnv: 'PI_TEST_KEY',
@@ -1346,8 +1346,8 @@ describe('provider profile lifecycle', () => {
     vi.stubEnv('PI_TEST_KEY', 'test-key')
     const server = await mockServer([{ events: textEvents }])
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
-    await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmRuntime)
+    await ctx.use(LlmPiAi, {
       providers: {
         'acme-gateway': {
           apiKeyEnv: 'PI_TEST_KEY',
@@ -1381,8 +1381,8 @@ describe('provider profile lifecycle', () => {
       { events: anthropicTextEvents },
     ])
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
-    await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmRuntime)
+    await ctx.use(LlmPiAi, {
       providers: {
         'adaptive-gateway': {
           apiKeyEnv: 'PI_TEST_KEY',
@@ -1528,8 +1528,8 @@ describe('provider profile lifecycle', () => {
       const legacy = { [field]: 2 }
       expect(() => resolveProfiles({ openai: legacy })).toThrow(/removed.*agent recovery/i)
       const ctx = new Context()
-      await ctx.plugin(LlmRuntime)
-      await expect(ctx.plugin(LlmPiAi, { providers: { openai: legacy } }))
+      await ctx.use(LlmRuntime)
+      await expect(ctx.use(LlmPiAi, { providers: { openai: legacy } }))
         .rejects.toThrow(/removed.*agent recovery/i)
     },
   )
@@ -1548,8 +1548,8 @@ describe('provider profile lifecycle', () => {
     ]
     for (const entry of invalid) {
       const ctx = new Context()
-      await ctx.plugin(LlmRuntime)
-      await expect(ctx.plugin(LlmPiAi, { providers: { openai: { ...entry } } }))
+      await ctx.use(LlmRuntime)
+      await expect(ctx.use(LlmPiAi, { providers: { openai: { ...entry } } }))
         .rejects.toThrow()
     }
   })
@@ -1560,8 +1560,8 @@ describe('provider profile lifecycle', () => {
     })).toThrow(/retryPolicy\.backoff\.jitterRatio/)
 
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
-    await expect(ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmRuntime)
+    await expect(ctx.use(LlmPiAi, {
       providers: { openai: { retryPolicy: { mode: 'normal', maxRetries: -1 } } },
     })).rejects.toThrow(/retryPolicy/)
     expect(ctx.llm.listProviders()).toEqual([])
@@ -1784,7 +1784,7 @@ it.each([
   const server = await mockServer([{ events: anthropicTextEvents }])
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
-  await ctx.plugin(RequestImageStore)
+  await ctx.use(RequestImageStore)
   const store = ctx.attachments
   const read = vi.spyOn(store, 'readImageRequest').mockImplementation(async (ref, target) => ({
     variantId: brandString<ImageVariantId>(`sha256:${'c'.repeat(64)}`), attachment: ref,

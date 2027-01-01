@@ -119,8 +119,8 @@ async function setup(test: { onTestFinished(cleanup: () => Promise<void>): void 
       await rm(root, { recursive: true, force: true })
     }
   })
-  await ctx.plugin(LlmRuntime)
-  await ctx.plugin(LocalCredentialProvider, { path: join(root, 'credentials.yaml'), watch: false })
+  await ctx.use(LlmRuntime)
+  await ctx.use(LocalCredentialProvider, { path: join(root, 'credentials.yaml'), watch: false })
   ctx.provide('fs', { processPathFromHostPath: (path: string) => path })
   ctx.provide(DSH_LAUNCH_ENVIRONMENT_KEY, createLaunchEnvironmentSnapshot([
     { source: 'process', values: { HOME: root, USERPROFILE: root, PATH: `.${delimiter}${root}` } },
@@ -381,7 +381,7 @@ it('does not let a peak destination override its selected CLI login', async (tes
     finally { vi.unstubAllGlobals() }
   })
   const fetch = inference()
-  await ctx.plugin(LlmRuntime)
+  await ctx.use(LlmRuntime)
   const model = 'deepseek-v4.1-flash:1017'
   const profiles = resolveProfiles({
     'ollama-cloud': { models: [{ id: model, peak: [{ provider: PROVIDER, model: MODEL, apiKeyEnv: 'FIXTURE_KEY' }] }] },

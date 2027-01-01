@@ -36,10 +36,10 @@ describe('Workspace Git Session scope lookup', () => {
       get: (session: { header: SessionHeader }) =>
         session.header.id === movedId ? movedRoot : undefined,
     } as never)
-    const sessions = await ctx.plugin(SessionStore)
-    const sessionData = await ctx.plugin(MemorySessionDataService)
-    const typert = await ctx.plugin(TypertRegistry)
-    const workspaceGit = await ctx.plugin(WorkspaceGit, CONFIG)
+    const sessions = await ctx.use(SessionStore)
+    const sessionData = await ctx.use(MemorySessionDataService)
+    const typert = await ctx.use(TypertRegistry)
+    const workspaceGit = await ctx.use(WorkspaceGit, CONFIG)
 
     try {
       await createLiveSession(ctx, { id: movedId, meta: { cwd: headerRoot, origin: 'subagent' } })
@@ -74,10 +74,10 @@ describe('Workspace Git Session scope lookup', () => {
     ctx.provide('sandboxPolicy', { workspaceRoot: fallbackRoot } as never)
     ctx.provide('subprocess', {} as never)
     ctx.provide('sessionPersistence', { stat } as never)
-    const sessions = await ctx.plugin(SessionStore)
-    const sessionData = await ctx.plugin(MemorySessionDataService)
-    const typert = await ctx.plugin(TypertRegistry)
-    const workspaceGit = await ctx.plugin(WorkspaceGit, CONFIG)
+    const sessions = await ctx.use(SessionStore)
+    const sessionData = await ctx.use(MemorySessionDataService)
+    const typert = await ctx.use(TypertRegistry)
+    const workspaceGit = await ctx.use(WorkspaceGit, CONFIG)
 
     try {
       await createLiveSession(ctx, { id: liveId, meta: { cwd: liveRoot, origin: 'subagent' } })

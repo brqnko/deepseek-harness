@@ -28,8 +28,8 @@ afterEach(async () => {
 /** A context with the runtime mounted, for `listModels`/`resolveModelInfo` reads. */
 async function harness(profiles: LlmPiAi.Options): Promise<Context> {
   const ctx = new Context()
-  await ctx.plugin(LlmRuntime)
-  await ctx.plugin(LlmPiAi, profiles)
+  await ctx.use(LlmRuntime)
+  await ctx.use(LlmPiAi, profiles)
   return ctx
 }
 
@@ -303,8 +303,10 @@ describe('bundled catalog', () => {
       'hy4',
       'inkling-2-small',
       'kimi-k3.1-pro',
+      'kimi-k3.2-flash',
       'mimo-v2.6-flash',
       'mimo-v2.6-pro',
+      'nemotron-3.5-super',
     ]))
     // The service retired these models and lists two decision-only entries;
     // the bundle follows its current chat listing.
@@ -350,6 +352,24 @@ describe('bundled catalog', () => {
     expect(models.find(entry => entry.id === 'hy4')?.maxTokens).toBe(131_072)
     expect(models.find(entry => entry.id === 'glm-5.4')?.maxTokens).toBe(131_072)
     expect(models.find(entry => entry.id === 'ergo')?.maxTokens).toBe(131_072)
+    expect(models.find(entry => entry.id === 'deepseek-v4-pro:0813')?.maxTokens).toBe(393_216)
+    expect(models.find(entry => entry.id === 'inkling-2-small')?.maxTokens).toBe(131_072)
+    expect(models.find(entry => entry.id === 'muse-spark-open')?.maxTokens).toBe(1_048_576)
+    expect(models.find(entry => entry.id === 'nemotron-3.5-super')).toMatchObject({
+      contextWindow: 262_144,
+      maxTokens: 65_536,
+      input: ['text', 'image'],
+    })
+    const nemotron = await ctx.llm.resolveModelInfo('ollama-cloud', 'nemotron-3.5-super')
+    expect(nemotron.reasoning?.efforts.map(effort => effort.id)).toContain('off')
+    expect(models.find(entry => entry.id === 'kimi-k3.2-flash')).toMatchObject({
+      name: 'Kimi K3.2 Flash',
+      contextWindow: 1_048_576,
+      maxTokens: 1_048_576,
+      input: ['text', 'image'],
+    })
+    const kimiFlash = await ctx.llm.resolveModelInfo('ollama-cloud', 'kimi-k3.2-flash')
+    expect(kimiFlash.reasoning?.efforts.map(effort => effort.id)).toContain('off')
   })
 
   it('sends a bundled model to the route endpoint under its own protocol', async () => {
@@ -362,7 +382,7 @@ describe('bundled catalog', () => {
       auth: memoryAuth(),
     })
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['ollama-cloud'], adapter)
 
     const result = await assemble(ctx, {

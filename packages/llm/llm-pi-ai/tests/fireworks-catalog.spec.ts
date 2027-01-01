@@ -29,6 +29,45 @@ describe('Fireworks catalog', () => {
     })
     expect(models.get('accounts/fireworks/models/ultramarine-1-flash-us')?.name)
       .toBe('Ultramarine 1 Flash (legacy -us ID)')
+    expect(models.has('accounts/fireworks/models/glm-5p4'), 'glm-5p4').toBe(true)
+    expect(models.has('accounts/fireworks/models/hy4p1-flash'), 'hy4p1-flash').toBe(true)
+    expect(models.get('accounts/fireworks/models/kimi-k3p2-flash')).toMatchObject({
+      name: 'Kimi K3.2 Flash',
+      api: 'openai-completions',
+      contextWindow: 1_048_573,
+      maxTokens: 1_048_573,
+      input: ['text', 'image'],
+      reasoning: true,
+    })
+    expect(models.get('accounts/fireworks/models/nemotron-3p5-super-vl')).toMatchObject({
+      name: 'Nemotron 3.5 Super VL 120B A12B',
+      api: 'anthropic-messages',
+      contextWindow: 1_048_573,
+      maxTokens: 8_192,
+      input: ['text', 'image'],
+      reasoning: true,
+    })
+    expect(models.get('accounts/fireworks/models/ultramarine-1p5-flash')).toMatchObject({
+      name: 'Ultramarine 1.5 Flash',
+      api: 'anthropic-messages',
+      contextWindow: 1_048_576,
+      maxTokens: 1_048_576,
+    })
+    expect(models.get('accounts/fireworks/routers/glm-5p4-spot')).toMatchObject({
+      name: 'GLM-5.4 Spot',
+      api: 'openai-completions',
+      maxTokens: 131_072,
+    })
+    expect(models.get('accounts/fireworks/routers/kimi-k3p2-flash-us')).toMatchObject({
+      name: 'Kimi K3.2 Flash (US)',
+      api: 'openai-completions',
+      maxTokens: 1_048_573,
+    })
+    expect(models.get('accounts/fireworks/routers/muse-spark-open-ultrafast')).toMatchObject({
+      name: 'Muse Spark Open Ultra-fast',
+      api: 'anthropic-messages',
+      maxTokens: 131_072,
+    })
     for (const id of [
       'accounts/fireworks/routers/deepseek-v4p1-flash-1214-flex',
       'accounts/fireworks/routers/deepseek-v4p1-flash-1214-flex-spot',
@@ -38,16 +77,16 @@ describe('Fireworks catalog', () => {
       'accounts/fireworks/routers/deepseek-v4p1-flash-1214-us-spot',
       'accounts/fireworks/routers/minimax-m3p1-flash-spot',
     ]) expect(models.has(id), id).toBe(true)
-    expect(models.size).toBe(73)
+    expect(models.size).toBe(81)
   })
 
   it('offers them to the configuration picker with their display names', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
-    await ctx.plugin(LlmPiAi, {})
+    await ctx.use(LlmRuntime)
+    await ctx.use(LlmPiAi, {})
     const listed = await ctx.llm.discoverModels('llm-pi-ai', { provider: 'fireworks' })
 
-    expect(listed).toHaveLength(73)
+    expect(listed).toHaveLength(81)
     expect(listed.find(model => model.id === 'accounts/fireworks/models/deepseek-v4p1-flash-1214')).toMatchObject({
       name: 'DeepSeek V4.1 Flash 1214',
       contextWindow: 1_048_576,

@@ -37,7 +37,7 @@ kind: "package-reference"
 
 pi-ai 的已安装目录是它所随附的每个提供方的权威答案，被它命名的路由都使用该答案。pi-ai 从未听说过的提供方则一无所获，因此本构建内置了 **Ollama Cloud**（`ollama-cloud`）：仅声明凭据的 profile 即会解析出 `https://ollama.com/v1`、OpenAI Responses 协议，以及该服务的模型及其真实的上下文窗口、输出上限、输入模态与推理等级。DeepSeek V4.1 Flash 的两个快照共用名称 `DeepSeek-V4.1-Flash`，并把各自的构建号 `1017` 或 `1214` 显示为选择器徽标。该路由键属于该云服务；本地 Ollama 服务器仍作为手工声明路由，使用部署赋予它的任意 id。该内置路由无需任何配置，且没有任何一处是硬编码到 profile 上的：声明 `baseURL`、`api`、`models` 或 `modelOverrides` 仍按字段覆盖，因此把该路由指向代理或修正某个容量与目录路由的行为完全一致。内置目录未命名的模型会像任何手工声明条目一样，依据路由的 `defaultContextWindow` 与 `defaultMaxTokens` 解析。profile 未指定名称时，选择器显示内置的产品名。**Akamai Inference**（`akamai`）也按同样方式内置，通过 `https://api.akamai-inference.com/v1` 上的 OpenAI Chat Completions 提供其模型页面在 2026 年 12 月 21 日下线后列出的 11 个聊天模型。
 
-**Fireworks Nexus**（`fireworks-nexus`）是从已安装目录派生的 Nexus 订阅路由。它保留已安装 Fireworks 的协议实现以及逐模型的兼容性与推理元数据，但提供的是录制的 `nexus model list --json` 快照中的短 id，并采用 Nexus 的显示名称、上下文与输出上限和图片输入支持。`auto`、选定的 DeepSeek 别名与 1017 快照（`deepseek-flash-latest`、`deepseek-v4p1-flash`、`deepseek-v4p1-flash-1017`、`deepseek-v4p1-flash-1017-ultrafast`）、`serverlessMode: "spot"` 与 `serverlessMode: "flex"` 的路由会被省略。该路由只通过自己的凭据引用认证，例如 `apiKeyEnv: FIREWORKS_NEXUS_API_KEY`；它绝不会借用基础提供方原生的 `FIREWORKS_API_KEY` 查找，`fireworks` 保持不变。录制的列表未命名的模型在该路由上不可用。
+**Fireworks Nexus**（`fireworks-nexus`）是从已安装目录派生的 Nexus 订阅路由。它保留已安装 Fireworks 的协议实现以及逐模型的兼容性与推理元数据，但提供的是录制的 `nexus model list --json` 快照中的模型 id（通常是短 id；网关尚不能解析短 id 的路由使用完整资源 id），并采用 Nexus 的显示名称、上下文与输出上限和图片输入支持。`auto`、选定的 DeepSeek 别名与 1017 快照（`deepseek-flash-latest`、`deepseek-v4p1-flash`、`deepseek-v4p1-flash-1017`、`deepseek-v4p1-flash-1017-flex`、`deepseek-v4p1-flash-1017-ultrafast`）、`serverlessMode: "spot"` 与 `serverlessMode: "flex-spot"` 的路由会被省略。`serverlessMode: "flex"` 的路由会被提供。1214 快照显示共享名称 `DeepSeek V4.1 Flash`（以及 `DeepSeek V4.1 Flash Ultra-fast`、`DeepSeek V4.1 Flash Flex`），并带有 `1214` 徽标，而不是在名称中重复构建号。该路由只通过自己的凭据引用认证，例如 `apiKeyEnv: FIREWORKS_NEXUS_API_KEY`；它绝不会借用基础提供方原生的 `FIREWORKS_API_KEY` 查找，`fireworks` 保持不变。录制的列表未命名的模型在该路由上不可用。
 
 内置路由的推理等级来自内置数据而非配置。无论请求什么都会继续思考的模型不会提供 `off` 等级，因此选择器不会呈现提供方会忽略的设置。每个等级都带有自己的线上拼写，而 `off` 会作为抑制思考的参数值发送，而不是省略该字段。
 
@@ -307,7 +307,7 @@ git add packages/llm/llm-pi-ai/src/provider-data.generated.ts
 
 暂存 `pnpm-lock.yaml`、本包的 `package.json`、生成器或生成文件时，`pre-commit` 钩子会直接运行 `node_modules/.bin/tsx packages/llm/llm-pi-ai/scripts/gen-provider-data.ts --check --cached`，无需 Git 客户端的 PATH 中有 `pnpm`。它将暂存的生成文件与基于已安装依赖和当前生成器计算的预期数据比较，不改写或暂存文件。只更新工作区文件还不够；生成文件也必须暂存。检查报告元数据过期时，请重新运行上述命令，再尝试提交。即使本地钩子未触发，CI 仍会基于检出文件和按锁文件安装的依赖运行 `pnpm run verify-provider-data`。
 
-Fireworks Nexus 有自己的生成器：[`scripts/gen-fireworks-nexus.ts`](scripts/gen-fireworks-nexus.ts) 从录制快照渲染 [`src/fireworks-nexus.generated.ts`](src/fireworks-nexus.generated.ts)，快照位于 [`scripts/fixtures/fireworks-nexus-models.json`](scripts/fixtures/fireworks-nexus-models.json)。它只读取该 fixture 与已安装的 Fireworks 目录，不运行 Nexus CLI，也不发起网络请求。生成时会省略 `auto`、`deepseek-flash-latest`、`deepseek-v4p1-flash`、`deepseek-v4p1-flash-1017` 快照，以及按 `serverlessMode` 或 id 后缀识别的 spot / flex 路由。更新时，在有 CLI 的环境用当前的 `nexus model list --refresh --json` 输出替换 fixture，运行 `pnpm run gen-fireworks-nexus && pnpm run verify-fireworks-nexus`，检查差异，并暂存 fixture 与生成文件。如果列表中的模型在已安装的 Fireworks 目录中没有对应条目，生成会失败，直到补充协议元数据。单元测试会比较生成文件与录制 fixture。
+Fireworks Nexus 有自己的生成器：[`scripts/gen-fireworks-nexus.ts`](scripts/gen-fireworks-nexus.ts) 从录制快照渲染 [`src/fireworks-nexus.generated.ts`](src/fireworks-nexus.generated.ts)，快照位于 [`scripts/fixtures/fireworks-nexus-models.json`](scripts/fixtures/fireworks-nexus-models.json)。它只读取该 fixture 与已安装的 Fireworks 目录，不运行 Nexus CLI，也不发起网络请求。生成时会省略 `auto`、`deepseek-flash-latest`、`deepseek-v4p1-flash`、`deepseek-v4p1-flash-1017` 快照（含 `deepseek-v4p1-flash-1017-flex`），以及按 `serverlessMode` 或 id 后缀识别的 spot / flex-spot 路由。已安装目录未列出的路由从 Nexus 给出的基础模型继承协议元数据。更新时，在有 CLI 的环境用当前的 `nexus model list --refresh --json` 输出替换 fixture，运行 `pnpm run gen-fireworks-nexus && pnpm run verify-fireworks-nexus`，检查差异，并暂存 fixture 与生成文件。如果列表中的模型在已安装的 Fireworks 目录中既没有对应条目、也没有已安装的基础模型，生成会失败，直到补充协议元数据。单元测试会比较生成文件与录制 fixture。
 
 ### 回放与词汇
 
@@ -385,7 +385,8 @@ pi-ai 事件变成 harness 的推理、文本、工具调用、用量与 finish 
 这些限制说明适配器在哪里停止、由未来工作接续。它们是当前包约束，不是通用 pi-ai 对比或任务积压。
 
 - **内置路由的事实是该服务的快照**——Ollama Cloud 与 Akamai Inference 的模型可能在本构建之外变化；内置目录未命名的模型会依据路由容量解析且不提供推理等级，直到它被加入此处，而被服务下线的模型在此之前仍会列出。
-- **Fireworks Nexus 的模型列表是录制的快照**——更新需要新的 `nexus model list --json` 录制 fixture 并重新生成；生成时会省略 `auto`、选定的 DeepSeek 别名与 1017 快照，以及 `serverlessMode` 为 `spot` 或 `flex` 的条目，Nexus 新增或下线的模型在此期间不会出现或消失，在已安装 Fireworks 目录中缺失的 Nexus 模型需要先补充协议元数据才能生成。
+- **Fireworks Nexus 的模型列表是录制的快照**——更新需要新的 `nexus model list --json` 录制 fixture 并重新生成；生成时会省略 `auto`、选定的 DeepSeek 别名与 1017 快照，以及 `serverlessMode` 为 `spot` 或 `flex-spot` 的条目，Nexus 新增或下线的模型在此期间不会出现或消失，在已安装 Fireworks 目录中缺失的 Nexus 模型需要已安装的基础模型或自身的协议元数据才能生成。
+- **Fireworks 目录带有 fork 的数据补丁**——pi-ai 1.12.0 的 Fireworks 目录早于 models.dev 列出的六个模型（Kimi K3.2 Flash、Kimi K3.2 Flash (US)、Nemotron 3.5 Super VL 120B A12B、Ultramarine 1.5 Flash、GLM-5.4 Spot、Muse Spark Open Ultra-fast）；`patches/@earendil-works__pi-ai@1.12.0.patch` 将它们加入，并从各自家族复制协议与推理元数据。较新的 pi-ai 发布若已包含这些条目，该 hunk 即不再需要；目录变化时从 models.dev 重新生成。
 - **内置条目的输出上限取决于其来源**——Ollama Cloud 的供应商文档化模型（GLM 5.3、GLM 5.3 Flash、GLM 5.4 与 Ergo）为 131,072，其余条目携带 Ollama 端点接受的最大 `max_tokens`，那是上界而非模型自身的真实上限；Akamai Inference 条目使用其 chat-completions 端点逐模型报告的输出上限。
 - **`maxRequestImageBytes` 只计算 base64 图片载荷**，文本、工具、描述符与 JSON 结构在该上限之外，因此它必须留有余量地低于网关请求体上限。
 - **字节上限没有移除量子**：达到 `maxRequestImageBytes` 后，每张新图片都只省略最少的最老前缀，因此每个新增图片的请求都会让提示词缓存复用从该位置重新开始。
@@ -420,7 +421,7 @@ pi-ai 事件变成 harness 的推理、文本、工具调用、用量与 finish 
 - **消息线程状态随进程存在，不随 Session 结束**——pi-ai 在进程内存中为每个 Session id 保存最近一次得到应答的回复，最多 10,000 个 Session；Session 结束时适配器不释放对应条目。另一个进程，或重启后的同一进程，会用整段对话开启新线程。同一 Session 中携带不同对话的请求（例如两个步骤之间的摘要请求）各自开启新线程。
 - **即使端点会接受，过期的 Anthropic thinking 也会被省略**——前缀检查取决于模型、账户和请求，而适配器无法观测这些因素，因此每次前缀变化以及每个不含 `prefixDigest` 的回放状态都会让模型失去这部分推理，Anthropic 会以输出 token 重新生成它。摘要覆盖 pi-ai 上下文对象，而不是线上请求体：对话中途切换认证或会改变线上请求的 compat 设置不会被检测到；改变 Anthropic 消息序列化的 pi-ai 升级需要在 [`src/prefix-binding.ts`](src/prefix-binding.ts) 中使用新的 `DIGEST_SEED`；本包构建这些对象的方式发生任何变化，都会使已记录的 thinking 被丢弃一次。
 - **跨越前缀变化的手动思考工具轮次仍可能被拒绝**——其未结束的 assistant 消息必须保留过期的 thinking 以满足手动思考要求，因此执行前缀检查的端点会拒绝每个请求，直到一条用户消息结束该轮次。在已安装的目录中，执行此检查的模型使用自适应思考。在声明了工具变更能力的路由上，添加或移除工具不会触发这种情况，因为其 `tools` 列表保持不变。
-- **Chat Completions 中的 Gemini 工具调用思考签名由补丁保留**——安装的 pi-ai 带有 [`patches/@earendil-works__pi-ai@1.11.0.patch`](../../../patches/@earendil-works__pi-ai@1.11.0.patch)，它把 OpenAI 兼容流式响应里的 `tool_calls[].extra_content.google.thought_signature` 读入工具调用的重放签名，并在同一模型继续时以 `extra_content` 发回（上游 [earendil-works/pi#10157](https://github.com/earendil-works/pi/issues/10157)）；未打补丁时，Gemini 会以 HTTP 400 拒绝工具调用轮次的下一步。OpenRouter 的加密推理详情仍通过 `reasoning_details` 重放。每次升级 pi-ai 时都要重新应用或撤销该补丁。
+- **Chat Completions 中的 Gemini 工具调用思考签名由补丁保留**——安装的 pi-ai 带有 [`patches/@earendil-works__pi-ai@1.12.0.patch`](../../../patches/@earendil-works__pi-ai@1.12.0.patch)，它把 OpenAI 兼容流式响应里的 `tool_calls[].extra_content.google.thought_signature` 读入工具调用的重放签名，并在同一模型继续时以 `extra_content` 发回（上游 [earendil-works/pi#10157](https://github.com/earendil-works/pi/issues/10157)）；未打补丁时，Gemini 会以 HTTP 400 拒绝工具调用轮次的下一步。OpenRouter 的加密推理详情仍通过 `reasoning_details` 重放。每次升级 pi-ai 时都要重新应用或撤销该补丁。
 
 <a id="dev-note"></a>
 ### 开发备注

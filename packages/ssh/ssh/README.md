@@ -56,6 +56,8 @@ Pass the verified `ctx.ssh.ptcLaunch` as the `launch` configuration of [`NodePtc
 
 The helper dispatches file mutations through its sandboxed filesystem provider. Strict schemas validate patch hunks, version guards, and complete or partial move outcomes. Recursive directory deletion requires a version guard; helper shutdown waits for the operation to settle before disposing its provider.
 
+The SSH client and helper must both use protocol 4. For `fs.write` and `fs.writeBytes`, the helper requires a valid [`FsCreateMode`](../../fs/fs/README.md#use-this-package) in `options.createMode` and validates `options.expected` when present. A protocol mismatch stops the connection during the handshake.
+
 <details>
 <summary>Implementation internals — click to expand</summary>
 

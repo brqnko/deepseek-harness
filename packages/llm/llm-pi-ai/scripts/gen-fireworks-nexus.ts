@@ -1,6 +1,6 @@
 /**
  * Generate the Fireworks Nexus catalog from a recorded `nexus model list
- * --refresh --json` snapshot, omitting unused Nexus models and spot/flex
+ * --refresh --json` snapshot, omitting unused Nexus models and spot/flex-spot
  * routers. npm scripts and runtime never invoke the Nexus CLI; refresh the
  * recorded JSON by hand and rerun this generator.
  */
@@ -18,6 +18,8 @@ export interface NexusModel {
   readonly id: string
   /** Short id the Nexus gateway accepts and this build sends as the model id. */
   readonly shortId: string
+  /** Base model whose installed catalog entry supplies protocol metadata, for a router the catalog does not list. */
+  readonly baseModelId?: string
   /** Display name reported by Nexus. */
   readonly displayName: string
   /** Input token limit reported by Nexus. */
@@ -50,8 +52,32 @@ const OMITTED_MODEL_IDS: ReadonlySet<string> = new Set([
   'deepseek-flash-latest',
   'deepseek-v4p1-flash',
   'deepseek-v4p1-flash-1017',
+  'deepseek-v4p1-flash-1017-flex',
   'deepseek-v4p1-flash-1017-ultrafast',
 ])
+/** Routers whose reported short id the gateway does not resolve yet; their full resource id is sent instead. */
+const FULL_ID_MODELS: ReadonlySet<string> = new Set([
+  'accounts/fireworks/routers/minimax-latest',
+  'accounts/fireworks/routers/muse-spark-open-ultrafast',
+  'accounts/fireworks/routers/kimi-k3p1-pro-flex',
+  'accounts/fireworks/routers/kimi-k3p2-flash-flex',
+])
+/**
+ * Snapshot build numbers shown as selector badges. The displayed name drops
+ * the number the source listing carries, so it does not read twice.
+ */
+const SNAPSHOT_BADGES: Readonly<Record<string, { readonly name: string; readonly text: string }>> = {
+  'deepseek-v4p1-flash-1214': { name: 'DeepSeek V4.1 Flash', text: '1214' },
+  'deepseek-v4p1-flash-1214-flex': { name: 'DeepSeek V4.1 Flash Flex', text: '1214' },
+  'deepseek-v4p1-flash-1214-ultrafast': { name: 'DeepSeek V4.1 Flash Ultra-fast', text: '1214' },
+}
+/** Flex routers whose source label is the base model's name; the selector names the serving mode. */
+const FLEX_NAMES: Readonly<Record<string, string>> = {
+  'glm-5p3-flex': 'GLM 5.3 Flex',
+  'glm-5p3-flash-flex': 'GLM 5.3 Flash Flex',
+  'accounts/fireworks/routers/kimi-k3p1-pro-flex': 'Kimi K3.1 Pro Flex',
+  'accounts/fireworks/routers/kimi-k3p2-flash-flex': 'Kimi K3.2 Flash Flex',
+}
 
 const printer = ts.createPrinter()
 const sourceFile = ts.createSourceFile('fireworks-nexus.generated.ts', '', ts.ScriptTarget.Latest)
@@ -85,8 +111,8 @@ export function renderFireworksNexus(
       throw new Error('Fireworks Nexus snapshot contains an invalid serverlessMode')
     }
     if (OMITTED_MODEL_IDS.has(model.shortId) || OMITTED_MODEL_IDS.has(model.id)) return false
-    if (model.serverlessMode === 'spot' || model.serverlessMode === 'flex') return false
-    return !model.shortId.endsWith('-spot') && !model.shortId.endsWith('-flex')
+    if (model.serverlessMode === 'spot' || model.serverlessMode === 'flex-spot') return false
+    return !model.shortId.endsWith('-spot') && !model.shortId.endsWith('-flex-spot')
   })
   if (models.length === 0) throw new Error('Fireworks Nexus snapshot has no usable models')
   const seen = new Set<string>()
@@ -102,20 +128,24 @@ export function renderFireworksNexus(
       || typeof model.vision !== 'boolean') {
       throw new Error(`Fireworks Nexus model "${model.shortId}" has invalid capacities or vision flag`)
     }
-    if (seen.has(model.shortId)) throw new Error(`Fireworks Nexus snapshot repeats model "${model.shortId}"`)
-    seen.add(model.shortId)
+    const requestId = FULL_ID_MODELS.has(model.id) ? model.id : model.shortId
+    const baseId = model.baseModelId !== undefined && baseModels.has(model.baseModelId) ? model.baseModelId : model.id
+    const snapshot = SNAPSHOT_BADGES[requestId]
+    if (seen.has(requestId)) throw new Error(`Fireworks Nexus snapshot repeats model "${requestId}"`)
+    seen.add(requestId)
     const input = model.vision ? "['text', 'image']" : "['text']"
     const fields = [
-      `      id: ${quote(model.shortId)},`,
-      ...baseModels.has(model.id) ? [`      baseModelId: ${quote(model.id)},`] : [],
-      `      name: ${quote(model.displayName)},`,
+      `      id: ${quote(requestId)},`,
+      `      baseModelId: ${quote(baseId)},`,
+      `      name: ${quote(snapshot?.name ?? FLEX_NAMES[requestId] ?? model.displayName)},`,
+      ...snapshot === undefined ? [] : [`      badge: { text: ${quote(snapshot.text)}, tone: 'info' },`],
       `      contextWindow: ${numeric(model.maxInputTokens)},`,
       `      maxTokens: ${numeric(model.maxOutputTokens)},`,
       `      input: ${input},`,
     ]
-    if (!baseModels.has(model.id)) {
+    if (!baseModels.has(baseId)) {
       throw new Error(`Fireworks Nexus model "${model.shortId}" (${model.id}) is absent from the installed`
-        + ' Fireworks catalog; add its protocol metadata before regenerating')
+        + ' Fireworks catalog and names no installed base model; add its protocol metadata before regenerating')
     }
     return ['    {', ...fields, '    },'].join('\n')
   })
@@ -124,7 +154,8 @@ export function renderFireworksNexus(
     ' * Generated from scripts/fixtures/fireworks-nexus-models.json.',
     ' * Run pnpm gen-fireworks-nexus; do not edit.',
     ` * Source: nexus model list --refresh --json (${snapshot.source}, ${snapshot.updatedAt}).`,
-    ' * Unused Nexus models (auto and selected DeepSeek aliases/snapshots) and spot/flex routers are omitted.',
+    ' * Unused Nexus models (auto and selected DeepSeek aliases/snapshots) and spot/flex-spot routers are omitted.',
+    ' * Routers without a matching installed catalog entry inherit their base model\'s protocol metadata.',
     ' */',
     "import type { DerivedCatalogProvider } from './derived-catalog.ts'",
     '',

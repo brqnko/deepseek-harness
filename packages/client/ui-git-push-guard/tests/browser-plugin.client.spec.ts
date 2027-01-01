@@ -25,7 +25,7 @@ afterEach(() => {
 /** Boot the browser half over a real slot tree declaring the composer-left seat. */
 async function bench(): Promise<{ ctx: Context; fiber: ReturnType<Context['plugin']>; locale: LocaleRuntime }> {
   const ctx = new Context()
-  await ctx.plugin(SlotRegistry).await()
+  await ctx.use(SlotRegistry).await()
   ctx.slots.register({
     name: 'root',
     children: {
@@ -35,7 +35,7 @@ async function bench(): Promise<{ ctx: Context; fiber: ReturnType<Context['plugi
   } as never, () => null)
   const locale = new LocaleRuntime(ctx)
   ctx.provide('locale', locale)
-  const fiber = ctx.plugin({ inject: [...inject], apply })
+  const fiber = ctx.use({ inject: [...inject], apply })
   await fiber.await()
   onTestFinished(async () => { await fiber.dispose() })
   return { ctx, fiber, locale }

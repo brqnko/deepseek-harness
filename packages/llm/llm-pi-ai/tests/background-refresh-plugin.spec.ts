@@ -24,8 +24,8 @@ async function credentialsContext(): Promise<Context> {
     await ctx.fiber.dispose()
     await rm(dir, { recursive: true, force: true })
   })
-  await ctx.plugin(LlmRuntime)
-  await ctx.plugin(LocalCredentialProvider, { path: join(dir, '.credentials.yaml'), watch: false })
+  await ctx.use(LlmRuntime)
+  await ctx.use(LocalCredentialProvider, { path: join(dir, '.credentials.yaml'), watch: false })
   return ctx
 }
 
@@ -37,7 +37,7 @@ describe('llm-pi-ai background OAuth refresh wiring', () => {
     }
     const listRecords = vi.spyOn(ctx.credentials, 'listRecords')
     const readRecord = vi.spyOn(ctx.credentials, 'readRecord')
-    await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmPiAi, {
       providers: {
         'openai-codex': {},
         openai: { apiKeyEnv: 'OPENAI_API_KEY' },
@@ -60,7 +60,7 @@ describe('llm-pi-ai background OAuth refresh wiring', () => {
     entries.sort((a, b) => credentialKeyId(b.key).localeCompare(credentialKeyId(a.key)))
     vi.spyOn(ctx.credentials, 'listRecords').mockResolvedValue(entries)
     const readRecord = vi.spyOn(ctx.credentials, 'readRecord')
-    await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmPiAi, {
       providers: { 'openai-codex': { codexCliAuth: true }, anthropic: {} },
     })
 
@@ -73,7 +73,7 @@ describe('llm-pi-ai background OAuth refresh wiring', () => {
     const ctx = await credentialsContext()
     await ctx.credentials.modifyRecord(credentialKey('llm-pi-ai', 'openai-codex'), () => Promise.resolve(grant()))
     const listRecords = vi.spyOn(ctx.credentials, 'listRecords')
-    await ctx.plugin(LlmPiAi, {
+    await ctx.use(LlmPiAi, {
       providers: { 'openai-codex': {} },
       oauthRefresh: { enabled: false },
     })
@@ -86,7 +86,7 @@ describe('llm-pi-ai background OAuth refresh wiring', () => {
     const ctx = await credentialsContext()
     const listRecords = vi.spyOn(ctx.credentials, 'listRecords').mockRejectedValueOnce(new Error('scan boom'))
     const warn = vi.spyOn(ctx.logger, 'warn')
-    await ctx.plugin(LlmPiAi, { providers: { 'openai-codex': {} } })
+    await ctx.use(LlmPiAi, { providers: { 'openai-codex': {} } })
 
     await vi.waitFor(() => {
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('background OAuth refresh scan failed: Error: scan boom'))

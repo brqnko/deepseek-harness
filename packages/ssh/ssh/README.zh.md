@@ -56,6 +56,8 @@ kind: "package-reference"
 
 辅助进程通过其沙箱文件系统提供方分派文件变更。严格 schema 校验补丁 hunk、版本防护，以及完整或部分的移动结果。递归删除目录必须提供版本防护；辅助进程关闭时会等待此操作结束，再释放其提供方。
 
+SSH 客户端与辅助进程都必须使用协议版本 4。辅助进程要求 `fs.write` 和 `fs.writeBytes` 的 `options.createMode` 为有效的 [`FsCreateMode`](../../fs/fs/README.zh.md#use-this-package) 值，并在提供 `options.expected` 时对其进行校验。协议版本不匹配时，连接在握手阶段终止。
+
 <details>
 <summary>实现细节 — 点击展开</summary>
 

@@ -76,9 +76,10 @@ it.each(['turn-tail-actions', 'goal-multi-turn-actions', 'present'] as const)(
         })
         expect(geometry.top - answerBounds.bottom).toBeCloseTo(16, 1)
         // The footer places its clock caption between the files row and the
-        // action row: the root gap separates the files row from the caption,
-        // and the caption hugs the action row at its 2px step.
-        expect(geometry.clockTop - geometry.bottom).toBeCloseTo(16, 1)
+        // action row: a footer whose only card is the presented files row
+        // shares its 10px root gap with the caption, and the caption hugs the
+        // action row at its 2px step.
+        expect(geometry.clockTop - geometry.bottom).toBeCloseTo(10, 1)
         expect(geometry.actionsTop - geometry.clockBottom).toBeCloseTo(2, 1)
       }
     }

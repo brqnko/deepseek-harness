@@ -130,7 +130,7 @@
     - text: Settled reasoning source
 - button "Add files or run commands"
 - 'button "Access mode, current: Workspace Write"': Workspace Write
-- 'button "Agent preset: Standard mode"': Standard mode
+- 'button "Session mode: Legacy mode"': Legacy mode
 - button "Push guard ON" [pressed]
 - button "Select model, current DeepSeek · DeepSeek-V4-Flash": DeepSeek · DeepSeek-V4-Flash
 - button "Send message"

@@ -28,7 +28,7 @@ async function bench(): Promise<{ ctx: Context; fiber: ReturnType<Context['plugi
     value: { kind: 'branch' as const, name: 'main', worktree: 'moqt-js', root: '/srv/moqt-js', github: null },
   }))
   const ctx = new Context()
-  await ctx.plugin(SlotRegistry).await()
+  await ctx.use(SlotRegistry).await()
   ctx.slots.register({
     name: 'root',
     children: {
@@ -48,7 +48,7 @@ async function bench(): Promise<{ ctx: Context; fiber: ReturnType<Context['plugi
   const remote = { workspaceGit: { status } }
   ctx.provide('remote', remote as never)
   ctx.provide('remote.workspaceGit', remote.workspaceGit as never)
-  const fiber = ctx.plugin({ inject: [...inject], apply })
+  const fiber = ctx.use({ inject: [...inject], apply })
   await fiber.await()
   return { ctx, fiber, status }
 }

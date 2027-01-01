@@ -1,8 +1,9 @@
 /**
  * Generated from scripts/fixtures/fireworks-nexus-models.json.
  * Run pnpm gen-fireworks-nexus; do not edit.
- * Source: nexus model list --refresh --json (network, 2026-12-24T15:40:23.920Z).
- * Unused Nexus models (auto and selected DeepSeek aliases/snapshots) and spot/flex routers are omitted.
+ * Source: nexus model list --refresh --json (network, 2027-01-01T00:25:02.252Z).
+ * Unused Nexus models (auto and selected DeepSeek aliases/snapshots) and spot/flex-spot routers are omitted.
+ * Routers without a matching installed catalog entry inherit their base model's protocol metadata.
  */
 import type { DerivedCatalogProvider } from './derived-catalog.ts'
 
@@ -15,15 +16,26 @@ export const FIREWORKS_NEXUS: DerivedCatalogProvider = {
     {
       id: 'deepseek-v4p1-flash-1214',
       baseModelId: 'accounts/fireworks/models/deepseek-v4p1-flash-1214',
-      name: 'DeepSeek V4.1 Flash 1214',
+      name: 'DeepSeek V4.1 Flash',
+      badge: { text: '1214', tone: 'info' },
+      contextWindow: 1_048_576,
+      maxTokens: 131_072,
+      input: ['text', 'image'],
+    },
+    {
+      id: 'deepseek-v4p1-flash-1214-flex',
+      baseModelId: 'accounts/fireworks/models/deepseek-v4p1-flash-1214',
+      name: 'DeepSeek V4.1 Flash Flex',
+      badge: { text: '1214', tone: 'info' },
       contextWindow: 1_048_576,
       maxTokens: 131_072,
       input: ['text', 'image'],
     },
     {
       id: 'deepseek-v4p1-flash-1214-ultrafast',
-      baseModelId: 'accounts/fireworks/routers/deepseek-v4p1-flash-1214-ultrafast',
-      name: 'DeepSeek V4.1 Flash 1214 Ultra-fast',
+      baseModelId: 'accounts/fireworks/models/deepseek-v4p1-flash-1214',
+      name: 'DeepSeek V4.1 Flash Ultra-fast',
+      badge: { text: '1214', tone: 'info' },
       contextWindow: 1_048_576,
       maxTokens: 131_072,
       input: ['text', 'image'],
@@ -46,7 +58,7 @@ export const FIREWORKS_NEXUS: DerivedCatalogProvider = {
     },
     {
       id: 'glm-5p3-fast',
-      baseModelId: 'accounts/fireworks/routers/glm-5p3-fast',
+      baseModelId: 'accounts/fireworks/models/glm-5p3',
       name: 'GLM 5.3 Fast',
       contextWindow: 1_048_576,
       maxTokens: 131_072,
@@ -61,16 +73,40 @@ export const FIREWORKS_NEXUS: DerivedCatalogProvider = {
       input: ['text', 'image'],
     },
     {
+      id: 'glm-5p3-flash-flex',
+      baseModelId: 'accounts/fireworks/models/glm-5p3-flash',
+      name: 'GLM 5.3 Flash Flex',
+      contextWindow: 1_048_576,
+      maxTokens: 131_072,
+      input: ['text', 'image'],
+    },
+    {
       id: 'glm-5p3-flash-ultrafast',
-      baseModelId: 'accounts/fireworks/routers/glm-5p3-flash-ultrafast',
+      baseModelId: 'accounts/fireworks/models/glm-5p3-flash',
       name: 'GLM 5.3 Flash Ultra-fast',
       contextWindow: 1_048_576,
       maxTokens: 131_072,
       input: ['text', 'image'],
     },
     {
+      id: 'glm-5p3-flex',
+      baseModelId: 'accounts/fireworks/models/glm-5p3',
+      name: 'GLM 5.3 Flex',
+      contextWindow: 1_048_576,
+      maxTokens: 131_072,
+      input: ['text'],
+    },
+    {
+      id: 'glm-5p4',
+      baseModelId: 'accounts/fireworks/models/glm-5p4',
+      name: 'GLM-5.4',
+      contextWindow: 1_048_576,
+      maxTokens: 131_072,
+      input: ['text', 'image'],
+    },
+    {
       id: 'glm-fast-latest',
-      baseModelId: 'accounts/fireworks/routers/glm-fast-latest',
+      baseModelId: 'accounts/fireworks/models/glm-5p3',
       name: 'GLM 5.3 Fast (Latest)',
       contextWindow: 1_048_576,
       maxTokens: 131_072,
@@ -78,7 +114,7 @@ export const FIREWORKS_NEXUS: DerivedCatalogProvider = {
     },
     {
       id: 'glm-flash-latest',
-      baseModelId: 'accounts/fireworks/routers/glm-flash-latest',
+      baseModelId: 'accounts/fireworks/models/glm-5p3-flash',
       name: 'GLM 5.3 Flash (Latest)',
       contextWindow: 1_048_576,
       maxTokens: 131_072,
@@ -86,15 +122,23 @@ export const FIREWORKS_NEXUS: DerivedCatalogProvider = {
     },
     {
       id: 'glm-latest',
-      baseModelId: 'accounts/fireworks/routers/glm-latest',
+      baseModelId: 'accounts/fireworks/models/glm-5p3',
       name: 'GLM 5.3 (Latest)',
       contextWindow: 1_048_576,
       maxTokens: 131_072,
       input: ['text'],
     },
     {
+      id: 'hy4p1-flash',
+      baseModelId: 'accounts/fireworks/models/hy4p1-flash',
+      name: 'HY4.1 Flash',
+      contextWindow: 524_288,
+      maxTokens: 131_072,
+      input: ['text', 'image'],
+    },
+    {
       id: 'kimi-fast-latest',
-      baseModelId: 'accounts/fireworks/routers/kimi-fast-latest',
+      baseModelId: 'accounts/fireworks/models/kimi-k3',
       name: 'Kimi K3 Fast (Latest)',
       contextWindow: 1_048_576,
       maxTokens: 131_072,
@@ -110,7 +154,7 @@ export const FIREWORKS_NEXUS: DerivedCatalogProvider = {
     },
     {
       id: 'kimi-k3-fast',
-      baseModelId: 'accounts/fireworks/routers/kimi-k3-fast',
+      baseModelId: 'accounts/fireworks/models/kimi-k3',
       name: 'Kimi K3 Fast',
       contextWindow: 1_048_576,
       maxTokens: 131_072,
@@ -125,24 +169,40 @@ export const FIREWORKS_NEXUS: DerivedCatalogProvider = {
       input: ['text', 'image'],
     },
     {
+      id: 'accounts/fireworks/routers/kimi-k3p1-pro-flex',
+      baseModelId: 'accounts/fireworks/models/kimi-k3p1-pro',
+      name: 'Kimi K3.1 Pro Flex',
+      contextWindow: 1_048_576,
+      maxTokens: 131_072,
+      input: ['text', 'image'],
+    },
+    {
       id: 'kimi-k3p1-pro-ultrafast',
-      baseModelId: 'accounts/fireworks/routers/kimi-k3p1-pro-ultrafast',
+      baseModelId: 'accounts/fireworks/models/kimi-k3p1-pro',
       name: 'Kimi K3.1 Pro Ultra-fast',
       contextWindow: 1_048_576,
       maxTokens: 131_072,
       input: ['text', 'image'],
     },
     {
+      id: 'accounts/fireworks/routers/kimi-k3p2-flash-flex',
+      baseModelId: 'accounts/fireworks/models/kimi-k3p2-flash',
+      name: 'Kimi K3.2 Flash Flex',
+      contextWindow: 1_000_000,
+      maxTokens: 131_072,
+      input: ['text', 'image'],
+    },
+    {
       id: 'kimi-latest',
-      baseModelId: 'accounts/fireworks/routers/kimi-latest',
+      baseModelId: 'accounts/fireworks/models/kimi-k3p1-pro',
       name: 'Kimi K3.1 Pro (Latest)',
       contextWindow: 1_048_576,
       maxTokens: 131_072,
       input: ['text', 'image'],
     },
     {
-      id: 'minimax-latest',
-      baseModelId: 'accounts/fireworks/routers/minimax-latest',
+      id: 'accounts/fireworks/routers/minimax-latest',
+      baseModelId: 'accounts/fireworks/models/minimax-m3',
       name: 'MiniMax M3 (Latest)',
       contextWindow: 512_000,
       maxTokens: 512_000,
@@ -176,6 +236,14 @@ export const FIREWORKS_NEXUS: DerivedCatalogProvider = {
       id: 'muse-spark-open',
       baseModelId: 'accounts/fireworks/models/muse-spark-open',
       name: 'Muse Spark Open',
+      contextWindow: 1_048_576,
+      maxTokens: 131_072,
+      input: ['text', 'image'],
+    },
+    {
+      id: 'accounts/fireworks/routers/muse-spark-open-ultrafast',
+      baseModelId: 'accounts/fireworks/models/muse-spark-open',
+      name: 'Muse Spark Open Ultra-fast',
       contextWindow: 1_048_576,
       maxTokens: 131_072,
       input: ['text', 'image'],

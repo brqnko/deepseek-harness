@@ -1,7 +1,7 @@
 {
   "source": "network",
-  "updatedAt": "2026-12-24T15:40:23.920Z",
-  "count": 30,
+  "updatedAt": "2027-01-01T00:25:02.252Z",
+  "count": 38,
   "models": [
     {
       "id": "auto",
@@ -144,6 +144,28 @@
       "pricingDisplay": "$0.15 / $0.6"
     },
     {
+      "id": "accounts/fireworks/routers/deepseek-v4p1-flash-1214-flex",
+      "shortId": "deepseek-v4p1-flash-1214-flex",
+      "displayName": "DeepSeek V4.1 Flash 1214",
+      "baseModelId": "accounts/fireworks/models/deepseek-v4p1-flash-1214",
+      "kind": "serverless",
+      "serverlessMode": "flex",
+      "maxInputTokens": 1048576,
+      "maxOutputTokens": 131072,
+      "vision": true,
+      "toolCalling": true,
+      "pricing": {
+        "inputPerMillion": 0.075,
+        "cachedInputPerMillion": 0,
+        "outputPerMillion": 0.6,
+        "tier": "flex",
+        "label": "DeepSeek V4.1 Flash 1214 Flex",
+        "source": "https://docs.fireworks.ai/serverless/pricing",
+        "display": "$0.075 / $0.6"
+      },
+      "pricingDisplay": "$0.075 / $0.6"
+    },
+    {
       "id": "accounts/fireworks/routers/deepseek-v4p1-flash-1214-ultrafast",
       "shortId": "deepseek-v4p1-flash-1214-ultrafast",
       "displayName": "DeepSeek V4.1 Flash 1214 Ultra-fast",
@@ -273,6 +295,28 @@
       "pricingDisplay": "$0.15 / $0.5"
     },
     {
+      "id": "accounts/fireworks/routers/glm-5p3-flash-flex",
+      "shortId": "glm-5p3-flash-flex",
+      "displayName": "GLM 5.3 Flash",
+      "baseModelId": "accounts/fireworks/models/glm-5p3-flash",
+      "kind": "serverless",
+      "serverlessMode": "flex",
+      "maxInputTokens": 1048576,
+      "maxOutputTokens": 131072,
+      "vision": true,
+      "toolCalling": true,
+      "pricing": {
+        "inputPerMillion": 0.075,
+        "cachedInputPerMillion": 0.015,
+        "outputPerMillion": 0.25,
+        "tier": "flex",
+        "label": "GLM 5.3 Flash Flex",
+        "source": "https://docs.fireworks.ai/serverless/pricing",
+        "display": "$0.075 / $0.25"
+      },
+      "pricingDisplay": "$0.075 / $0.25"
+    },
+    {
       "id": "accounts/fireworks/routers/glm-5p3-flash-ultrafast",
       "shortId": "glm-5p3-flash-ultrafast",
       "displayName": "GLM 5.3 Flash Ultra-fast",
@@ -295,6 +339,28 @@
       "pricingDisplay": "$0.375 / $1.25"
     },
     {
+      "id": "accounts/fireworks/routers/glm-5p3-flex",
+      "shortId": "glm-5p3-flex",
+      "displayName": "GLM 5.3",
+      "baseModelId": "accounts/fireworks/models/glm-5p3",
+      "kind": "serverless",
+      "serverlessMode": "flex",
+      "maxInputTokens": 1048576,
+      "maxOutputTokens": 131072,
+      "vision": false,
+      "toolCalling": true,
+      "pricing": {
+        "inputPerMillion": 0.7,
+        "cachedInputPerMillion": 0.13,
+        "outputPerMillion": 2.2,
+        "tier": "flex",
+        "label": "GLM 5.3 Flex",
+        "source": "https://docs.fireworks.ai/serverless/pricing",
+        "display": "$0.7 / $2.2"
+      },
+      "pricingDisplay": "$0.7 / $2.2"
+    },
+    {
       "id": "accounts/fireworks/routers/glm-5p3-spot",
       "shortId": "glm-5p3-spot",
       "displayName": "GLM 5.3",
@@ -315,6 +381,27 @@
         "display": "$0.7 / $2.2"
       },
       "pricingDisplay": "$0.7 / $2.2"
+    },
+    {
+      "id": "accounts/fireworks/models/glm-5p4",
+      "shortId": "glm-5p4",
+      "displayName": "GLM-5.4",
+      "kind": "serverless",
+      "created": 1797434085000,
+      "maxInputTokens": 1048576,
+      "maxOutputTokens": 131072,
+      "vision": true,
+      "toolCalling": true,
+      "pricing": {
+        "inputPerMillion": 1.4,
+        "cachedInputPerMillion": 0.26,
+        "outputPerMillion": 4.4,
+        "tier": "standard",
+        "label": "GLM-5.4",
+        "source": "https://docs.fireworks.ai/serverless/pricing",
+        "display": "$1.4 / $4.4"
+      },
+      "pricingDisplay": "$1.4 / $4.4"
     },
     {
       "id": "accounts/fireworks/routers/glm-fast-latest",
@@ -378,6 +465,27 @@
         "display": "$1.4 / $4.4"
       },
       "pricingDisplay": "$1.4 / $4.4"
+    },
+    {
+      "id": "accounts/fireworks/models/hy4p1-flash",
+      "shortId": "hy4p1-flash",
+      "displayName": "HY4.1 Flash",
+      "kind": "serverless",
+      "created": 1798155314000,
+      "maxInputTokens": 524288,
+      "maxOutputTokens": 131072,
+      "vision": true,
+      "toolCalling": true,
+      "pricing": {
+        "inputPerMillion": 0.07,
+        "cachedInputPerMillion": 0.003,
+        "outputPerMillion": 0.281,
+        "tier": "standard",
+        "label": "HY4.1 Flash",
+        "source": "https://docs.fireworks.ai/serverless/pricing",
+        "display": "$0.07 / $0.281"
+      },
+      "pricingDisplay": "$0.07 / $0.281"
     },
     {
       "id": "accounts/fireworks/routers/kimi-fast-latest",
@@ -487,6 +595,28 @@
       "pricingDisplay": "$2 / $10"
     },
     {
+      "id": "accounts/fireworks/routers/kimi-k3p1-pro-flex",
+      "shortId": "kimi-k3p1-pro-flex",
+      "displayName": "Kimi K3.1 Pro Flex",
+      "baseModelId": "accounts/fireworks/models/kimi-k3p1-pro",
+      "kind": "serverless",
+      "serverlessMode": "flex",
+      "maxInputTokens": 1048576,
+      "maxOutputTokens": 131072,
+      "vision": true,
+      "toolCalling": true,
+      "pricing": {
+        "inputPerMillion": 1,
+        "cachedInputPerMillion": 0.1,
+        "outputPerMillion": 5,
+        "tier": "flex",
+        "label": "Kimi K3.1 Pro Flex",
+        "source": "https://docs.fireworks.ai/serverless/pricing",
+        "display": "$1 / $5"
+      },
+      "pricingDisplay": "$1 / $5"
+    },
+    {
       "id": "accounts/fireworks/routers/kimi-k3p1-pro-ultrafast",
       "shortId": "kimi-k3p1-pro-ultrafast",
       "displayName": "Kimi K3.1 Pro Ultra-fast",
@@ -507,6 +637,28 @@
         "display": "$5 / $25"
       },
       "pricingDisplay": "$5 / $25"
+    },
+    {
+      "id": "accounts/fireworks/routers/kimi-k3p2-flash-flex",
+      "shortId": "kimi-k3p2-flash-flex",
+      "displayName": "Kimi K3.2 Flash Flex",
+      "baseModelId": "accounts/fireworks/models/kimi-k3p2-flash",
+      "kind": "serverless",
+      "serverlessMode": "flex",
+      "maxInputTokens": 1000000,
+      "maxOutputTokens": 131072,
+      "vision": true,
+      "toolCalling": true,
+      "pricing": {
+        "inputPerMillion": 0.15,
+        "cachedInputPerMillion": 0,
+        "outputPerMillion": 0.6,
+        "tier": "flex",
+        "label": "Kimi K3.2 Flash Flex",
+        "source": "https://docs.fireworks.ai/serverless/pricing",
+        "display": "$0.15 / $0.6"
+      },
+      "pricingDisplay": "$0.15 / $0.6"
     },
     {
       "id": "accounts/fireworks/routers/kimi-latest",
@@ -633,6 +785,28 @@
         "display": "$1.25 / $4.25"
       },
       "pricingDisplay": "$1.25 / $4.25"
+    },
+    {
+      "id": "accounts/fireworks/routers/muse-spark-open-ultrafast",
+      "shortId": "muse-spark-open-ultrafast",
+      "displayName": "Muse Spark Open Ultra-fast",
+      "baseModelId": "accounts/fireworks/models/muse-spark-open",
+      "kind": "serverless",
+      "serverlessMode": "ultrafast",
+      "maxInputTokens": 1048576,
+      "maxOutputTokens": 131072,
+      "vision": true,
+      "toolCalling": true,
+      "pricing": {
+        "inputPerMillion": 3.125,
+        "cachedInputPerMillion": 0.375,
+        "outputPerMillion": 10.625,
+        "tier": "ultrafast",
+        "label": "Muse Spark Open Ultrafast",
+        "source": "https://docs.fireworks.ai/serverless/pricing",
+        "display": "$3.125 / $10.625"
+      },
+      "pricingDisplay": "$3.125 / $10.625"
     }
   ]
 }

@@ -148,9 +148,9 @@ async function fixture(options: FixtureOptions = {}) {
     terminalEnvironment(): never { throw new Error('not a terminal fixture') }
     spawnTerminal(): never { throw new Error('not a terminal fixture') }
   }
-  const provider = await ctx.plugin(Provider)
+  const provider = await ctx.use(Provider)
   const reader = Promise.withResolvers<ReturnType<typeof createCodexCliTokenReader>>()
-  const owner = await ctx.plugin((owner) => { reader.resolve(createCodexCliTokenReader(owner)) })
+  const owner = await ctx.use((owner) => { reader.resolve(createCodexCliTokenReader(owner)) })
   return {
     read: await reader.promise, started: started.promise, children, resolved, ctx, owner, provider,
     providerStopped: () => providerStopped,

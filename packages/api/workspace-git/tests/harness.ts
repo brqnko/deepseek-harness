@@ -40,7 +40,7 @@ export async function openHarness(prefix: string, timeoutMs = 10_000): Promise<H
   const root = await realpath(await mkdtemp(join(tmpdir(), prefix)))
   const ctx = new Context()
   ctx.provide('sandboxPolicy', { workspaceRoot: root } as never)
-  const fiber = await ctx.plugin(LocalSubprocessRuntime)
+  const fiber = await ctx.use(LocalSubprocessRuntime)
   const service = new WorkspaceGit(ctx, { timeoutMs } satisfies Config)
   return {
     root,

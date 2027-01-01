@@ -31,6 +31,8 @@ kind: "package-reference"
 
 变更操作向辅助进程发送已解析的逐次调用策略，防护和结果与本地提供方一致。`writeBytes` 以 base64 发送原始字节，超过 8 MiB 的写入在发送前以 `FS_TOO_LARGE` 拒绝。传输丢失后不会自动重试变更。目录删除无法确认时报告 `FS_DELETE_OUTCOME_UNKNOWN`：请检查远端目录后再重试。
 
+两种写入方法都将 `FsWriteOptions` 转发给辅助进程。远端宿主在创建文件时对请求的权限应用其 umask。如果仅写入选项无效，提供方会报 `FS_INVALID_ARGUMENT`。如果 SSH 请求中的其他字段格式有误（例如策略无效），则会报 `FS_IO_ERROR`。
+
 -----
 
 <a id="understand-the-implementation"></a>

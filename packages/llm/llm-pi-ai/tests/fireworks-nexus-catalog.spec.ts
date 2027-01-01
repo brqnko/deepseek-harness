@@ -32,8 +32,8 @@ afterEach(async () => {
 
 async function harness(providers: Record<string, LlmPiAi.PiAiProviderProfile>): Promise<Context> {
   const ctx = new Context()
-  await ctx.plugin(LlmRuntime)
-  await ctx.plugin(LlmPiAi, { providers })
+  await ctx.use(LlmRuntime)
+  await ctx.use(LlmPiAi, { providers })
   return ctx
 }
 
@@ -42,13 +42,21 @@ describe('Fireworks Nexus catalog', () => {
     const nexus = catalogModels('fireworks-nexus')
     const fireworks = catalogModels('fireworks')
 
-    expect(nexus.size).toBe(21)
-    expect([...nexus.keys()].some(id => id.startsWith('accounts/'))).toBe(false)
+    expect(nexus.size).toBe(29)
+    // Some routers have no working short id yet; their full resource ids are the request ids.
+    expect([...nexus.keys()].filter(id => id.startsWith('accounts/')))
+      .toEqual([
+        'accounts/fireworks/routers/kimi-k3p1-pro-flex',
+        'accounts/fireworks/routers/kimi-k3p2-flash-flex',
+        'accounts/fireworks/routers/minimax-latest',
+        'accounts/fireworks/routers/muse-spark-open-ultrafast',
+      ])
     expect(nexus.has('auto')).toBe(false)
     for (const removed of [
       'deepseek-flash-latest',
       'deepseek-v4p1-flash',
       'deepseek-v4p1-flash-1017',
+      'deepseek-v4p1-flash-1017-flex',
       'deepseek-v4p1-flash-1017-ultrafast',
     ]) expect(nexus.has(removed), removed).toBe(false)
     for (const spot of [
@@ -58,9 +66,93 @@ describe('Fireworks Nexus catalog', () => {
       'kimi-k3-spot',
     ]) expect(nexus.has(spot), spot).toBe(false)
     expect(nexus.has('glm-5p3-fast')).toBe(true)
+    expect(nexus.has('muse-spark-open-ultrafast')).toBe(false)
+    expect(nexus.get('glm-5p4')).toMatchObject({
+      name: 'GLM-5.4',
+      api: 'openai-completions',
+      baseUrl: 'https://api.fireworks.ai/inference/v1',
+      contextWindow: 1_048_576,
+      maxTokens: 131_072,
+      input: ['text', 'image'],
+      reasoning: true,
+    })
+    expect(nexus.get('hy4p1-flash')).toMatchObject({
+      name: 'HY4.1 Flash',
+      api: 'anthropic-messages',
+      baseUrl: 'https://api.fireworks.ai/inference',
+      contextWindow: 524_288,
+      maxTokens: 131_072,
+      input: ['text', 'image'],
+      reasoning: true,
+    })
+    expect(nexus.get('accounts/fireworks/routers/muse-spark-open-ultrafast')).toMatchObject({
+      id: 'accounts/fireworks/routers/muse-spark-open-ultrafast',
+      provider: 'fireworks-nexus',
+      name: 'Muse Spark Open Ultra-fast',
+      api: 'anthropic-messages',
+      baseUrl: 'https://api.fireworks.ai/inference',
+      contextWindow: 1_048_576,
+      maxTokens: 131_072,
+      input: ['text', 'image'],
+      reasoning: true,
+    })
     expect(nexus.has('deepseek-v4p1-flash-1214')).toBe(true)
     expect(nexus.has('deepseek-v4p1-flash-1214-ultrafast')).toBe(true)
-    expect(fireworks.size).toBe(73)
+    expect(nexus.get('deepseek-v4p1-flash-1214-ultrafast')?.name).toBe('DeepSeek V4.1 Flash Ultra-fast')
+    expect(nexus.get('deepseek-v4p1-flash-1214-flex')).toMatchObject({
+      name: 'DeepSeek V4.1 Flash Flex',
+      api: 'anthropic-messages',
+      baseUrl: 'https://api.fireworks.ai/inference',
+      contextWindow: 1_048_576,
+      maxTokens: 131_072,
+      input: ['text', 'image'],
+      reasoning: true,
+    })
+    expect(nexus.get('glm-5p3-flex')).toMatchObject({
+      name: 'GLM 5.3 Flex',
+      api: 'openai-completions',
+      contextWindow: 1_048_576,
+      maxTokens: 131_072,
+      input: ['text'],
+      reasoning: true,
+    })
+    expect(nexus.get('glm-5p3-flash-flex')).toMatchObject({
+      name: 'GLM 5.3 Flash Flex',
+      api: 'openai-completions',
+      contextWindow: 1_048_576,
+      maxTokens: 131_072,
+      input: ['text', 'image'],
+    })
+    expect(nexus.has('kimi-k3p1-pro-flex')).toBe(false)
+    expect(nexus.get('accounts/fireworks/routers/kimi-k3p1-pro-flex')).toMatchObject({
+      name: 'Kimi K3.1 Pro Flex',
+      api: 'openai-completions',
+      baseUrl: 'https://api.fireworks.ai/inference/v1',
+      contextWindow: 1_048_576,
+      maxTokens: 131_072,
+      input: ['text', 'image'],
+      reasoning: true,
+    })
+    expect(nexus.has('kimi-k3p2-flash-flex')).toBe(false)
+    expect(nexus.get('accounts/fireworks/routers/kimi-k3p2-flash-flex')).toMatchObject({
+      name: 'Kimi K3.2 Flash Flex',
+      api: 'openai-completions',
+      baseUrl: 'https://api.fireworks.ai/inference/v1',
+      contextWindow: 1_000_000,
+      maxTokens: 131_072,
+      input: ['text', 'image'],
+      reasoning: true,
+    })
+    for (const flexSpot of [
+      'deepseek-v4p1-flash-1017-flex-spot',
+      'deepseek-v4p1-flash-1214-flex-spot',
+      'glm-5p3-flex-spot',
+      'glm-5p3-flash-flex-spot',
+    ]) expect(nexus.has(flexSpot), flexSpot).toBe(false)
+    // No 1017 snapshot or alias is served on the Nexus route.
+    expect([...nexus.keys()].filter(id => id.includes('1017'))).toEqual([])
+    expect([...nexus.values()].filter(model => model.name.includes('1017'))).toEqual([])
+    expect(fireworks.size).toBe(81)
     expect([...nexus.keys()]).not.toContain('accounts/fireworks/models/qwen4-max')
     expect([...nexus.keys()]).not.toContain('ultramarine-1-flash')
 
@@ -69,7 +161,7 @@ describe('Fireworks Nexus catalog', () => {
     expect(deepseek).toMatchObject({
       id: 'deepseek-v4p1-flash-1214',
       provider: 'fireworks-nexus',
-      name: 'DeepSeek V4.1 Flash 1214',
+      name: 'DeepSeek V4.1 Flash',
       api: 'anthropic-messages',
       baseUrl: 'https://api.fireworks.ai/inference',
       contextWindow: 1_048_576,
@@ -90,7 +182,8 @@ describe('Fireworks Nexus catalog', () => {
       input: ['text'],
     })
     // Nexus reports no image input for these two, unlike the base Fireworks entries.
-    expect(nexus.get('minimax-latest')?.input).toEqual(['text'])
+    expect(nexus.has('minimax-latest')).toBe(false)
+    expect(nexus.get('accounts/fireworks/routers/minimax-latest')?.input).toEqual(['text'])
     expect(nexus.get('minimax-m3')?.input).toEqual(['text'])
     expect(fireworks.get('accounts/fireworks/models/minimax-m3')?.input).toEqual(['text', 'image'])
     expect(nexus.get('glm-latest')?.name).toBe('GLM 5.3 (Latest)')
@@ -114,13 +207,34 @@ describe('Fireworks Nexus catalog', () => {
     const resolved = resolveProfiles({ 'fireworks-nexus': { apiKeyEnv: KEY_ENV } }).get('fireworks-nexus')!
     expect(resolved.displayName).toBe('Fireworks Nexus')
     expect(resolved.piProvider?.id).toBe('fireworks-nexus')
-    expect(resolved.piProvider?.getModels()).toHaveLength(21)
+    expect(resolved.piProvider?.getModels()).toHaveLength(29)
     expect(resolved.modelErrors.size).toBe(0)
     expect(resolved.catalogError).toBeUndefined()
 
     const listed = await ctx.llm.discoverModels('llm-pi-ai', { provider: 'fireworks-nexus' })
-    expect(listed).toHaveLength(21)
+    expect(listed).toHaveLength(29)
     expect(listed.some(model => model.id === 'auto')).toBe(false)
+
+    const served = await ctx.llm.listModels('fireworks-nexus')
+    expect(served).toHaveLength(29)
+    expect(served.find(model => model.id === 'deepseek-v4p1-flash-1214')).toMatchObject({
+      name: 'DeepSeek V4.1 Flash',
+      badge: { text: '1214', tone: 'info' },
+    })
+    expect(served.find(model => model.id === 'deepseek-v4p1-flash-1214-ultrafast')).toMatchObject({
+      name: 'DeepSeek V4.1 Flash Ultra-fast',
+      badge: { text: '1214', tone: 'info' },
+    })
+    expect(served.find(model => model.id === 'deepseek-v4p1-flash-1214-flex')).toMatchObject({
+      name: 'DeepSeek V4.1 Flash Flex',
+      badge: { text: '1214', tone: 'info' },
+    })
+    expect(served.filter(model => model.badge !== undefined).map(model => model.id)).toEqual([
+      'deepseek-v4p1-flash-1214',
+      'deepseek-v4p1-flash-1214-flex',
+      'deepseek-v4p1-flash-1214-ultrafast',
+    ])
+    expect(served.filter(model => model.id.includes('1017') || model.name.includes('1017'))).toEqual([])
     expect((await ctx.llm.resolveModelInfo('fireworks-nexus', 'deepseek-v4p1-flash-1214')).reasoning?.efforts)
       .toEqual([
         { id: 'off', name: 'Off' },

@@ -275,9 +275,10 @@ fs.appendFileSync(${JSON.stringify(openLog)}, JSON.stringify({ path, action, con
         }
       })
       expect(geometry.answerToPresented).toBeCloseTo(16, 1)
-      // The root gap still separates the deliverables from the clock, and the
-      // clock then hugs the action row at the same 2px step the user bubble uses.
-      expect(geometry.presentedToClock).toBeCloseTo(16, 1)
+      // A footer whose only card is the presented files row shares its 10px
+      // root gap with the clock, and the clock then hugs the action row at the
+      // same 2px step the user bubble uses.
+      expect(geometry.presentedToClock).toBeCloseTo(10, 1)
       expect(geometry.clockToActions).toBeCloseTo(2, 1)
       expect(geometry.cardHeight).toBeCloseTo(60, 1)
       expect(geometry.cardColumnGap).toBeCloseTo(10, 1)

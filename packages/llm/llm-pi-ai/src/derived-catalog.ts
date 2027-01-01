@@ -10,6 +10,7 @@
 import { getBuiltinModels } from '@earendil-works/pi-ai/providers/all'
 import type { BuiltinProvider } from '@earendil-works/pi-ai/providers/all'
 import type { Api, Model } from '@earendil-works/pi-ai'
+import type { LlmModelBadge } from '@deepseek-ai/dsh-llm'
 import { FIREWORKS_NEXUS } from './fireworks-nexus.generated.ts'
 
 /** One request modality a derived model accepts. */
@@ -21,6 +22,8 @@ export interface DerivedCatalogModel {
   readonly id: string
   /** Display name reported by the source service. */
   readonly name: string
+  /** Selector label shown beside the model name, such as a snapshot build number. */
+  readonly badge?: LlmModelBadge
   /** Id of the corresponding model in the base provider's installed catalog. */
   readonly baseModelId: string
   /** Maximum combined request and response context in tokens. */
@@ -85,4 +88,14 @@ export function derivedCatalogModels(provider: DerivedCatalogProvider): Map<stri
     })
   }
   return models
+}
+
+/**
+ * The selector badge of one derived model.
+ * @param provider - provider route key.
+ * @param model - model id on that route.
+ * @returns the badge, or `undefined` when this build ships none for that model.
+ */
+export function derivedBadge(provider: string, model: string): LlmModelBadge | undefined {
+  return BY_ID.get(provider)?.models.find(entry => entry.id === model)?.badge
 }

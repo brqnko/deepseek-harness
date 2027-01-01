@@ -28,13 +28,13 @@ let rpc: ReturnType<typeof createWebConnectionRpc>
 beforeEach(async () => {
   harness = await openWorkspace('dsh-workspace-mutation-')
   const ctx = harness.ctx
-  await ctx.plugin(SessionStore)
-  await ctx.plugin(MemorySessionDataService)
-  await ctx.plugin(TypertRegistry)
-  await ctx.plugin(RemoteAccessService)
-  await ctx.plugin(TypertGateway)
-  await ctx.plugin((scope) => { new ConnectionAuthentication(scope); new HostConnectionService(scope, []) })
-  await ctx.plugin(WorkspaceFiles)
+  await ctx.use(SessionStore)
+  await ctx.use(MemorySessionDataService)
+  await ctx.use(TypertRegistry)
+  await ctx.use(RemoteAccessService)
+  await ctx.use(TypertGateway)
+  await ctx.use((scope) => { new ConnectionAuthentication(scope); new HostConnectionService(scope, []) })
+  await ctx.use(WorkspaceFiles)
   await createLiveSession(ctx, { id: harness.scope.sessionId, meta: { cwd: harness.workspace, origin: 'subagent' } })
   rpc = rpcFor(ctx.connection.browserPeer)
 })
@@ -121,9 +121,9 @@ it('leaves a competing creation in place when the name changes from absent to pr
   const path = join(harness.workspace, 'notes.txt')
   const { fs } = harness.ctx
   const writeText = fs.writeText.bind(fs)
-  vi.spyOn(fs, 'writeText').mockImplementationOnce(async (target, content, guard, signal, policy) => {
+  vi.spyOn(fs, 'writeText').mockImplementationOnce(async (target, content, options, signal, policy) => {
     await writeFile(path, 'another writer')
-    return writeText(target, content, guard, signal, policy)
+    return writeText(target, content, options, signal, policy)
   })
 
   expect(await create('.', 'notes.txt')).toMatchObject({ ok: false, error: { code: 'workspace-file/already-exists' } })
@@ -452,6 +452,7 @@ it.each(['workspace-write', 'danger-full-access'] as const)('limits the provider
   expect(await removeDirectory('folder', directoryVersion)).toMatchObject({ ok: true })
 
   const expected = { mode: 'workspace-write', workspaceRoot: root, sessionId: scope.sessionId }
+  expect(writes.mock.calls[0]?.[2]).toEqual({ createMode: 0o600, expected: { kind: 'createIfAbsent' } })
   expect(writes.mock.calls[0]?.[4]).toEqual(expected)
   expect(deletions.mock.calls[0]?.[3]).toEqual(expected)
   expect(directoryDeletions.mock.calls[0]?.[3]).toEqual(expected)

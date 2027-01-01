@@ -23,7 +23,7 @@ function view(ns: string, revision = 0) {
 /** @param served - namespaces the Host describes; omitted answers a failed read. */
 async function bench(served?: string[]) {
   const ctx = new Context()
-  await ctx.plugin(SlotRegistry).await()
+  await ctx.use(SlotRegistry).await()
   const locale = new LocaleRuntime(ctx)
   locale.setLocale('zh')
   ctx.provide('locale', locale)
@@ -37,7 +37,7 @@ async function bench(served?: string[]) {
     credentials: { describe: describeCredentials, set: vi.fn() },
     settings: { describe: describeSettings },
   })
-  await ctx.plugin({ inject: [...settingsInject], apply: settingsApply }).await()
+  await ctx.use({ inject: [...settingsInject], apply: settingsApply }).await()
   return { ctx, slots: ctx.get('slots') as SlotRegistry, describeCredentials, describeSettings, remote }
 }
 
@@ -62,7 +62,7 @@ describe('ui-settings-web-search-ollama apply', () => {
     const { ctx, slots } = await bench(['web-ollama-api'])
     declareRoot(slots)
 
-    await ctx.plugin({ inject: [...inject], apply }).await()
+    await ctx.use({ inject: [...inject], apply }).await()
 
     await vi.waitFor(() => { expect(slots.entries('plugins.shiguredo')).toHaveLength(1) })
     const entry = slots.entries('plugins.shiguredo')[0]!
@@ -77,7 +77,7 @@ describe('ui-settings-web-search-ollama apply', () => {
     // A deployment composing no Ollama Cloud search provider serves no such entry.
     const { ctx, slots, describeSettings } = await bench(['web-search-deepseek'])
     declareRoot(slots)
-    await ctx.plugin({ inject: [...inject], apply }).await()
+    await ctx.use({ inject: [...inject], apply }).await()
     await vi.waitFor(() => { expect(describeSettings).toHaveBeenCalled() })
 
     expect(slots.entries('plugins.shiguredo')).toHaveLength(0)
@@ -86,7 +86,7 @@ describe('ui-settings-web-search-ollama apply', () => {
   it('re-reads the credential when the Host reports the watched reference changed, and ignores another', async () => {
     const { ctx, slots, describeCredentials, remote } = await bench()
     declareRoot(slots)
-    await ctx.plugin({ inject: [...inject], apply }).await()
+    await ctx.use({ inject: [...inject], apply }).await()
     await vi.waitFor(() => { expect(describeCredentials).toHaveBeenCalled() })
     describeCredentials.mockClear()
 
@@ -103,7 +103,7 @@ describe('ui-settings-web-search-ollama apply', () => {
   it('collapses the page on teardown', async () => {
     const { ctx, slots } = await bench(['web-ollama-api'])
     declareRoot(slots)
-    const fiber = ctx.plugin({ inject: [...inject], apply })
+    const fiber = ctx.use({ inject: [...inject], apply })
     await fiber.await()
     await vi.waitFor(() => { expect(slots.entries('plugins.shiguredo')).toHaveLength(1) })
 

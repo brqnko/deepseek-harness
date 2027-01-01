@@ -16,7 +16,7 @@ function jsonResponse(body: unknown): Response {
 
 async function boot() {
   const ctx = new Context()
-  await ctx.plugin(WebRuntime, { searchProvider: 'ollama-cloud-search' })
+  await ctx.use(WebRuntime, { searchProvider: 'ollama-cloud-search' })
   const live = await liveConfig(ctx, ollamaPlugin, {})
   return { ctx, live }
 }

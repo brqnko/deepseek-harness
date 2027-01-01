@@ -39,8 +39,8 @@ describe('web-ollama-api provider registration', () => {
   it('lists neither provider, and reports the configured id as missing, while no key resolves', async () => {
     vi.stubEnv(OLLAMA_CREDENTIAL_REF, '')
     const ctx = new Context()
-    await ctx.plugin(WebRuntime, { searchProvider: OLLAMA_PROVIDER_ID })
-    await ctx.plugin(ollamaPlugin, {})
+    await ctx.use(WebRuntime, { searchProvider: OLLAMA_PROVIDER_ID })
+    await ctx.use(ollamaPlugin, {})
     expect(listed(ctx)).toEqual({ search: [], fetch: [] })
     await expect(ctx.web.search({ query: 'q' })).rejects.toMatchObject({ code: 'WEB_PROVIDER_CONFIGURED_MISSING' })
     await ctx.fiber.dispose()
@@ -49,8 +49,8 @@ describe('web-ollama-api provider registration', () => {
   it('lists both providers while the shared environment key resolves', async () => {
     vi.stubEnv(OLLAMA_CREDENTIAL_REF, 'env-key')
     const ctx = new Context()
-    await ctx.plugin(WebRuntime, {})
-    await ctx.plugin(ollamaPlugin, {})
+    await ctx.use(WebRuntime, {})
+    await ctx.use(ollamaPlugin, {})
     expect(listed(ctx)).toEqual({ search: [OLLAMA_PROVIDER_ID], fetch: [OLLAMA_FETCH_PROVIDER_ID] })
     expect(ollamaEntries(ctx)).toEqual({ titles: ['Ollama Cloud', 'Ollama Cloud'], described: [true, true] })
     await ctx.fiber.dispose()
@@ -61,9 +61,9 @@ describe('web-ollama-api provider registration', () => {
     const dir = await mkdtemp(join(tmpdir(), 'dsh-web-ollama-registration-'))
     const ctx = new Context()
     try {
-      await ctx.plugin(LocalCredentialProvider, { path: join(dir, '.credentials.yaml'), watch: false })
-      await ctx.plugin(WebRuntime, {})
-      await ctx.plugin(ollamaPlugin, {})
+      await ctx.use(LocalCredentialProvider, { path: join(dir, '.credentials.yaml'), watch: false })
+      await ctx.use(WebRuntime, {})
+      await ctx.use(ollamaPlugin, {})
       expect(listed(ctx)).toEqual({ search: [], fetch: [] })
 
       await ctx.credentials.set(credentialRef(OLLAMA_CREDENTIAL_REF), 'stored-key')
@@ -86,12 +86,12 @@ describe('web-ollama-api provider registration', () => {
     await writeFile(path, `version: 1\nrefs:\n  ${OLLAMA_CREDENTIAL_REF}: stored-key\n`, { mode: 0o600 })
     const ctx = new Context()
     try {
-      await ctx.plugin(WebRuntime, {})
+      await ctx.use(WebRuntime, {})
       // Rows mount in composition order: the provider row is the one that can
       // resolve before the credential seam exists.
-      await ctx.plugin(ollamaPlugin, {})
+      await ctx.use(ollamaPlugin, {})
       expect(listed(ctx)).toEqual({ search: [], fetch: [] })
-      await ctx.plugin(LocalCredentialProvider, { path, watch: false })
+      await ctx.use(LocalCredentialProvider, { path, watch: false })
       await vi.waitFor(() => {
         expect(listed(ctx)).toEqual({ search: [OLLAMA_PROVIDER_ID], fetch: [OLLAMA_FETCH_PROVIDER_ID] })
       })
@@ -103,9 +103,9 @@ describe('web-ollama-api provider registration', () => {
 
   it('unregisters the providers with the plugin, leaving no trace in the lists', async () => {
     const ctx = new Context()
-    await ctx.plugin(WebRuntime, {})
+    await ctx.use(WebRuntime, {})
     vi.stubEnv(OLLAMA_CREDENTIAL_REF, 'env-key')
-    const fiber = await ctx.plugin(ollamaPlugin, {})
+    const fiber = await ctx.use(ollamaPlugin, {})
     expect(listed(ctx).search).toEqual([OLLAMA_PROVIDER_ID])
     await fiber.dispose()
     expect(listed(ctx)).toEqual({ search: [], fetch: [] })

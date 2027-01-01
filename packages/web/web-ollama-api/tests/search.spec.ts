@@ -206,8 +206,8 @@ describe('web-ollama-api plugin registration', () => {
     vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ results: [] })))
     vi.stubEnv(OLLAMA_CREDENTIAL_REF, 'ollama-key')
     const ctx = new Context()
-    await ctx.plugin(WebRuntime, { searchProvider: OLLAMA_PROVIDER_ID })
-    const fiber = await ctx.plugin(ollamaPlugin, {})
+    await ctx.use(WebRuntime, { searchProvider: OLLAMA_PROVIDER_ID })
+    const fiber = await ctx.use(ollamaPlugin, {})
     await expect(ctx.web.search({ query: 'q' })).resolves.toMatchObject({ sources: [], truncated: false })
     await fiber.dispose()
     await expect(ctx.web.search({ query: 'q' }))
@@ -223,8 +223,8 @@ describe('web-ollama-api plugin registration', () => {
     vi.stubGlobal('fetch', fetchMock)
     vi.stubEnv(OLLAMA_CREDENTIAL_REF, 'ollama-key')
     const ctx = new Context()
-    await ctx.plugin(WebRuntime, { searchProvider: OLLAMA_PROVIDER_ID })
-    const fiber = await ctx.plugin(ollamaPlugin, { maxResults: 9 })
+    await ctx.use(WebRuntime, { searchProvider: OLLAMA_PROVIDER_ID })
+    const fiber = await ctx.use(ollamaPlugin, { maxResults: 9 })
     await ctx.web.search({ query: 'q' })
     const [url, init] = fetchMock.mock.calls[0]!
     expect(url).toBe(`${OLLAMA_DEFAULT_BASE_URL}/api/web_search`)
@@ -237,8 +237,8 @@ describe('web-ollama-api plugin registration', () => {
     const fetchMock = vi.fn(async (_input: string | URL | Request, _init?: RequestInit) => jsonResponse({ results: [] }))
     vi.stubGlobal('fetch', fetchMock)
     const ctx = new Context()
-    await ctx.plugin(WebRuntime, { searchProvider: OLLAMA_PROVIDER_ID })
-    await ctx.plugin(ollamaPlugin, {})
+    await ctx.use(WebRuntime, { searchProvider: OLLAMA_PROVIDER_ID })
+    await ctx.use(ollamaPlugin, {})
     await ctx.web.search({ query: 'q' })
     const [url, init] = fetchMock.mock.calls[0]!
     expect(url).toBe(`${OLLAMA_DEFAULT_BASE_URL}/api/web_search`)
@@ -251,8 +251,8 @@ describe('web-ollama-api plugin registration', () => {
   it('reports an actionable credential error when the key disappears after the providers register', async () => {
     vi.stubEnv(OLLAMA_CREDENTIAL_REF, 'env-key')
     const ctx = new Context()
-    await ctx.plugin(WebRuntime, { searchProvider: OLLAMA_PROVIDER_ID })
-    await ctx.plugin(ollamaPlugin, {})
+    await ctx.use(WebRuntime, { searchProvider: OLLAMA_PROVIDER_ID })
+    await ctx.use(ollamaPlugin, {})
     // An ambient removal emits no event, so the registration outlives the key
     // until the next restart; the call itself still reports the missing key.
     vi.stubEnv(OLLAMA_CREDENTIAL_REF, '')

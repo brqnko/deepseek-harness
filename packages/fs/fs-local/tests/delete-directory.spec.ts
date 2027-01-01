@@ -14,7 +14,7 @@ async function setup() {
   if (!isAbsolute(root) || !root.startsWith(prefix)) throw new Error('Unexpected test directory')
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   const ctx = new Context()
-  const service = await ctx.plugin(LocalFileSystem, { cwd: root })
+  const service = await ctx.use(LocalFileSystem, { cwd: root })
   onTestFinished(() => service.dispose())
   const selected = async (path: string) => {
     const target = await ctx.fs.resolve(path)

@@ -31,6 +31,8 @@ Mount this provider with [`dsh-ssh`](../ssh/README.md) and `sandboxPolicy`; use 
 
 Mutations send the resolved per-call policy to the helper, with guards and results matching the local provider. `writeBytes` sends the exact bytes as base64 and rejects writes larger than 8 MiB with `FS_TOO_LARGE` before sending. Mutations are never retried automatically after transport loss. An unconfirmed directory deletion reports `FS_DELETE_OUTCOME_UNKNOWN`: inspect the remote directory before retrying.
 
+Both write methods forward `FsWriteOptions` to the helper. The remote host applies its umask to the requested creation mode. If only the write options are invalid, the provider reports `FS_INVALID_ARGUMENT`. A malformed SSH request outside those options, including an invalid policy, causes `FS_IO_ERROR`.
+
 -----
 
 <a id="understand-the-implementation"></a>

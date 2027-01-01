@@ -106,7 +106,7 @@ function harness(options: HarnessOptions = {}): Harness {
 }
 
 async function mount(harnessed: Harness): Promise<void> {
-  await harnessed.ctx.plugin(GitPushGuard, { stateFile: harnessed.stateFile })
+  await harnessed.ctx.use(GitPushGuard, { stateFile: harnessed.stateFile })
 }
 
 function fakeRequest(method: string, url: string, body?: unknown, headers: Record<string, string> = {}): FakeRequest {
@@ -354,14 +354,14 @@ describe('tool guard', () => {
     process.env.DSH_HOME = directory
     try {
       const harnessed = harness()
-      await harnessed.ctx.plugin(GitPushGuard, { defaultEnabled: false })
+      await harnessed.ctx.use(GitPushGuard, { defaultEnabled: false })
       const emit = Reflect.get(harnessed.ctx, 'emit') as (name: string, ...args: unknown[]) => unknown
       emit.call(harnessed.ctx, 'agent/created', { agent: { session: { id: 'session-c' } } })
       await Promise.resolve()
       expect(JSON.parse(readFileSync(join(directory, 'push-guard', 'state.json'), 'utf8'))).toEqual({ default: false, sessions: { 'session-c': false } })
 
       const noConfig = harness()
-      await noConfig.ctx.plugin(GitPushGuard)
+      await noConfig.ctx.use(GitPushGuard)
       const emitNoConfig = Reflect.get(noConfig.ctx, 'emit') as (name: string, ...args: unknown[]) => unknown
       emitNoConfig.call(noConfig.ctx, 'agent/created', { agent: { session: { id: 'session-d' } } })
       await Promise.resolve()
@@ -374,7 +374,7 @@ describe('tool guard', () => {
 
   it('captures a new session from the current default', async () => {
     const harnessed = harness()
-    await harnessed.ctx.plugin(GitPushGuard, { stateFile: harnessed.stateFile, defaultEnabled: false })
+    await harnessed.ctx.use(GitPushGuard, { stateFile: harnessed.stateFile, defaultEnabled: false })
     const emit = Reflect.get(harnessed.ctx, 'emit') as (name: string, ...args: unknown[]) => unknown
     emit.call(harnessed.ctx, 'agent/created', { agent: { session: { id: 'session-b' } } })
     await Promise.resolve()
@@ -479,10 +479,10 @@ describe('fiber teardown', () => {
         return { answers: [{ id: 'git-push-guard', selected: ['Allow'] }] }
       },
     })
-    await ctx.plugin(MemorySessionDataService)
-    await ctx.plugin(SessionProjectionRegistry)
-    await ctx.plugin(SystemPrompt)
-    const fiber = ctx.plugin(GitPushGuard, { stateFile })
+    await ctx.use(MemorySessionDataService)
+    await ctx.use(SessionProjectionRegistry)
+    await ctx.use(SystemPrompt)
+    const fiber = ctx.use(GitPushGuard, { stateFile })
     await fiber
     expect(routes).toHaveLength(1)
     const sectionNames = async (): Promise<string[]> =>

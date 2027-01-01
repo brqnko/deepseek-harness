@@ -17,13 +17,10 @@
   - button "语音输入"
   - button "语音朗读"
   - button "自定义插件索引"
-  - button "自动授权审查"
+  - button "自动权限模式"
   - button "变更请求与工作树"
   - button "连接器"
-  - button "展开其余 9 项"
-  - heading "时雨堂内置插件设置" [level=2]
-  - button "使用 Ollama Cloud 的网页搜索与页面获取"
-  - button "Git 推送防护"
+  - button "展开其余 10 项"
 - separator "调整插件侧边栏宽度"
 - heading "管理和配置你的插件" [level=2]
 - paragraph: 在这里配置官方插件，安装和管理其他插件

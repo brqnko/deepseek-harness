@@ -57,7 +57,7 @@ async function setup() {
 
     close() { this.dispatchEvent(new Event('close')) }
   })
-  await ctx.plugin(LlmRuntime)
+  await ctx.use(LlmRuntime)
   const claims = Buffer.from(JSON.stringify({ 'https://api.openai.com/auth': { chatgpt_account_id: 'test-account' } })).toString('base64')
   const clock = { now: start }
   const profiles = resolveProfiles({ [provider]: { transport: 'websocket', models: [{ id: model }] } })

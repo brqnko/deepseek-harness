@@ -42,9 +42,9 @@ async function composition(now: number) {
   const destination = await mockServer([{ events: anthropicTextEvents }, { events: anthropicTextEvents }])
   const ctx = new Context()
   contexts.push(ctx)
-  await ctx.plugin(LlmRuntime)
-  await ctx.plugin(DeepSeekAuth)
-  await ctx.plugin(LlmPiAi, { providers: {
+  await ctx.use(LlmRuntime)
+  await ctx.use(DeepSeekAuth)
+  await ctx.use(LlmPiAi, { providers: {
     'ollama-cloud': {
       // The routed protocol is not what this test observes; completions frames
       // keep the primary endpoint's script minimal.
@@ -57,7 +57,7 @@ async function composition(now: number) {
       }],
     },
   } })
-  await ctx.plugin(DeepSeek, {
+  await ctx.use(DeepSeek, {
     baseURL: destination.url,
     apiKeyEnv: 'PEAK_DESTINATION_KEY',
     models: [{ id: 'deepseek-flash' }],

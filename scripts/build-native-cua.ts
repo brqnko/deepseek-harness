@@ -47,7 +47,8 @@ interface Target {
 
 async function buildMac({ native, prepared, arch, variant }: Target, env: NodeJS.ProcessEnv, runner: typeof tools): Promise<string> {
   const signing = macSigning(variant, env)
-  await runner.run('/usr/bin/xcrun', ['python3', join(native, 'build_app.py'),
+  await runner.run('/usr/bin/xcrun', ['--sdk', env.SDKROOT ?? 'macosx', 'python3', join(native, 'build_app.py'),
+    '--js-runtime', process.execPath,
     '--scratch-path', join(native, '.build', `runtime-${arch}`), '--output-directory', prepared,
     '--arch', arch === 'x64' ? 'x86_64' : arch, '--variant', variant, ...signing.args])
   const { bundle } = z.object({ bundle: z.string().regex(/^[a-f0-9]{64}$/u) }).strict().parse(

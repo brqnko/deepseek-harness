@@ -24,6 +24,7 @@
     "review": "node scripts/review-workbench/src/cli.ts",
     "prepare:primary-runtime": "tsx scripts/primary-runtime/prepare.ts",
     "build": "tsx scripts/build.ts --stage-dsh-docs",
+    "build:local": "bun --tsconfig-override ./tsconfig.base.json scripts/build.ts --scope artifacts",
     "build:artifacts": "tsx scripts/build.ts --scope artifacts",
     "build:check": "tsx scripts/build.ts --scope check",
     "build:bench": "npm run build:native-system && npm run build:lib && tsdown --config-loader native --config benchmarks/tsdown.config.ts",

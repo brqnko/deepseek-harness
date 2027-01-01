@@ -5,6 +5,8 @@ import { dirname, join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { nativeHostArchitecture, resolveNativeExecutable } from '../src/native-build.ts'
 
+const buildCommand = 'bun' in process.versions ? 'bun scripts/build-native-cua.ts' : 'pnpm run build:native-cua'
+
 const generation = 'b'.repeat(64)
 
 async function publish(directory: string, variant: 'release' | 'dev'): Promise<string> {
@@ -41,17 +43,17 @@ it.each(['dev', 'release'] as const)('uses the selected %s identity and generati
   expect(await resolveNativeExecutable(f.spec)).toBe(executable)
   expect(f.spec.logger.warn).not.toHaveBeenCalled()
   await writeFile(f.selection, JSON.stringify({ variant: variant === 'dev' ? 'release' : 'dev', generation }))
-  await expect(resolveNativeExecutable(f.spec)).rejects.toThrow('pnpm run build:native-cua')
+  await expect(resolveNativeExecutable(f.spec)).rejects.toThrow(buildCommand)
 })
 
 it('never falls back to a stale or installed helper for an omitted source build', async () => {
   const f = await fixture(true)
   await publish(f.prepared, 'dev')
   await publish(f.directory, 'release')
-  await expect(resolveNativeExecutable(f.spec)).rejects.toThrow('pnpm run build:native-cua')
+  await expect(resolveNativeExecutable(f.spec)).rejects.toThrow(buildCommand)
   await writeFile(f.selection, JSON.stringify({ variant: 'skipped' }))
   expect(await resolveNativeExecutable(f.spec)).toBeUndefined()
-  expect(f.spec.logger.warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('pnpm run build:native-cua'))
+  expect(f.spec.logger.warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining(buildCommand))
 })
 
 it('reads an installed application regardless of source build settings and receipts', async () => {

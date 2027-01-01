@@ -25,7 +25,7 @@ kind: "package-reference"
 
 运行 `pnpm --dir packages/computer-use/cua-macos run build:native`，在 `native/bin/darwin-<arch>` 下生成带签名的 `DSH Computer Use.app`，`current.json` 选择完整的内容摘要目录。默认使用临时签名；正式打包可传入 `--identity` 指定 Developer ID，并由发布流程完成公证。Host 运行应用内的 `--ensure-shared` 入口，经 LaunchServices 后台启动服务。最后一条连接完成清理后，服务退出。 helper 嵌套在另一个 `.app` 内时，启动器先把完整的已签名应用复制到 `~/Library/Application Support/DeepSeek Harness/Computer Use/<runtime-key>/`，再启动它。每个不可变目录都校验可执行文件哈希和应用签名，旧目录保留给仍在运行的安装版本使用，使两项 macOS 权限都归属于 helper。校验失败会中止启动；删除报错中指定的缓存目录后再重试。
 
-要为源码仓库选择辅助程序，请在仓库根目录运行 `pnpm run build:native-cua`。该命令将选择记录写入 `native/.build/prepared/<arch>/selection.json`，与 `native/bin` 分开。开发构建使用 `com.deepseek.harness.computer-use.dev`，默认使用临时签名。`official` 构建使用 `com.deepseek.harness.computer-use`，需要 Developer ID 签名。参见[构建时签名设置](../README.zh.md#use-this-package)。
+要为源码仓库选择辅助程序，请在仓库根目录运行 `bun scripts/build-native-cua.ts`。构建时使用相同的 JavaScript 运行时构建 app-cast 辅助程序，未设置 `SDKROOT` 时由 Xcode 选择 macOS SDK。该命令将选择记录写入 `native/.build/prepared/<arch>/selection.json`，与 `native/bin` 分开。开发构建使用 `com.deepseek.harness.computer-use.dev`，默认使用临时签名。`official` 构建使用 `com.deepseek.harness.computer-use`，需要 Developer ID 签名。参见[构建时签名设置](../README.zh.md#use-this-package)。
 
 底层构建 CLI 使用 `--identity <证书名称或 SHA-1 指纹>` 和 `--keychain <绝对路径>`；正式打包可省略 `--keychain`，使用用户搜索列表。构建不生成、解锁或移除签名身份；所选证书不可用时签名失败。
 

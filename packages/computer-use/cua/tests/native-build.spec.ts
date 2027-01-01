@@ -5,6 +5,8 @@ import { join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { sourceNativeHelper, sourceNativePackage } from '../src/native-build.ts'
 
+const buildCommand = 'bun' in process.versions ? 'bun scripts/build-native-cua.ts' : 'pnpm run build:native-cua'
+
 const generation = 'a'.repeat(64)
 
 async function fixture() {
@@ -45,7 +47,7 @@ it('requires an exact selection even when an earlier generation is available', a
     if (contents !== undefined) await writeFile(selection, contents)
     const loading = sourceNativeHelper(spec, 'windows')
     await expect(loading).rejects.toMatchObject({ code: 'NATIVE_HELPER_UNAVAILABLE' })
-    await expect(loading).rejects.toThrow('pnpm run build:native-cua')
+    await expect(loading).rejects.toThrow(buildCommand)
     await expect(loading).rejects.toHaveProperty('cause', expect.any(Error))
   }
   expect(logger.warn).not.toHaveBeenCalled()

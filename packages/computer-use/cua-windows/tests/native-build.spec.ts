@@ -5,6 +5,8 @@ import { dirname, join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { appCastExecutablePath, nativeExecutablePath, nativeHostArchitecture, resolveNativeExecutable, type NativeArchitecture } from '../src/native-build.ts'
 
+const buildCommand = 'bun' in process.versions ? 'bun scripts/build-native-cua.ts' : 'pnpm run build:native-cua'
+
 async function fixture(source: boolean, architecture: NativeArchitecture = 'x64', asar = false) {
   const root = await mkdtemp(join(tmpdir(), 'cua-native-build-'))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
@@ -33,20 +35,20 @@ it.each([['darwin', 'arm64'], ['linux', 'x64'], ['win32', 'ia32']])('rejects uns
 
 it.each(['x64', 'arm64'] as const)('uses only the selected local %s generation', async (architecture) => {
   const f = await fixture(true, architecture)
-  await expect(resolveNativeExecutable(f.spec)).rejects.toThrow('pnpm run build:native-cua')
+  await expect(resolveNativeExecutable(f.spec)).rejects.toThrow(buildCommand)
   for (const variant of ['dev', 'release']) {
     await writeFile(f.selection, JSON.stringify({ variant, generation: f.generation }))
     expect(await resolveNativeExecutable(f.spec)).toBe(f.local)
   }
   await rm(f.local)
-  await expect(resolveNativeExecutable(f.spec)).rejects.toThrow('pnpm run build:native-cua')
+  await expect(resolveNativeExecutable(f.spec)).rejects.toThrow(buildCommand)
 })
 
 it('does not use a previous or installed executable after an explicitly skipped build', async () => {
   const f = await fixture(true)
   await writeFile(f.selection, JSON.stringify({ variant: 'skipped' }))
   expect(await resolveNativeExecutable(f.spec)).toBeUndefined()
-  expect(f.spec.logger.warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('pnpm run build:native-cua'))
+  expect(f.spec.logger.warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining(buildCommand))
 })
 
 it.each(['x64', 'arm64'] as const)('uses only the installed-package path for %s', async (architecture) => {

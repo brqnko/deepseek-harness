@@ -61,13 +61,20 @@ it.each(['release', 'offical', ''])('rejects the invalid standalone profile %j b
 it('builds an ad-hoc Dev app by default and passes an explicit personal certificate unchanged', async () => {
   const f = fixture('darwin', 'x64')
   await f.build()
-  expect(f.run).toHaveBeenCalledWith('/usr/bin/xcrun', ['python3', join(f.native, 'build_app.py'),
+  expect(f.run).toHaveBeenCalledWith('/usr/bin/xcrun', ['--sdk', 'macosx', 'python3', join(f.native, 'build_app.py'),
+    '--js-runtime', process.execPath,
     '--scratch-path', join(f.native, '.build/runtime-x64'), '--output-directory', f.prepared,
     '--arch', 'x86_64', '--variant', 'dev', '--identity', '-'])
   expect(f.selection()).toEqual({ variant: 'dev', generation: 'a'.repeat(64) })
   await f.build({ ...official, DSH_BUILD_CLIENT_PROFILE: 'local', DSH_CLIENT_BUILD_PROFILE: 'official', DSH_CUA_SIGNING_IDENTITY: 'a'.repeat(40) })
   expect(f.run.mock.calls[1]![1].slice(-6)).toEqual(['--variant', 'dev', '--identity', 'a'.repeat(40), '--keychain', official.DSH_CUA_SIGNING_KEYCHAIN])
   expect(f.verifyMacOSRuntimeCode).not.toHaveBeenCalled()
+})
+
+it('uses the selected SDK for the macOS helper when SDKROOT is set', async () => {
+  const f = fixture()
+  await f.build({ SDKROOT: '/custom/MacOSX.sdk' })
+  expect(f.run.mock.calls[0]![1].slice(0, 2)).toEqual(['--sdk', '/custom/MacOSX.sdk'])
 })
 
 it('verifies the requested Developer ID before selecting the release bundle, without touching native/bin', async () => {

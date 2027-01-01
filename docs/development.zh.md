@@ -12,6 +12,8 @@
 
 | 任务 | 命令 |
 |---|---|
+| 检出或更新源码后构建本地产物 | `bun run build:local` |
+| 启动 Web 且不打开浏览器 | `bun dsh web --no-open` |
 | 验证源码 CLI | `bun run dsh --version` |
 | 使用已构建的声明检查类型 | `bun --tsconfig-override tsconfig.base.json scripts/build.ts --scope check` |
 | 运行指定的单元测试套件 | `bun --bun node_modules/vitest/vitest.mjs run packages/client/connection/tests/rpc-schema.host.spec.ts` |

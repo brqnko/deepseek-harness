@@ -198,6 +198,13 @@ class DevelopmentPublicationTests(PublicationCases, unittest.TestCase):
 
 
 class SigningOptionsTests(unittest.TestCase):
+    def test_app_cast_uses_the_requested_runtime(self):
+        with patch.object(sys, "argv", ["build_app.py", "--js-runtime", "/tools/bun"]), \
+             patch.object(builder.subprocess, "run") as run, patch.object(builder, "publish"), \
+             contextlib.redirect_stdout(io.StringIO()):
+            builder.main()
+        self.assertEqual(run.call_args_list[1].args[0][0], "/tools/bun")
+
     def test_default_dev_and_release_builds_use_ad_hoc_without_keychain_commands(self):
         for variant in ("dev", "release"):
             with self.subTest(variant=variant), patch.object(sys, "argv", ["build_app.py", "--variant", variant]), \
@@ -206,6 +213,7 @@ class SigningOptionsTests(unittest.TestCase):
                 builder.main()
             self.assertEqual(len(run.call_args_list), 2)
             self.assertEqual(run.call_args_list[0].args[0][:3], ["/usr/bin/xcrun", "swift", "build"])
+            self.assertEqual(run.call_args_list[1].args[0][0], "node")
             self.assertEqual(publish.call_args.args[2], "-")
             self.assertEqual(publish.call_args.args[5:], (variant, None))
 

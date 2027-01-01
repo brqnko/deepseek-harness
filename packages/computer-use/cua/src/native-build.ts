@@ -5,6 +5,8 @@ import { join, resolve } from 'node:path'
 import { z } from 'zod'
 import { NativeError } from './native-client.ts'
 
+const BUILD_COMMAND = 'bun' in process.versions ? 'bun scripts/build-native-cua.ts' : 'pnpm run build:native-cua'
+
 const Selection = z.union([
   z.strictObject({ variant: z.literal('skipped') }),
   z.strictObject({ variant: z.enum(['dev', 'release']), generation: z.string().regex(/^[a-f0-9]{64}$/) }),
@@ -52,7 +54,7 @@ export async function sourceNativeHelper(spec: NativeHelperSpec, platform: 'maco
   try {
     const selection = Selection.parse(JSON.parse(await readFile(path, 'utf8')))
     if (selection.variant === 'skipped') {
-      logger.warn('The build skipped the Computer Use helper. Computer Use is unavailable. Run pnpm run build:native-cua and restart DSH to enable it.')
+      logger.warn(`The build skipped the Computer Use helper. Computer Use is unavailable. Run ${BUILD_COMMAND} and restart DSH to enable it.`)
       return undefined
     }
     const application = selection.variant === 'dev' ? 'DSH Computer Use Dev.app' : 'DSH Computer Use.app'
@@ -63,6 +65,6 @@ export async function sourceNativeHelper(spec: NativeHelperSpec, platform: 'maco
     await access(executable, platform === 'macos' ? constants.X_OK : constants.R_OK)
     return executable
   } catch (cause) {
-    throw new NativeError('NATIVE_HELPER_UNAVAILABLE', `Cannot load the Computer Use helper selected by ${path}. Run pnpm run build:native-cua on the target platform and restart DSH.`, { cause })
+    throw new NativeError('NATIVE_HELPER_UNAVAILABLE', `Cannot load the Computer Use helper selected by ${path}. Run ${BUILD_COMMAND} on the target platform and restart DSH.`, { cause })
   }
 }

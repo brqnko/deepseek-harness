@@ -64,7 +64,7 @@ Every dynamic bundle resolves its externals against exactly the [shared baseline
 
 ### Build requirements
 
-The host serves built client bundles, so `pnpm run build` must have produced each `lib/client.js` before launch; a missing bundle fails activation loudly with one build instruction and a package/path list. Source launch maps host imports to TypeScript source but still consumes the built client export. The package accepts no plugin config of its own.
+The host serves each client bundle from `lib/client.js`. Run `bun run build:local` before launching from a Bun checkout. Missing bundles stop activation with one build command and a list of packages and paths. Source launch maps host imports to TypeScript source but still consumes the built client export. The package accepts no plugin config of its own.
 
 -----
 

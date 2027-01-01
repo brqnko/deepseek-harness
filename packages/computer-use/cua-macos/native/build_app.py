@@ -121,6 +121,7 @@ def main():
     root = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arch", choices=["arm64", "x86_64"], default=platform.machine())
+    parser.add_argument("--js-runtime", default="node", help="JavaScript executable for the app-cast helper build")
     parser.add_argument("--scratch-path", type=Path)
     parser.add_argument("--output-directory", type=Path)
     parser.add_argument("--variant", choices=["release", "dev"], default="release",
@@ -139,7 +140,7 @@ def main():
                     "--scratch-path", str(scratch), "--configuration", "release",
                     "--product", "dsh-cua-native", "--arch", args.arch], check=True)
     companion_output = scratch / "app-cast"
-    subprocess.run(["node", str(root.parents[1] / "app-cast/native/build.mjs"), "--arch", architecture,
+    subprocess.run([args.js_runtime, str(root.parents[1] / "app-cast/native/build.mjs"), "--arch", architecture,
                     "--output-directory", str(companion_output.resolve())], check=True)
     executable = publish(scratch / "release/dsh-cua-native", output, args.identity, root / "Info.plist",
                          companion_output / "dsh-app-cast-helper", args.variant, args.keychain)

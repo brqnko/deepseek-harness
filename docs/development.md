@@ -12,6 +12,8 @@ Run these commands at the repository root with the installed Bun and existing wo
 
 | Task | Command |
 |---|---|
+| Build local artifacts after checkout or a source update | `bun run build:local` |
+| Start Web without opening a browser | `bun dsh web --no-open` |
 | Verify the source CLI | `bun run dsh --version` |
 | Check types against already-built declarations | `bun --tsconfig-override tsconfig.base.json scripts/build.ts --scope check` |
 | Run a focused unit suite | `bun --bun node_modules/vitest/vitest.mjs run packages/client/connection/tests/rpc-schema.host.spec.ts` |
